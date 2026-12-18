@@ -1,0 +1,20 @@
+* text=auto eol=lf
+
+*.blade.php diff=html
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+*.php diff=php
+
+/.github export-ignore
+CHANGELOG.md export-ignore
+.styleci.yml export-ignore
+
+# Dev-only files: excluded from release archives (git archive)
+/.ai export-ignore
+/.claude export-ignore
+/CLAUDE.md export-ignore
+/boost.json export-ignore
+/compose.yaml export-ignore
+/phpstan.neon export-ignore
+/docs export-ignore

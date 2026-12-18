@@ -1,15 +1,53 @@
 # Development
 
-> 🚧 Partial – local setup steps will be added after the Laravel scaffold.
-
 ## Rules
-Project rules for humans and AI agents live in [`AGENTS.md`](../AGENTS.md).
+Project rules for humans and AI agents live in [`.ai/guidelines/pulsar.md`](../.ai/guidelines/pulsar.md).
+
+## Requirements
+- PHP 8.5 (e.g. Laravel Herd), Composer 2
+- Node.js + npm
+- Docker (databases only – PHP runs natively)
+
+## Local setup
+```bash
+composer install                     # also generates AI agent files (AGENTS.md, skills, MCP)
+cp .env.example .env
+php artisan key:generate
+docker compose up -d                 # MariaDB on :3306
+php artisan migrate
+npm install && npm run build
+php artisan serve                    # http://localhost:8000/admin
+```
+
+Database settings in `.env` (match `compose.yaml` defaults):
+
+```dotenv
+# MariaDB (default)
+DB_CONNECTION=mariadb
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=pulsar
+DB_USERNAME=pulsar
+DB_PASSWORD=secret
+
+# PostgreSQL: docker compose --profile pgsql up -d pgsql
+# DB_CONNECTION=pgsql
+# DB_PORT=5432
+```
+
+Both MariaDB and PostgreSQL are supported; every migration must work on both.
+Quick check against one engine without editing `.env` (real env vars override `.env`):
+
+```bash
+DB_CONNECTION=pgsql DB_PORT=5432 php artisan migrate:fresh && \
+DB_CONNECTION=pgsql DB_PORT=5432 php artisan migrate:rollback
+```
 
 ## Tooling
 - Format: `vendor/bin/pint`
-- Static analysis: `vendor/bin/phpstan analyse` (Larastan, level 5)
+- Static analysis: `vendor/bin/phpstan analyse` (Larastan, level 5, config in `phpstan.neon`)
 - Commits: Conventional Commits (`feat:`, `fix:`, `chore:` …), required by release-please
-- Migrations must pass `migrate:fresh` and `migrate:rollback` (checked in CI)
+- Migrations must pass `migrate:fresh` and `migrate:rollback` on MariaDB and PostgreSQL (checked in CI)
 
 ## AI agents
 See [AI agent tooling](ai-tooling.md).

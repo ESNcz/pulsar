@@ -1,0 +1,39 @@
+# Local development databases only – PHP runs natively.
+#   MariaDB (default):  docker compose up -d
+#   PostgreSQL:         docker compose --profile pgsql up -d pgsql
+services:
+  mariadb:
+    image: mariadb:11.4
+    ports:
+      - '${FORWARD_DB_PORT:-3306}:3306'
+    environment:
+      MARIADB_ROOT_PASSWORD: '${DB_PASSWORD:-secret}'
+      MARIADB_DATABASE: '${DB_DATABASE:-pulsar}'
+      MARIADB_USER: '${DB_USERNAME:-pulsar}'
+      MARIADB_PASSWORD: '${DB_PASSWORD:-secret}'
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 5s
+      retries: 10
+
+  pgsql:
+    image: postgres:17
+    profiles: [pgsql]
+    ports:
+      - '${FORWARD_PGSQL_PORT:-5432}:5432'
+    environment:
+      POSTGRES_DB: '${DB_DATABASE:-pulsar}'
+      POSTGRES_USER: '${DB_USERNAME:-pulsar}'
+      POSTGRES_PASSWORD: '${DB_PASSWORD:-secret}'
+    volumes:
+      - pgsql-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', '${DB_USERNAME:-pulsar}', '-d', '${DB_DATABASE:-pulsar}']
+      interval: 5s
+      retries: 10
+
+volumes:
+  mariadb-data:
+  pgsql-data:
