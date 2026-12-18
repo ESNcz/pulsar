@@ -1,0 +1,55 @@
+# --- Laravel defaults ---
+/vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/.phpunit.cache
+.phpunit.result.cache
+.phpactor.json
+auth.json
+Homestead.json
+Homestead.yaml
+*.log
+
+# --- Environment (never commit secrets; .env.example IS committed) ---
+.env
+.env.*
+!.env.example
+
+# --- Release build artifacts (CI builds zip + SHA-256) ---
+/build
+/dist
+*.zip
+*.sha256
+
+# --- Static analysis / tooling caches ---
+/.php-cs-fixer.cache
+/.pint.cache
+/.phpstan.cache
+
+# --- AI / agent tooling ---
+# Committed (shared for all AIs): AGENTS.md, CLAUDE.md (@AGENTS.md), .mcp.json,
+# .agents/skills/, .claude/skills (symlink), .claude/settings.json, boost.json
+# Ignored: per-editor files Boost generates (re-create with `php artisan boost:install`)
+GEMINI.md
+/.junie
+/.cursor
+/.github/copilot-instructions.md
+/.claude/*
+!/.claude/settings.json
+!/.claude/skills
+!/.claude/commands
+!/.claude/agents
+/.claude/settings.local.json
+
+# --- Editors / OS ---
+/.idea
+/.vscode
+/.fleet
+/.nova
+/.zed
+.DS_Store
+Thumbs.db
