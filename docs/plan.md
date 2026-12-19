@@ -28,7 +28,7 @@ list overview block. Do not add these yet.
 - [x] Rate-limit login; auth behind its own guard so Keycloak can replace it later
 
 ### Setup wizard
-- [ ] `/setup`, protected by `SETUP_TOKEN`, locked after install (`APP_INSTALLED=true`)
+- [x] `/setup` (open until installed, like Drupal – no token), locked after install (`APP_INSTALLED=true`)
   1. DB connection → test → write `.env` → migrate
   2. Country + section from bundled `countries.json` + `sections.json` (only `state: active`), manual entry as fallback
   3. Admin username + password (hash to `.env`)
@@ -67,7 +67,7 @@ list overview block. Do not add these yet.
 ### Other
 - [ ] Media library (Curator)
 - [ ] Activity log (who changed what)
-- [ ] `/health` → `{version, section_code, last_update, status}`
+- [ ] `/health` → `{version, organisation_code, last_update, status}`
 
 ## Dev tooling
 - [x] Laravel Boost (`composer require laravel/boost --dev` → `php artisan boost:install`)
@@ -76,7 +76,7 @@ list overview block. Do not add these yet.
 - [ ] Pint (formatting) + Larastan (start at level 5), both run in CI
 - [x] Conventional Commits (required by release-please)
 - [ ] `.env.example` with all custom vars: `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`,
-  `SETUP_TOKEN`, `APP_INSTALLED`, `ESN_SECTION_CODE`, update-check settings
+  `APP_INSTALLED`, `ESN_ORGANISATION_CODE`, update-check settings
 
 ## Tests (minimal)
 - [ ] Migrations: `migrate:fresh` + `migrate:rollback` run clean in CI

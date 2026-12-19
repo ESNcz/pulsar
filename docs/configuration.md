@@ -1,6 +1,6 @@
 # Configuration
 
-> 🚧 Partial – admin login is documented; section, setup and update settings follow with their features.
+> 🚧 Partial – update-check settings follow with their feature.
 > Every custom variable must also be listed in `.env.example`.
 
 ## Admin login
@@ -37,7 +37,14 @@ Behaviour:
 - Changing the hash signs out existing sessions.
 - Auth runs through the `pulsar` guard (`config/auth.php`); Keycloak will later replace the provider behind it.
 
+## Installation
+
+| Variable | Description |
+|---|---|
+| `APP_INSTALLED` | `true` locks `/setup` (404) and `pulsar:install`. Set by the installer. |
+| `ESN_ORGANISATION_CODE` | Code of the local section (`sections.json`, e.g. `AT-WIEN-UAS`) or national organisation (`countries.json`, e.g. `CZ`). Set by the installer. |
+
+See [Installation](installation.md).
+
 ## Planned
-- `SETUP_TOKEN`, `APP_INSTALLED`
-- `ESN_SECTION_CODE`
 - Update-check settings and failure webhook

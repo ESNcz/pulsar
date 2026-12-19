@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Setup\Installer;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -13,8 +14,6 @@ use function Laravel\Prompts\password;
 #[Description('Hash a new admin password and print the ADMIN_PASSWORD_HASH line for .env')]
 class AdminPasswordCommand extends Command
 {
-    private const int MIN_LENGTH = 12;
-
     /**
      * Execute the console command.
      */
@@ -23,8 +22,8 @@ class AdminPasswordCommand extends Command
         $password = password(
             label: 'New admin password',
             required: true,
-            validate: fn (string $value): ?string => mb_strlen($value) < self::MIN_LENGTH
-                ? 'The password must be at least '.self::MIN_LENGTH.' characters.'
+            validate: fn (string $value): ?string => mb_strlen($value) < Installer::MIN_PASSWORD_LENGTH
+                ? 'The password must be at least '.Installer::MIN_PASSWORD_LENGTH.' characters.'
                 : null,
         );
 
