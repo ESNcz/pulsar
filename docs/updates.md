@@ -11,7 +11,8 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-(Or on GitHub: Releases → Draft a new release → type a new tag `v0.1.0` → Publish.)
+(Or on GitHub: Releases → Draft a new release → type a new tag `v0.1.0` → Publish. GitHub has no separate
+"create tag" button; publishing creates the tag, which starts the build.)
 
 The **Release** workflow (`.github/workflows/release.yml`) then builds the package and attaches it to the GitHub Release
 for that tag – it creates the release, with notes generated from the merged pull requests, if it doesn't exist yet.
