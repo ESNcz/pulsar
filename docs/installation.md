@@ -75,12 +75,16 @@ The organisation list is bundled with each release in `resources/data/` (the ESN
 Cloudflare, so servers don't call it). The maintainer refreshes both files from the ESN accounts API
 export before a release.
 
-Fields used (all others are kept for later features):
+Fields used by the installer:
 
 | File | Fields |
 |---|---|
 | `sections.json` – local sections | `code` (e.g. `CZ-BRNO-VUT`), `label`, `cc`, `state` |
 | `countries.json` – national organisations | `code` (e.g. `CZ`), `label`, `country` (country name for the section picker), `state` |
+
+The admin shows everything the files say about the site's own organisation (contact, address, university, social
+links, logo) read-only under **Settings → Organisation**; it is changed in ESN Accounts and arrives with the next
+release. SEO uses its `label` (page titles), `logo` (default share image) and `twitter` (X handle).
 
 Only `state: active` is offered (expelled, withdrawn and merged organisations are skipped).
 

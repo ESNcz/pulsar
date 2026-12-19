@@ -119,7 +119,7 @@ class PagesTest extends TestCase
         $block = RichTextBlock::make();
 
         $this->assertSame('Rich text', $block->getLabel());
-        $this->assertSame('Rich text · Welcome to ESN Brno', $block->getLabel(['body' => '<h2>Welcome</h2><p>to <b>ESN</b> Brno</p>']));
+        $this->assertSame('Rich text · Welcome to ESN Czech Republic', $block->getLabel(['body' => '<h2>Welcome</h2><p>to <b>ESN</b> Czech Republic</p>']));
         $this->assertSame(['Text'], array_keys(PageBlocks::blocks()));
         $this->assertSame([RichTextBlock::class], PageBlocks::blocks()['Text']);
     }
