@@ -3,6 +3,7 @@
 namespace App\Setup;
 
 use App\Support\EnvFile;
+use App\Support\ReleaseInfo;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -81,6 +82,8 @@ final class Installer
             'ADMIN_USERNAME' => $adminUsername,
             'ADMIN_PASSWORD_HASH' => Hash::make($adminPassword),
         ]);
+
+        ReleaseInfo::current()->markUpdated();
 
         $env->set(['APP_INSTALLED' => true]);
 

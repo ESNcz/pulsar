@@ -29,20 +29,23 @@ list overview block. Do not add these yet.
 
 ### Setup wizard
 - [x] `/setup` (open until installed, like Drupal – no token), locked after install (`APP_INSTALLED=true`)
-  1. DB connection → test → write `.env` → migrate
-  2. Country + section from bundled `countries.json` + `sections.json` (only `state: active`), manual entry as fallback
-  3. Admin username + password (hash to `.env`)
+  1. DB connection → test → migrate → write `.env` (`APP_INSTALLED=true` last)
+  2. Local section (`sections.json`) or national organisation (`countries.json`), only `state: active`,
+     manual code as fallback → `ESN_ORGANISATION_CODE`
+  3. Admin username + password, typed or generated (hash to `.env`)
   - same logic as CLI: `php artisan pulsar:install`
 
 ### Section data
-- [ ] From `sections.json`, identified by `code` (e.g. `AT-WIEN-UAS`):
+- [x] Site identified by `ESN_ORGANISATION_CODE`: a section `code` (e.g. `AT-WIEN-UAS`) or a
+  national organisation `code` (e.g. `CZ`)
+- [x] ESN API is behind Cloudflare → no live calls from servers; `resources/data/countries.json` +
+  `sections.json` ship with each release (maintainer refreshes them manually)
+- [ ] Use the section's data in the admin/frontend:
   - `label`, `email`, `website`, `country`, `cc`, `address.*`, `cities`, `geolocation`
   - `university_name`, `university_website`, `facebook`, `instagram`, `twitter`, `video`
   - `logo` (URL), `joined`, `updated`
-- [ ] ESN API is behind Cloudflare → no live calls from servers by default
-  - maintainer refreshes the JSON manually, ships it with each release
-  - "Import JSON" in admin (paste/upload data saved from browser)
-  - live `pulsar:sync-section` only if server access is arranged
+- [ ] "Import JSON" in admin (paste/upload data saved from browser) for fresher data between releases
+- [ ] Live `pulsar:sync-section` only if server access is arranged
 
 ### Pages
 - [ ] Fields: title, slug, status (draft/published), blocks, SEO (optional)
@@ -67,26 +70,27 @@ list overview block. Do not add these yet.
 ### Other
 - [ ] Media library (Curator)
 - [ ] Activity log (who changed what)
-- [ ] `/health` → `{version, organisation_code, last_update, status}`
+- [x] `/health` → `{version, organisation_code, last_update, status}` (200 ok / 503)
 
 ## Dev tooling
 - [x] Laravel Boost (`composer require laravel/boost --dev` → `php artisan boost:install`)
   - MCP server for AI agents: app info, DB schema, routes, logs, Tinker, version-aware docs search
   - add `.mcp.json` + generated guideline files to `.gitignore`
-- [ ] Pint (formatting) + Larastan (start at level 5), both run in CI
+- [x] Pint (formatting) + Larastan (level 5): `composer lint`, run locally before pushing (no CI)
 - [x] Conventional Commits (required by release-please)
-- [ ] `.env.example` with all custom vars: `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`,
-  `APP_INSTALLED`, `ESN_ORGANISATION_CODE`, update-check settings
+- [x] `.env.example` with all custom vars: `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`,
+  `APP_INSTALLED`, `ESN_ORGANISATION_CODE` (update-check settings are added with the updater)
 
 ## Tests (minimal)
-- [ ] Migrations: `migrate:fresh` + `migrate:rollback` run clean in CI
+- [ ] Migrations: `migrate:fresh` + `migrate:rollback` run clean on MariaDB and PostgreSQL
+  (locally, see `docs/development.md`)
 - [ ] Update path: install previous release → update to new → `/health` OK
 - No broad test suite for now
 
 ## Releases & updates
 - [x] Semver tags + GitHub Releases (release-please)
 - [ ] CI builds release zip (vendor + assets) + SHA-256
-- [ ] Daily update check, "Update version" button in admin
+- [ ] Daily update check, "Update version" button in admin (its settings go into `.env.example`)
 - [ ] Updater: backup → download/verify → symlink switch → migrate → health check → rollback on failure
 - [ ] Failure alerts via webhook (Slack/Discord/Teams)
 

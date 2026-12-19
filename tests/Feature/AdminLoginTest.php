@@ -53,7 +53,7 @@ class AdminLoginTest extends TestCase
         $this->actingAs(new EnvAdmin('admin', Hash::make('correct-horse-battery')), 'pulsar')
             ->get('/admin')
             ->assertOk()
-            ->assertSee('data:image/svg+xml;base64,', escape: false)
+            ->assertSee('images/avatar.svg')
             ->assertDontSee('ui-avatars.com');
     }
 
