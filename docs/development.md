@@ -11,7 +11,7 @@ Project rules for humans and AI agents live in [`.ai/guidelines/pulsar.md`](../.
 ## Local setup
 ```bash
 composer install                     # also generates AI agent files (AGENTS.md, skills, MCP)
-cp .env.example .env
+cp .env.local.example .env           # development template (.env.example is the production one)
 php artisan key:generate
 docker compose up -d                 # MariaDB on :3306
 php artisan migrate
@@ -47,7 +47,7 @@ DB_CONNECTION=pgsql DB_PORT=5432 php artisan migrate:rollback
 ## Tooling
 - Format: `vendor/bin/pint`
 - Static analysis: `composer analyse` (Larastan, level 5, config in `phpstan.neon`; needs 1G memory)
-- Commits: Conventional Commits (`feat:`, `fix:`, `chore:` …), required by release-please
+- Commits: Conventional Commits (`feat:`, `fix:`, `chore:` …), required for readable history and release notes
 - Migrations must pass `migrate:fresh` and `migrate:rollback` on MariaDB and PostgreSQL (run locally, see below)
 
 ## Tests

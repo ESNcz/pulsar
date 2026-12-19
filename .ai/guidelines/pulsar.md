@@ -15,17 +15,17 @@
 - **Stay in scope.** Not in v1: frontend, Keycloak login, custom collections, list overview block.
 - Auth uses its own guard (`.env` admin now, Keycloak later) – keep it swappable.
 - No live calls to the ESN API from servers (Cloudflare); section data comes from bundled `sections.json` / `countries.json`.
-- No mail, Redis, Memcached or AWS. Queue runs `sync` (no worker on HestiaCP).
-- Every new custom env var goes into `.env.example`.
+- No mail, Redis, Memcached or AWS. Queue runs `sync` (no queue worker needed).
+- Every new custom env var goes into `.env.local.example` and `docs/configuration.md`; `.env.example` (production) stays minimal – production values are config defaults or written by the installer.
 
 ## Commands
-- Use `php8.5` for CLI on servers (Hestia default is 8.3); locally `php`.
+- Pulsar is a plain PHP app for any PHP 8.5 host: no hosting-panel specific code, config or docs. Commands use `php` (on servers it may be a versioned binary such as `php8.5`).
 - Format: `vendor/bin/pint`
 - Static analysis: `composer analyse` (Larastan, level 5; plain `phpstan` runs out of memory). `composer lint` = Pint check + Larastan.
 - Migrations must pass `migrate:fresh` and `migrate:rollback` on MariaDB and PostgreSQL.
 
 ## Git
-- Conventional Commits are required (release-please): `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, …
+- Conventional Commits are required (readable history and release notes): `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, …
 - Breaking changes: `feat!:` or a `BREAKING CHANGE:` footer.
 
 ## Code style

@@ -1,7 +1,30 @@
 # Configuration
 
 > 🚧 Partial – update-check settings follow with their feature.
-> Every custom variable must also be listed in `.env.example`.
+> Every custom variable must also be listed in `.env.local.example` (development template).
+
+## Templates
+
+| File | For | Contents |
+|---|---|---|
+| `.env.example` | production (shipped in the release) | comments only – every value is a config default or written by Pulsar (key on the first request, the rest by the installer) |
+| `.env.local.example` | development (`cp .env.local.example .env`) | debug on, local Docker database, all Pulsar variables |
+
+On a fresh site nothing has to be prepared: the first web request creates `.env` from `.env.example` with a new
+`APP_KEY` (only while `APP_INSTALLED` is not true), then `/setup` or `php artisan pulsar:install` writes the rest.
+
+| Variable | Production | Set by |
+|---|---|---|
+| `APP_KEY` | random key | first request, or the installer |
+| `APP_URL` | the address `/setup` was opened on (CLI asks) | installer |
+| `DB_*` | database from the setup form | installer |
+| `ESN_ORGANISATION_CODE` | e.g. `CZ` | installer |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` | admin login | installer (later `pulsar:admin-password`) |
+| `APP_INSTALLED` | `true` – locks `/setup` | installer, last |
+| `APP_ENV`, `APP_DEBUG` | `production`, `false` | config default (no line needed) |
+| `APP_NAME` | `Pulsar` | config default |
+| `LOG_*` | errors in `storage/logs/laravel.log` (Laravel's error log, not the change history) | config default |
+| `QUEUE_CONNECTION` | `sync` (no worker) | config default |
 
 ## Admin login
 
@@ -15,7 +38,7 @@ Pulsar has a single admin account, defined in `.env` (no users table). Config: `
 Generate the hash:
 
 ```bash
-php artisan pulsar:admin-password      # on servers: php8.5 artisan pulsar:admin-password
+php artisan pulsar:admin-password      # use your server's PHP 8.5 binary if `php` is older
 ```
 
 It asks for the password twice (or, with `--generate`, creates a random one and prints it once)

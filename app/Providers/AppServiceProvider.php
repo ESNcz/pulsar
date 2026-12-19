@@ -6,6 +6,7 @@ use App\Auth\EnvUserProvider;
 use App\Filament\Resources\Media\Pages\ListMedia;
 use App\Livewire\CuratorPanel;
 use App\Models\Media;
+use App\Setup\ApplicationKey;
 use App\Setup\SectionDirectory;
 use App\Support\ImageOptimizer;
 use App\Support\Organisation;
@@ -32,6 +33,20 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // A fresh site needs no prepared .env: the first visit to /setup creates it with a key.
+        if (! $this->app->runningInConsole()) {
+            $key = ApplicationKey::ensure(
+                config('app.key'),
+                (bool) config('pulsar.installed'),
+                $this->app->environmentFilePath(),
+                base_path('.env.example'),
+            );
+
+            if ($key !== null) {
+                config(['app.key' => $key]);
+            }
+        }
+
         $this->app->scoped(SiteSettings::class);
         $this->app->scoped(Organisation::class, fn (): Organisation => new Organisation(SectionDirectory::bundled()));
         // Curator creates media via App::make(its Media) – use ours (folders, WebP conversion) everywhere.

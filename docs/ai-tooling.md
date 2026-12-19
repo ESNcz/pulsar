@@ -52,4 +52,4 @@ Edit `.ai/guidelines/pulsar.md` (or add another `.md` file there), then `compose
 2. Add `<name>` to `skills.exclude` in `config/boost.php` (own skills in `.ai/skills` are never excluded).
 3. Run `composer ai`.
 
-Excluded entirely: `deploying-to-cloud` skill and `deployments` guideline (Laravel Cloud; we use HestiaCP).
+Excluded entirely: `deploying-to-cloud` skill and `deployments` guideline (Laravel Cloud; Pulsar runs on ordinary PHP hosting).

@@ -1,0 +1,50 @@
+name: Release
+
+# Push a tag like v0.1.0 (or create one with a new GitHub Release) → the release package is built
+# and attached to the GitHub Release for that tag, which is created if it doesn't exist yet.
+on:
+  push:
+    tags: ['v*.*.*']
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.ref_name }}
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, zip, gd, pdo_mysql, pdo_pgsql
+          tools: composer:v2
+          coverage: none
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Build release package
+        run: bin/build-release "$TAG" dist
+
+      - name: Attach to the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/pulsar-*.zip dist/pulsar-*.zip.sha256 --clobber
+          else
+            gh release create "$TAG" dist/pulsar-*.zip dist/pulsar-*.zip.sha256 --title "$TAG" --generate-notes --verify-tag
+          fi

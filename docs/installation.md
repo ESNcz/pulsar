@@ -35,7 +35,7 @@ covers the whole library. Folders are only for sorting – files stay where they
 
 **HEIC (iPhone photos):** iPhones and iPads convert photos to JPEG themselves when uploading in the
 browser. A `.heic` file copied to a computer (AirDrop, Photos export) is accepted and converted to WebP
-only when PHP has Imagick with HEIC support – check with `php8.5 -r "var_dump(Imagick::queryFormats('HEIC'));"`.
+only when PHP has Imagick with HEIC support – check with `php -r "var_dump(Imagick::queryFormats('HEIC'));"`.
 Without it, HEIC uploads are refused (GD cannot read HEIC).
 Uploads may be up to **10 MB** (typical phone photos), so PHP needs `upload_max_filesize = 12M` and
 `post_max_size = 16M`. Conversion raises `memory_limit` to 512 MB for that request; Imagick is used when
@@ -44,18 +44,15 @@ Images are resized on the fly through signed `/curator/…` URLs (WebP thumbnail
 secret is derived from `APP_KEY`; URLs are signed on each render, so changing `APP_KEY` only breaks image links copied elsewhere.
 
 ## Requirements
-- PHP 8.5 (`php8.5` on HestiaCP) with `pdo_mysql` or `pdo_pgsql`, `intl`, `zip`, `gd` (`imagick` recommended),
+- PHP 8.5 with `pdo_mysql` or `pdo_pgsql`, `intl`, `zip`, `gd` (`imagick` recommended),
   `upload_max_filesize = 12M`, `post_max_size = 16M`
 - An empty MariaDB or PostgreSQL database
 - `.env` writable by the PHP user (the installer edits it)
 - Symlinks allowed (`public/storage` → `storage/app/public`)
 
 ## Option A – setup wizard
-1. Upload the release and create `.env`:
-   ```bash
-   cp .env.example .env
-   php8.5 artisan key:generate
-   ```
+1. Upload the release (see [Deployment](deployment.md)). No `.env` needs preparing: the first visit creates it
+   from `.env.example` with a new `APP_KEY` (the app folder must be writable by PHP).
 2. Open `https://<site>/setup` and follow the three steps. `/admin` redirects there until installed.
 3. Sign in at `/admin`.
 
@@ -65,8 +62,7 @@ secret is derived from `APP_KEY`; URLs are signed on each render, so changing `A
 
 ## Option B – CLI
 ```bash
-cp .env.example .env
-php8.5 artisan pulsar:install
+php artisan pulsar:install     # creates .env from .env.example if it is missing
 ```
 Same questions in the terminal.
 

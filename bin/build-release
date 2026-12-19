@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+#
+# Builds the release package: dist/pulsar-<version>.zip and dist/pulsar-<version>.zip.sha256
+#
+# The zip is a ready-to-run Laravel app for any PHP 8.5 host: the committed files (minus the
+# export-ignore entries in .gitattributes), production Composer dependencies (no dev packages)
+# and the built admin assets. It contains no .env and no uploaded files.
+#
+# Usage: bin/build-release <version> [output-dir]     e.g. bin/build-release v0.1.0
+# Needs: git, php 8.5, composer, node + npm, zip, and sha256sum or shasum.
+#
+set -euo pipefail
+
+VERSION="${1:?Usage: bin/build-release <version> [output-dir]}"
+ROOT="$(git rev-parse --show-toplevel)"
+OUT_DIR="$(mkdir -p "${2:-$ROOT/dist}" && cd "${2:-$ROOT/dist}" && pwd)"
+NAME="pulsar-${VERSION}"
+# What to package: HEAD by default; PULSAR_RELEASE_REF=<commit> builds another one (e.g. `git stash create` to test uncommitted changes).
+REF="${PULSAR_RELEASE_REF:-HEAD}"
+WORK="$(mktemp -d)"
+APP="$WORK/pulsar"
+trap 'rm -rf "$WORK"' EXIT
+
+echo "▶ Exporting committed files ($REF)"
+mkdir -p "$APP"
+git -C "$ROOT" archive --worktree-attributes --format=tar "$REF" | tar -x -C "$APP"
+
+cd "$APP"
+
+# The tag is the version (v0.1.0 → 0.1.0), shown by /health and the admin.
+if [[ "$VERSION" =~ ^v?([0-9]+\.[0-9]+\.[0-9]+.*)$ ]]; then
+  echo "${BASH_REMATCH[1]}" > version.txt
+fi
+
+echo "▶ Installing production Composer dependencies"
+COMPOSER_NO_INTERACTION=1 composer install --no-dev --prefer-dist --optimize-autoloader --classmap-authoritative --no-progress
+
+echo "▶ Building admin assets"
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build
+
+echo "▶ Removing build-only files"
+rm -rf node_modules package.json package-lock.json vite.config.js .npmrc
+
+echo "▶ Zipping ${NAME}.zip"
+rm -f "$OUT_DIR/${NAME}.zip" "$OUT_DIR/${NAME}.zip.sha256"
+zip -rqX "$OUT_DIR/${NAME}.zip" .
+
+cd "$OUT_DIR"
+if command -v sha256sum >/dev/null 2>&1; then
+  sha256sum "${NAME}.zip" > "${NAME}.zip.sha256"
+else
+  shasum -a 256 "${NAME}.zip" > "${NAME}.zip.sha256"
+fi
+
+echo "✔ $OUT_DIR/${NAME}.zip ($(du -h "${NAME}.zip" | cut -f1))"
+cat "${NAME}.zip.sha256"

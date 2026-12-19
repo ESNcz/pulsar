@@ -87,8 +87,11 @@ final class Installer
 
         $env = $this->envFile();
 
+        // Normally set on the first web request already (ApplicationKey); the CLI install creates it here.
         if (blank(config('app.key'))) {
-            Artisan::call('key:generate', ['--force' => true]);
+            $key = ApplicationKey::generate();
+            $env->set(['APP_KEY' => $key]);
+            config(['app.key' => $key]);
         }
 
         $env->set([
