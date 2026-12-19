@@ -48,6 +48,15 @@ class AdminLoginTest extends TestCase
         $this->assertSame('admin', $user->getAuthIdentifier());
     }
 
+    public function test_logged_in_admin_sees_the_dashboard(): void
+    {
+        $this->actingAs(new EnvAdmin('admin', Hash::make('correct-horse-battery')), 'pulsar')
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('data:image/svg+xml;base64,', escape: false)
+            ->assertDontSee('ui-avatars.com');
+    }
+
     public function test_wrong_password_is_rejected(): void
     {
         Livewire::test(Login::class)
