@@ -3,13 +3,10 @@
 namespace App\Filament\Resources\Pages\Schemas;
 
 use App\Enums\PageStatus;
+use App\Filament\Blocks\PageBlocks;
 use App\Models\Page;
 use App\Support\Seo\PageSeo;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
-use Awcodes\Curator\Components\Forms\RichEditor\AttachCuratorMediaPlugin;
-use Filament\Forms\Components\Builder;
-use Filament\Forms\Components\Builder\Block;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -30,7 +27,7 @@ class PageForm
                 Section::make('Content')
                     ->schema([
                         self::titleField(),
-                        self::blocksField(),
+                        PageBlocks::field(),
                     ])
                     ->columnSpan(['lg' => 2]),
                 Group::make([
@@ -90,35 +87,6 @@ class PageForm
                 'unique' => 'Another page already uses this address.',
             ])
             ->hintIcon(Heroicon::InformationCircle, tooltip: 'The page address. Filled from the title; changing it later breaks links shared before.');
-    }
-
-    private static function blocksField(): Builder
-    {
-        return Builder::make('content')
-            ->label('Blocks')
-            ->blocks([
-                Block::make('rich_text')
-                    ->label('Rich text')
-                    ->icon(Heroicon::Bars3BottomLeft)
-                    ->schema([
-                        RichEditor::make('body')
-                            ->hiddenLabel()
-                            // Images come from the media library (WebP, sized), not a separate upload.
-                            ->plugins([AttachCuratorMediaPlugin::make()])
-                            ->toolbarButtons([
-                                ['bold', 'italic', 'underline', 'strike', 'link'],
-                                ['h2', 'h3'],
-                                ['blockquote', 'bulletList', 'orderedList', 'table'],
-                                ['attachCuratorMedia'],
-                                ['undo', 'redo'],
-                            ]),
-                    ]),
-            ])
-            ->default([['type' => 'rich_text', 'data' => []]])
-            ->addActionLabel('Add block')
-            ->blockNumbers(false)
-            ->collapsible()
-            ->hintIcon(Heroicon::InformationCircle, tooltip: 'The page is built from blocks, shown top to bottom. Drag to reorder.');
     }
 
     private static function seoSection(): Section

@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Auth\EnvAdmin;
 use App\Enums\PageStatus;
+use App\Filament\Blocks\PageBlocks;
+use App\Filament\Blocks\RichTextBlock;
 use App\Filament\Pages\SeoSettings;
 use App\Filament\Resources\Pages\Pages\CreatePage;
 use App\Filament\Resources\Pages\Pages\EditPage;
@@ -109,5 +111,14 @@ class PagesTest extends TestCase
 
         Livewire::test(SeoSettings::class)
             ->assertSchemaStateSet(['keywords' => 'erasmus, czech', 'noindex' => true]);
+    }
+
+    public function test_blocks_show_their_type_in_the_picker_and_a_preview_once_added(): void
+    {
+        $block = RichTextBlock::make();
+
+        $this->assertSame('Rich text', $block->getLabel());
+        $this->assertSame('Rich text · Welcome to ESN Brno', $block->getLabel(['body' => '<h2>Welcome</h2><p>to <b>ESN</b> Brno</p>']));
+        $this->assertSame([RichTextBlock::NAME], array_map(fn ($block): string => $block->getName(), PageBlocks::blocks()));
     }
 }

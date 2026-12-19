@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PageStatus;
+use App\Filament\Blocks\RichTextBlock;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -52,7 +53,7 @@ class Page extends Model
     public function contentHtml(): string
     {
         return collect($this->content ?? [])
-            ->where('type', 'rich_text')
+            ->where('type', RichTextBlock::NAME)
             ->map(fn (array $block): string => (string) ($block['data']['body'] ?? ''))
             ->implode("\n");
     }

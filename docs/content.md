@@ -8,9 +8,13 @@ How editors build pages in `/admin` and where each page's meta tags come from.
   lowercase letters, numbers and dashes only. Addresses the system uses (`admin`, `setup`, `health`, `storage`, …,
   see `Page::RESERVED_SLUGS`) are refused, and each URL can be used by one page only.
 - **Published** switch (right column, with the URL): off = draft, only visible in the admin.
-- **Blocks:** the page is a list of blocks, shown top to bottom; drag to reorder. For now there is one block type,
-  **Rich text** (headings, lists, links, tables, quotes). Its image button opens the media library, so images are
-  always the converted WebP files; the image is stored by its URL.
+- **Blocks** (like a Strapi 5 dynamic zone): a new page starts empty; "Add a block" opens a picker of block types
+  (icon and name), and "Insert a block here" adds one between two others. Each block is a collapsible card labelled
+  with its type and the start of its text ("Rich text · Welcome to …"); drag to reorder, duplicate or delete it from
+  the card. Block types today: **Rich text** (headings, lists, links, tables, quotes; its image button opens the media
+  library, so images are always the converted WebP files, stored by URL).
+  New block types: a class with `make(): Block` in `app/Filament/Blocks/`, listed in `PageBlocks::blocks()`; its
+  name is stored as the block `type` in `pages.content`.
 - **SEO** (collapsed, optional) – see below.
 
 ## SEO

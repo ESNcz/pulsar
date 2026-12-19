@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Filament\Blocks;
+
+use Awcodes\Curator\Components\Forms\RichEditor\AttachCuratorMediaPlugin;
+use Filament\Forms\Components\Builder\Block;
+use Filament\Forms\Components\RichEditor;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Str;
+
+/**
+ * Formatted text: headings, lists, links, tables, quotes and images from the media library.
+ * Stored as {type: "rich_text", data: {body: "<p>…</p>"}}.
+ */
+class RichTextBlock
+{
+    public const string NAME = 'rich_text';
+
+    public static function make(): Block
+    {
+        return Block::make(self::NAME)
+            // In the picker: "Rich text"; on an added block: "Rich text · first words of the text".
+            ->label(fn (?array $state): string => 'Rich text'.(filled($preview = self::preview($state)) ? ' · '.$preview : ''))
+            ->icon(Heroicon::Bars3BottomLeft)
+            ->schema([
+                RichEditor::make('body')
+                    ->hiddenLabel()
+                    // Images come from the media library (WebP, sized), not a separate upload.
+                    ->plugins([AttachCuratorMediaPlugin::make()])
+                    ->toolbarButtons([
+                        ['bold', 'italic', 'underline', 'strike', 'link'],
+                        ['h2', 'h3'],
+                        ['blockquote', 'bulletList', 'orderedList', 'table'],
+                        ['attachCuratorMedia'],
+                        ['undo', 'redo'],
+                    ]),
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $state
+     */
+    private static function preview(?array $state): string
+    {
+        $body = $state['body'] ?? null;
+
+        if (! is_string($body)) {
+            return '';
+        }
+
+        return Str::limit(trim((string) preg_replace('/\s+/u', ' ', strip_tags(str_replace('<', ' <', $body)))), 60);
+    }
+}
