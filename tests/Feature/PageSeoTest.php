@@ -1,0 +1,91 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Page;
+use App\Support\Seo\PageSeo;
+use App\Support\SiteSettings;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PageSeoTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // ESN Czech Republic in the bundled data: X link https://twitter.com/esn_cz?s=20, logo CZ.png.
+        config(['app.url' => 'https://esn.test', 'pulsar.organisation_code' => 'CZ']);
+        app(SiteSettings::class)->putGroup('seo', [
+            'description' => 'Site description',
+            'keywords' => 'erasmus, czech',
+        ]);
+    }
+
+    public function test_values_are_derived_from_the_page_then_the_site(): void
+    {
+        $long = str_repeat('Lorem ipsum dolor sit amet. ', 10);
+        $page = $this->page("<h2>Welcome</h2><p>{$long}</p><img src=\"/storage/media/party.webp\" alt=\"\">");
+
+        $seo = app(PageSeo::class)->for($page);
+
+        $this->assertSame('About | ESN Czech Republic', $seo['title']);
+        $this->assertStringStartsWith('Welcome Lorem ipsum', (string) $seo['description']);
+        $this->assertLessThanOrEqual(PageSeo::DESCRIPTION_LENGTH + 1, mb_strlen((string) $seo['description']));
+        $this->assertStringEndsWith('…', (string) $seo['description']);
+        $this->assertSame('erasmus, czech', $seo['keywords']);
+        $this->assertSame('index, follow', $seo['robots']);
+        $this->assertSame('https://esn.test/about', $seo['canonical']);
+        $this->assertSame('https://esn.test/storage/media/party.webp', $seo['image']);
+        $this->assertSame('ESN Czech Republic', $seo['site_name']);
+        $this->assertSame('summary_large_image', $seo['twitter_card']);
+        $this->assertSame('@esn_cz', $seo['twitter_site']);
+        $this->assertSame(PageSeo::THEME_COLOR, $seo['theme_color']);
+    }
+
+    public function test_page_fields_win_and_empty_content_falls_back_to_the_site(): void
+    {
+        $page = $this->page('', [
+            'title' => 'Custom title',
+            'description' => 'Custom description',
+            'noindex' => true,
+        ]);
+
+        $seo = app(PageSeo::class)->for($page);
+
+        $this->assertSame('Custom title', $seo['title']);
+        $this->assertSame('Custom description', $seo['description']);
+        $this->assertSame('noindex, follow', $seo['robots']);
+        $this->assertSame('https://esn.test/about', $seo['canonical']);
+        $this->assertSame('https://accounts.esn.org/modules/custom/esn_accounts_groups/images/logos/CZ/CZ.png', $seo['image']);
+        $this->assertSame('summary', $seo['twitter_card']);
+
+        $this->assertSame('Site description', app(PageSeo::class)->for($this->page(''))['description']);
+    }
+
+    public function test_the_meta_partial_renders_the_tags(): void
+    {
+        $html = view('seo.meta', ['seo' => app(PageSeo::class)->for($this->page('<p>Hi & welcome</p>'))])->render();
+
+        $this->assertStringContainsString('<title>About | ESN Czech Republic</title>', $html);
+        $this->assertStringContainsString('<meta name="description" content="Hi &amp; welcome">', $html);
+        $this->assertStringContainsString('<link rel="canonical" href="https://esn.test/about">', $html);
+        $this->assertStringContainsString('<meta name="twitter:site" content="@esn_cz">', $html);
+        $this->assertStringContainsString('<meta property="og:site_name" content="ESN Czech Republic">', $html);
+    }
+
+    /**
+     * @param  array<string, mixed>  $seo
+     */
+    private function page(string $html, array $seo = []): Page
+    {
+        return new Page([
+            'title' => 'About',
+            'slug' => 'about',
+            'content' => [['type' => 'rich_text', 'data' => ['body' => $html]]],
+            'seo' => $seo,
+        ]);
+    }
+}

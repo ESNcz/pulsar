@@ -1,0 +1,40 @@
+# Content: pages and SEO
+
+How editors build pages in `/admin` and where each page's meta tags come from.
+
+## Pages (`/admin/pages`)
+
+- **Title** and **URL** (slug). The URL is filled from the title while creating a page and can be changed;
+  lowercase letters, numbers and dashes only. Addresses the system uses (`admin`, `setup`, `health`, `storage`, …,
+  see `Page::RESERVED_SLUGS`) are refused, and each URL can be used by one page only.
+- **Published** switch (right column, with the URL): off = draft, only visible in the admin.
+- **Blocks:** the page is a list of blocks, shown top to bottom; drag to reorder. For now there is one block type,
+  **Rich text** (headings, lists, links, tables, quotes). Its image button opens the media library, so images are
+  always the converted WebP files; the image is stored by its URL.
+- **SEO** (collapsed, optional) – see below.
+
+## SEO
+
+Each tag comes from the first of: **the page's SEO field → something derived from the page → the site default**
+(Settings → SEO, `/admin/settings/seo`) **→ the organisation's ESN data** (`ESN_ORGANISATION_CODE` in the bundled
+`sections.json` / `countries.json`).
+
+| Tag | Page field | Derived from the page | Site default | ESN data |
+|---|---|---|---|---|
+| `<title>`, `og:title` | Meta title | "Page title \| organisation name" | – | name, e.g. "ESN Czech Republic" |
+| description | Meta description | first 160 characters of the text, tags stripped | Meta description | – |
+| keywords | Keywords | – | Keywords | – |
+| `og:image`, `twitter:image` | Share image | first image in the content | Share image | organisation logo |
+| robots | noindex / nofollow | – | noindex / nofollow (either one switched on wins) | – |
+| canonical, `og:url` | – | `APP_URL` + page URL | – | – |
+| `og:site_name` | – | – | – | name |
+| `twitter:site` | – | – | – | handle from the X/Twitter link |
+
+Absolute URLs (canonical, share images) use `APP_URL`, which the installer sets to the address the site was set up
+on – change it in `.env` when the domain changes. Fixed values: `og:type` is `website` (`article` is for dated posts, not pages); `twitter:card` is
+`summary_large_image` with a real image and `summary` with the logo; `theme-color` is ESN dark blue `#2E3192`.
+
+The tags are rendered by `resources/views/seo/meta.blade.php` from `App\Support\Seo\PageSeo::for($page)`; the visitor
+frontend (Phase 2) includes it in `<head>`.
+
+Settings are stored in the `settings` table (`seo.<key>`), read through `App\Support\SiteSettings`.

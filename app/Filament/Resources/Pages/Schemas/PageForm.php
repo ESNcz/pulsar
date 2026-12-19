@@ -1,0 +1,153 @@
+<?php
+
+namespace App\Filament\Resources\Pages\Schemas;
+
+use App\Enums\PageStatus;
+use App\Models\Page;
+use App\Support\Seo\PageSeo;
+use Awcodes\Curator\Components\Forms\CuratorPicker;
+use Awcodes\Curator\Components\Forms\RichEditor\AttachCuratorMediaPlugin;
+use Filament\Forms\Components\Builder;
+use Filament\Forms\Components\Builder\Block;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Str;
+
+class PageForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Section::make('Content')
+                    ->schema([
+                        self::titleField(),
+                        self::blocksField(),
+                    ])
+                    ->columnSpan(['lg' => 2]),
+                Group::make([
+                    Section::make('Publishing')
+                        ->schema([
+                            self::statusField(),
+                            self::slugField(),
+                        ]),
+                    self::seoSection(),
+                ])->columnSpan(['lg' => 1]),
+            ])
+            ->columns(['lg' => 3]);
+    }
+
+    private static function titleField(): TextInput
+    {
+        return TextInput::make('title')
+            ->required()
+            ->maxLength(255)
+            ->live(onBlur: true)
+            ->afterStateUpdated(function (Get $get, Set $set, ?string $old, ?string $state, string $operation): void {
+                // Fill the slug from the title until someone edits it by hand.
+                if ($operation === 'create' && ($get('slug') ?? '') === Str::slug((string) $old)) {
+                    $set('slug', Str::slug((string) $state));
+                }
+            });
+    }
+
+    /**
+     * The status column (draft/published) as an on/off switch.
+     */
+    private static function statusField(): Toggle
+    {
+        return Toggle::make('status')
+            ->label('Published')
+            ->default(false)
+            // Toggle casts to boolean before any hook ('draft' would become true), so read the record itself.
+            ->afterStateHydrated(fn (Toggle $component, ?Page $record) => $component->state($record?->status === PageStatus::Published))
+            ->dehydrateStateUsing(fn (bool $state): PageStatus => $state ? PageStatus::Published : PageStatus::Draft)
+            ->helperText('Off = draft, only visible in the admin.');
+    }
+
+    private static function slugField(): TextInput
+    {
+        return TextInput::make('slug')
+            ->label('URL')
+            ->prefix('/')
+            ->helperText(fn (?string $state): string => rtrim((string) config('app.url'), '/').'/'.$state)
+            ->required()
+            ->maxLength(255)
+            ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
+            ->notIn(Page::RESERVED_SLUGS)
+            ->unique(ignoreRecord: true)
+            ->validationMessages([
+                'regex' => 'Use lowercase letters, numbers and dashes only (e.g. "about-us").',
+                'not_in' => 'This address is used by the system. Pick another one.',
+                'unique' => 'Another page already uses this address.',
+            ])
+            ->hintIcon(Heroicon::InformationCircle, tooltip: 'The page address. Filled from the title; changing it later breaks links shared before.');
+    }
+
+    private static function blocksField(): Builder
+    {
+        return Builder::make('content')
+            ->label('Blocks')
+            ->blocks([
+                Block::make('rich_text')
+                    ->label('Rich text')
+                    ->icon(Heroicon::Bars3BottomLeft)
+                    ->schema([
+                        RichEditor::make('body')
+                            ->hiddenLabel()
+                            // Images come from the media library (WebP, sized), not a separate upload.
+                            ->plugins([AttachCuratorMediaPlugin::make()])
+                            ->toolbarButtons([
+                                ['bold', 'italic', 'underline', 'strike', 'link'],
+                                ['h2', 'h3'],
+                                ['blockquote', 'bulletList', 'orderedList', 'table'],
+                                ['attachCuratorMedia'],
+                                ['undo', 'redo'],
+                            ]),
+                    ]),
+            ])
+            ->default([['type' => 'rich_text', 'data' => []]])
+            ->addActionLabel('Add block')
+            ->blockNumbers(false)
+            ->collapsible()
+            ->hintIcon(Heroicon::InformationCircle, tooltip: 'The page is built from blocks, shown top to bottom. Drag to reorder.');
+    }
+
+    private static function seoSection(): Section
+    {
+        return Section::make('SEO')
+            ->description('Optional. Empty fields use the page content or the site defaults (Settings → SEO).')
+            ->collapsible()
+            ->collapsed()
+            ->schema([
+                TextInput::make('seo.title')
+                    ->label('Meta title')
+                    ->maxLength(255)
+                    ->helperText('Shown in search results and browser tabs. Default: "Page title | organisation name", e.g. "About | ESN Czech Republic".'),
+                Textarea::make('seo.description')
+                    ->label('Meta description')
+                    ->rows(3)
+                    ->maxLength(320)
+                    ->helperText('Default: the first '.PageSeo::DESCRIPTION_LENGTH.' characters of the page text.'),
+                TextInput::make('seo.keywords')
+                    ->label('Keywords')
+                    ->maxLength(255)
+                    ->helperText('Comma separated. Default: the site keywords.'),
+                CuratorPicker::make('seo.image_id')
+                    ->label('Share image')
+                    ->helperText('Shown when the page is shared (Facebook, WhatsApp…). Default: the first image in the content, else the site share image, else the ESN logo.'),
+                Toggle::make('seo.noindex')
+                    ->label('Hide from search engines (noindex)'),
+                Toggle::make('seo.nofollow')
+                    ->label('Tell search engines not to follow links (nofollow)'),
+            ]);
+    }
+}
