@@ -110,9 +110,21 @@ final class SectionDirectory
      */
     public function label(string $code): ?string
     {
+        $organisation = $this->find($code);
+
+        return $organisation === null ? null : ($this->string($organisation, 'label') ?? $code);
+    }
+
+    /**
+     * Data of an active local section or national organisation (label, website, twitter, …).
+     *
+     * @return array<string, mixed>|null
+     */
+    public function find(string $code): ?array
+    {
         foreach ([...$this->activeSections(), ...$this->activeNationalOrganisations()] as $organisation) {
             if ($this->string($organisation, 'code') === $code) {
-                return $this->string($organisation, 'label') ?? $code;
+                return $organisation;
             }
         }
 

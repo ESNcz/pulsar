@@ -48,24 +48,24 @@ list overview block. Do not add these yet.
 - [ ] Live `pulsar:sync-section` only if server access is arranged
 
 ### Pages
-- [ ] Fields: title, slug, status (draft/published), blocks, SEO (optional)
-- [ ] Block builder: Rich text block only (Filament `RichEditor`, TipTap-based)
+- [x] Fields: title, slug, status (draft/published), blocks, SEO (optional)
+- [x] Block builder: Rich text block only (Filament `RichEditor`, TipTap-based)
 
 ### Partners
 - [ ] Fields: logo (Curator), name, description (rich text), category, links (repeater: label + URL)
 - [ ] Categories: simple managed list
 
 ### SEO
-- [ ] Page SEO fields, all optional, in a collapsed section:
-  meta title, meta description, keywords, OG image, robots (noindex/nofollow), canonical URL
-- [ ] Fallback order: page field → derived from content → site default
+- [x] Page SEO fields, all optional, in a collapsed section:
+  meta title, meta description, keywords, OG image, robots (noindex/nofollow); canonical is always APP_URL + page URL
+- [x] Fallback order: page field → derived from content → site default
   - title ← page title (via title template)
   - description ← first ~160 chars of page text, tags stripped
   - OG image ← first image in content, else default
-- [ ] Default META in Settings: site title, title template (`%s | ESN Brno`),
-  description, keywords, OG image, OG type, Twitter card type, Twitter handle,
-  robots default, canonical base URL, theme colour
-- [ ] Output: `<title>`, description, keywords, robots, canonical, `og:*`, `twitter:*`
+- [x] Default META in Settings: description, keywords, OG image
+  (default: organisation logo), robots default. Automatic: canonical from APP_URL, title "Page | organisation name", site name = organisation name,
+  OG type website, Twitter card by image, Twitter handle from ESN data, theme colour ESN dark blue
+- [x] Output (Blade partial `seo.meta`, used by the Phase 2 frontend): `<title>`, description, keywords, robots, canonical, `og:*`, `twitter:*`
 
 ### Other
 - [x] Media library (Curator 5, `/admin/media`; files in `storage/app/public`), WebP conversion, logical folders
