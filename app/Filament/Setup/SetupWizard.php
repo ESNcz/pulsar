@@ -103,6 +103,7 @@ class SetupWizard extends SimplePage
                 organisationCode: (string) ($data['section']['code'] ?? ''),
                 adminUsername: $data['admin']['username'],
                 adminPassword: $data['admin']['password'],
+                siteUrl: url('/'),
             );
         } catch (RuntimeException $exception) {
             Notification::make()

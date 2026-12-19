@@ -5,6 +5,8 @@
 /public/css/filament
 /public/hot
 /public/js/filament
+/public/js/awcodes
+/public/css/awcodes
 /public/storage
 /storage/*.key
 /storage/pail

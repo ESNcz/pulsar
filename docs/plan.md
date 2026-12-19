@@ -68,7 +68,7 @@ list overview block. Do not add these yet.
 - [ ] Output: `<title>`, description, keywords, robots, canonical, `og:*`, `twitter:*`
 
 ### Other
-- [ ] Media library (Curator)
+- [x] Media library (Curator 5, `/admin/media`; files in `storage/app/public`), WebP conversion, logical folders
 - [ ] Activity log (who changed what)
 - [x] `/health` → `{version, organisation_code, last_update, status}` (200 ok / 503)
 
