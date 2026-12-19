@@ -10,11 +10,14 @@ use App\Setup\SectionDirectory;
 use App\Support\ImageOptimizer;
 use App\Support\Organisation;
 use App\Support\SiteSettings;
+use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Awcodes\Curator\Components\Forms\Uploader;
 use Awcodes\Curator\Enums\MimeType;
 use Awcodes\Curator\Facades\Curator;
 use Awcodes\Curator\Models\Media as CuratorMedia;
+use Filament\Actions\Action;
 use Filament\Support\Facades\FilamentView;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\View\TablesRenderHook;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\View;
@@ -68,6 +71,19 @@ class AppServiceProvider extends ServiceProvider
         );
 
         Uploader::configureUsing(fn (Uploader $uploader): Uploader => $uploader->helperText(ImageOptimizer::uploadHelp()));
+
+        // Curator hides its button once a single-file picker is filled: offer the same media modal as "Replace"
+        // (fields without a visible label, like the partner logo, get a menu in their section instead).
+        CuratorPicker::configureUsing(fn (CuratorPicker $picker): CuratorPicker => $picker->hintAction(
+            fn (CuratorPicker $component): ?Action => self::isFilledSinglePicker($component)
+                ? $component->getPickerAction()->name('replaceMedia')->label('Replace')->link()->icon(Heroicon::ArrowPath)
+                : null,
+        ));
+    }
+
+    private static function isFilledSinglePicker(CuratorPicker $picker): bool
+    {
+        return ! $picker->isMultiple() && ! $picker->isLabelHidden() && filled($picker->getState());
     }
 
     private function stringConfig(string $key): ?string

@@ -52,8 +52,9 @@ list overview block. Do not add these yet.
 - [x] Block builder: Rich text block only (Filament `RichEditor`, TipTap-based)
 
 ### Partners
-- [ ] Fields: logo (Curator), name, description (rich text), category, links (repeater: label + URL)
-- [ ] Categories: simple managed list
+- [x] Fields: logo (Curator), name, description (rich text), category, links (repeater: label + URL)
+- [x] Categories: simple managed list
+- [x] Order by drag and drop (partners and categories)
 
 ### SEO
 - [x] Page SEO fields, all optional, in a collapsed section:
