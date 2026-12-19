@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 60 60" role="img" aria-label="Pulsar">
+<defs><mask id="pulsar-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M32 7.2 L35.6 28.4 L44.4 32 L35.6 35.6 L32 56.8 L28.4 35.6 L19.6 32 L28.4 28.4 Z" stroke="#000" stroke-width="3" stroke-linejoin="round"/></mask></defs>
+<g mask="url(#pulsar-gap)"><ellipse cx="32" cy="32" rx="29" ry="10" transform="rotate(-24 32 32)" fill="none" stroke="#EC008C" stroke-width="6" opacity="0.6"/></g>
+<path d="M32 7.2 L35.6 28.4 L44.4 32 L35.6 35.6 L32 56.8 L28.4 35.6 L19.6 32 L28.4 28.4 Z" fill="#F47B20"/>
+<path d="M3 32A29 10 0 0 0 61 32" transform="rotate(-24 32 32)" fill="none" stroke="#00AEEF" stroke-width="6" stroke-linecap="round"/>
+</svg>

@@ -30,6 +30,10 @@ class SetupPanelProvider extends PanelProvider
             ->id('setup')
             ->path('setup')
             ->brandName('Pulsar setup')
+            ->brandLogo(asset('images/logo.svg'))
+            ->darkModeBrandLogo(asset('images/logo-dark.svg'))
+            ->brandLogoHeight('2rem')
+            ->favicon(asset('favicon.svg'))
             ->colors([
                 'primary' => Color::Amber,
             ])

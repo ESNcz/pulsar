@@ -73,18 +73,11 @@ final class EnvAdmin implements Authenticatable, FilamentUser, HasAvatar, HasNam
     }
 
     /**
-     * Inline SVG with the username's initial – Filament would otherwise read an
-     * Eloquent attribute, and its default provider calls ui-avatars.com.
+     * Neutral person icon (public/images/avatar.svg), no logo. Filament would
+     * otherwise read an Eloquent attribute, and its default calls ui-avatars.com.
      */
     public function getFilamentAvatarUrl(): string
     {
-        $initial = htmlspecialchars(mb_strtoupper(mb_substr($this->username, 0, 1)), ENT_XML1);
-
-        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">'
-            .'<rect width="40" height="40" fill="#030712"/>'
-            .'<text x="50%" y="50%" dy=".35em" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="18">'.$initial.'</text>'
-            .'</svg>';
-
-        return 'data:image/svg+xml;base64,'.base64_encode($svg);
+        return asset('images/avatar.svg');
     }
 }
