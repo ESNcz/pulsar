@@ -77,6 +77,13 @@
     ],
     "post-install-cmd": [
       "@php -r \"getenv('COMPOSER_DEV_MODE') === '1' && passthru(escapeshellarg(PHP_BINARY).' artisan boost:install --guidelines --skills --mcp --no-interaction --quiet');\""
+    ],
+    "analyse": [
+      "phpstan analyse --memory-limit=1G"
+    ],
+    "lint": [
+      "pint --test",
+      "@analyse"
     ]
   },
   "extra": {
@@ -96,6 +103,8 @@
   "minimum-stability": "stable",
   "prefer-stable": true,
   "scripts-descriptions": {
-    "ai": "Generate AI agent files (AGENTS.md, skills, MCP configs) from .ai/ via Laravel Boost"
+    "ai": "Generate AI agent files (AGENTS.md, skills, MCP configs) from .ai/ via Laravel Boost",
+    "analyse": "Static analysis with Larastan (level 5)",
+    "lint": "Check formatting (Pint) and run static analysis (Larastan)"
   }
 }

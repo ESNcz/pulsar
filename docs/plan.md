@@ -24,8 +24,8 @@ list overview block. Do not add these yet.
 ## Phase 1 – Admin only
 
 ### Auth
-- [ ] Login with `ADMIN_USERNAME` / `ADMIN_PASSWORD_HASH` from `.env` (bcrypt hash)
-- [ ] Rate-limit login; auth behind its own guard so Keycloak can replace it later
+- [x] Login with `ADMIN_USERNAME` / `ADMIN_PASSWORD_HASH` from `.env` (bcrypt hash)
+- [x] Rate-limit login; auth behind its own guard so Keycloak can replace it later
 
 ### Setup wizard
 - [ ] `/setup`, protected by `SETUP_TOKEN`, locked after install (`APP_INSTALLED=true`)

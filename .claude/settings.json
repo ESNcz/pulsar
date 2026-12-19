@@ -10,7 +10,8 @@
     ],
     "deny": [
       "Read(./.env)",
-      "Read(./.env.*)"
+      "Read(./.env.production)",
+      "Read(./.env.backup)"
     ]
   }
 }

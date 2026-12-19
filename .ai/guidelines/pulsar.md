@@ -21,7 +21,7 @@
 ## Commands
 - Use `php8.5` for CLI on servers (Hestia default is 8.3); locally `php`.
 - Format: `vendor/bin/pint`
-- Static analysis: `vendor/bin/phpstan analyse` (Larastan, level 5)
+- Static analysis: `composer analyse` (Larastan, level 5; plain `phpstan` runs out of memory). `composer lint` = Pint check + Larastan.
 - Migrations must pass `migrate:fresh` and `migrate:rollback` on MariaDB and PostgreSQL.
 
 ## Git

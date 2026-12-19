@@ -8,7 +8,7 @@ Documentation for Pulsar, the ESN CZ section CMS (replacement for Satellite 5).
 |---|---|---|
 | [Plan & roadmap](plan.md) | maintainers | ✅ current |
 | [Installation](installation.md) | section admins / hosting | 🚧 to be written |
-| [Configuration (`.env`)](configuration.md) | section admins / hosting | 🚧 to be written |
+| [Configuration (`.env`)](configuration.md) | section admins / hosting | 🚧 partial |
 | [Deployment on HestiaCP](deployment.md) | hosting | 🚧 to be written |
 | [Updates & releases](updates.md) | maintainers / hosting | 🚧 partial |
 | [Development](development.md) | developers | ✅ current |
