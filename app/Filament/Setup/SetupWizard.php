@@ -5,6 +5,7 @@ namespace App\Filament\Setup;
 use App\Setup\DatabaseSettings;
 use App\Setup\Installer;
 use App\Setup\SectionDirectory;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -21,9 +22,11 @@ use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
 use Filament\Support\Exceptions\Halt;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -137,8 +140,8 @@ class SetupWizard extends SimplePage
                 TextInput::make('database.host')->label('Host')->required()->maxLength(255),
                 TextInput::make('database.port')->label('Port')->required()->integer()->minValue(1)->maxValue(65535),
                 TextInput::make('database.database')->label('Database name')->required()->maxLength(64),
-                TextInput::make('database.username')->label('Username')->required()->maxLength(255),
-                TextInput::make('database.password')->label('Password')->password()->revealable()->maxLength(255),
+                TextInput::make('database.username')->label('Username')->required()->maxLength(255)->autocomplete('off'),
+                TextInput::make('database.password')->label('Password')->password()->revealable()->maxLength(255)->autocomplete('new-password'),
             ])
             ->afterValidation(function (Get $get, Installer $installer): void {
                 /** @var array<string, mixed> $database */
@@ -230,13 +233,33 @@ class SetupWizard extends SimplePage
                     ->label('Password')
                     ->password()
                     ->revealable()
+                    ->copyable(copyMessage: 'Password copied')
+                    ->suffixAction(
+                        Action::make('generatePassword')
+                            ->label('Generate password')
+                            ->tooltip('Generate password')
+                            ->icon(Heroicon::Sparkles)
+                            ->action(function (Set $set): void {
+                                $password = Str::password(24, symbols: false);
+
+                                $set('admin.password', $password);
+                                $set('admin.password_confirmation', $password);
+
+                                Notification::make()
+                                    ->title('Password generated')
+                                    ->body('Save it now (copy button or eye icon) – it is stored only as a hash.')
+                                    ->success()
+                                    ->send();
+                            }),
+                    )
+                    ->autocomplete('new-password')
                     ->required()
-                    ->minLength(Installer::MIN_PASSWORD_LENGTH)
                     ->confirmed(),
                 TextInput::make('admin.password_confirmation')
                     ->label('Repeat password')
                     ->password()
                     ->revealable()
+                    ->autocomplete('new-password')
                     ->required()
                     ->dehydrated(false),
             ]);

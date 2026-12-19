@@ -15,10 +15,11 @@ class AdminPasswordCommandTest extends TestCase
             ->assertSuccessful();
     }
 
-    public function test_it_rejects_a_short_password(): void
+    public function test_it_can_generate_a_password(): void
     {
-        $this->artisan('pulsar:admin-password')
-            ->expectsQuestion('New admin password', 'short')
-            ->assertFailed();
+        $this->artisan('pulsar:admin-password', ['--generate' => true])
+            ->expectsOutputToContain('New admin password: ')
+            ->expectsOutputToContain("ADMIN_PASSWORD_HASH='\$2y\$")
+            ->assertSuccessful();
     }
 }

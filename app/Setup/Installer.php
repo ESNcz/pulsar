@@ -14,8 +14,6 @@ use Throwable;
  */
 final class Installer
 {
-    public const int MIN_PASSWORD_LENGTH = 12;
-
     public const string ORGANISATION_CODE_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9-]{1,63}$/';
 
     private const string TEST_CONNECTION = 'pulsar_setup_test';
@@ -61,8 +59,8 @@ final class Installer
             throw new RuntimeException('Invalid organisation code.');
         }
 
-        if (mb_strlen($adminPassword) < self::MIN_PASSWORD_LENGTH) {
-            throw new RuntimeException('The admin password must be at least '.self::MIN_PASSWORD_LENGTH.' characters.');
+        if ($adminPassword === '') {
+            throw new RuntimeException('The admin password must not be empty.');
         }
 
         if (($error = $this->testConnection($database)) !== null) {

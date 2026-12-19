@@ -7,7 +7,8 @@ Both do, in this order:
 1. **Database** – MariaDB or PostgreSQL; the connection is tested first.
 2. **Organisation** – a **local section** (country, then section from `sections.json`) or a
    **national organisation** (from `countries.json`); only `state: active`. Or enter the code manually.
-3. **Admin** – username + password (min. 12 characters), stored as a bcrypt hash.
+3. **Admin** – username + password (typed, or generated with the ✨ button / the CLI's "Generate" question),
+   stored only as a bcrypt hash – save a generated password right away.
 4. Run migrations, then write `.env`: `DB_*`, `ESN_ORGANISATION_CODE`, `ADMIN_USERNAME`,
    `ADMIN_PASSWORD_HASH`, generates `APP_KEY` if missing, and finally
    sets `APP_INSTALLED=true`. A failed step leaves setup unlocked, so it can be run again.

@@ -8,6 +8,7 @@ use App\Setup\SectionDirectory;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 use function Laravel\Prompts\confirm;
@@ -18,6 +19,7 @@ use function Laravel\Prompts\search;
 use function Laravel\Prompts\select;
 use function Laravel\Prompts\spin;
 use function Laravel\Prompts\text;
+use function Laravel\Prompts\warning;
 
 #[Signature('pulsar:install')]
 #[Description('Install Pulsar: database, ESN section and admin account (same as the /setup wizard)')]
@@ -128,12 +130,18 @@ class InstallCommand extends Command
             validate: fn (string $value): ?string => preg_match('/^[A-Za-z0-9_-]+$/', $value) === 1 ? null : 'Use letters, digits, dashes and underscores.',
         );
 
+        if (confirm('Generate a random admin password?', default: true)) {
+            $adminPassword = Str::password(24, symbols: false);
+
+            warning("Admin password: {$adminPassword}");
+            info('Save it now – it is stored only as a hash.');
+
+            return [$username, $adminPassword];
+        }
+
         $adminPassword = password(
             label: 'Admin password',
             required: true,
-            validate: fn (string $value): ?string => mb_strlen($value) < Installer::MIN_PASSWORD_LENGTH
-                ? 'At least '.Installer::MIN_PASSWORD_LENGTH.' characters.'
-                : null,
         );
 
         password(

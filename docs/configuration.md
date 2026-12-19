@@ -18,7 +18,8 @@ Generate the hash:
 php artisan pulsar:admin-password      # on servers: php8.5 artisan pulsar:admin-password
 ```
 
-It asks for the password twice (min. 12 characters) and prints the line to paste into `.env`:
+It asks for the password twice (or, with `--generate`, creates a random one and prints it once)
+and prints the line to paste into `.env`:
 
 ```dotenv
 ADMIN_USERNAME=admin
