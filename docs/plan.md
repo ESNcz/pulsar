@@ -40,11 +40,11 @@ list overview block. Do not add these yet.
   national organisation `code` (e.g. `CZ`)
 - [x] ESN API is behind Cloudflare → no live calls from servers; `resources/data/countries.json` +
   `sections.json` ship with each release (maintainer refreshes them manually)
-- [ ] Use the section's data in the admin/frontend:
+- [x] Read-only "Organisation" page in the admin (Settings → Organisation) with the data below; frontend use is Phase 2:
   - `label`, `email`, `website`, `country`, `cc`, `address.*`, `cities`, `geolocation`
   - `university_name`, `university_website`, `facebook`, `instagram`, `twitter`, `video`
   - `logo` (URL), `joined`, `updated`
-- [ ] "Import JSON" in admin (paste/upload data saved from browser) for fresher data between releases
+- ~~"Import JSON" in admin~~ – not planned: updates bring fresh data, and ESN Accounts stays the only source
 - [ ] Live `pulsar:sync-section` only if server access is arranged
 
 ### Pages

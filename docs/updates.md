@@ -23,7 +23,7 @@ Repository (or `ESNcz` organization) → Settings → Actions → General →
 `GET /health` returns JSON, without a session or cookies, and is never cached:
 
 ```json
-{"version": "1.2.0", "organisation_code": "CZ-BRNO-VUT", "last_update": "2026-12-19T10:00:00+00:00", "status": "ok"}
+{"version": "1.2.0", "organisation_code": "CZ", "last_update": "2026-12-19T10:00:00+00:00", "status": "ok"}
 ```
 
 | Field | Source |

@@ -8,7 +8,7 @@ class HealthTest extends TestCase
 {
     public function test_it_reports_ok_when_installed(): void
     {
-        config(['pulsar.installed' => true, 'pulsar.organisation_code' => 'CZ-BRNO-VUT']);
+        config(['pulsar.installed' => true, 'pulsar.organisation_code' => 'CZ']);
 
         $this->get('/health')
             ->assertOk()
@@ -17,7 +17,7 @@ class HealthTest extends TestCase
             ->assertExactJsonStructure(['version', 'organisation_code', 'last_update', 'status'])
             ->assertJson([
                 'version' => trim((string) file_get_contents(base_path('version.txt'))),
-                'organisation_code' => 'CZ-BRNO-VUT',
+                'organisation_code' => 'CZ',
                 'status' => 'ok',
             ]);
     }
