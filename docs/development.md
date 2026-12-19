@@ -15,7 +15,8 @@ cp .env.example .env
 php artisan key:generate
 docker compose up -d                 # MariaDB on :3306
 php artisan migrate
-npm install && npm run build
+npm install && npm run build         # also builds the admin theme (Curator styles)
+php artisan storage:link             # public/storage for uploaded media
 php artisan serve                    # http://localhost:8000/admin
 ```
 

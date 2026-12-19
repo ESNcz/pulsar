@@ -29,6 +29,9 @@
 - Breaking changes: `feat!:` or a `BREAKING CHANGE:` footer.
 
 ## Code style
+
+- Filament create/edit pages use `App\Filament\Concerns\HasStickyActionBar`: Save (or Create), Cancel and a
+  "More" menu (view, delete, …) in the page header, which stays visible while scrolling; no buttons under the form.
 - Follow Laravel and Filament conventions; prefer framework features over custom code.
 - Keep migrations reversible.
 - Minimal tests: migrations and the update path (see plan). No broad test suite for now.

@@ -3,9 +3,21 @@
 namespace App\Providers;
 
 use App\Auth\EnvUserProvider;
+use App\Filament\Resources\Media\Pages\ListMedia;
+use App\Livewire\CuratorPanel;
+use App\Models\Media;
+use App\Support\ImageOptimizer;
+use Awcodes\Curator\Components\Forms\Uploader;
+use Awcodes\Curator\Enums\MimeType;
+use Awcodes\Curator\Facades\Curator;
+use Awcodes\Curator\Models\Media as CuratorMedia;
+use Filament\Support\Facades\FilamentView;
+use Filament\Tables\View\TablesRenderHook;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -14,7 +26,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Curator creates media via App::make(its Media) – use ours (folders, WebP conversion) everywhere.
+        $this->app->bind(CuratorMedia::class, Media::class);
     }
 
     /**
@@ -27,6 +40,29 @@ class AppServiceProvider extends ServiceProvider
             username: $this->stringConfig('pulsar.admin.username'),
             passwordHash: $this->stringConfig('pulsar.admin.password_hash'),
         ));
+
+        // Phone photos are often 3–8 MB; they are shrunk to WebP (≤ 1 MB) right after upload.
+        Curator::maxSize('10240'); // KB
+
+        // Files are stored as a slug of their original name (readable URLs); the title defaults to it too.
+        Curator::preserveFilenames(true);
+
+        if (ImageOptimizer::canReadHeic()) {
+            Curator::acceptedFileTypes([...MimeType::defaults(), ...ImageOptimizer::HEIC_MIME_TYPES]);
+        }
+
+        Media::saved(fn (Media $media) => app(ImageOptimizer::class)->optimize($media));
+
+        // Media picker whose search also matches folder names.
+        Livewire::component('curator-panel', CuratorPanel::class);
+
+        FilamentView::registerRenderHook(
+            TablesRenderHook::TOOLBAR_START,
+            fn (): View => view('filament.media.files-heading'),
+            scopes: ListMedia::class,
+        );
+
+        Uploader::configureUsing(fn (Uploader $uploader): Uploader => $uploader->helperText(ImageOptimizer::uploadHelp()));
     }
 
     private function stringConfig(string $key): ?string

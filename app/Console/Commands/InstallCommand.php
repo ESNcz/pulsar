@@ -39,6 +39,7 @@ class InstallCommand extends Command
         $database = $this->askDatabase($installer);
         $organisationCode = $this->askOrganisation();
         [$username, $adminPassword] = $this->askAdmin();
+        $siteUrl = $this->askSiteUrl();
 
         if (! confirm('Install now? This runs the migrations and writes .env.')) {
             return self::FAILURE;
@@ -46,7 +47,7 @@ class InstallCommand extends Command
 
         try {
             spin(
-                fn () => $installer->install($database, $organisationCode, $username, $adminPassword),
+                fn () => $installer->install($database, $organisationCode, $username, $adminPassword, $siteUrl),
                 'Installing…',
             );
         } catch (RuntimeException $exception) {
@@ -115,6 +116,18 @@ class InstallCommand extends Command
             placeholder: $isNational ? 'CZ' : 'AT-WIEN-UAS',
             required: true,
             validate: fn (string $value): ?string => preg_match(Installer::ORGANISATION_CODE_PATTERN, $value) === 1 ? null : 'Use letters, digits and dashes, e.g. AT-WIEN-UAS.',
+        );
+    }
+
+    private function askSiteUrl(): string
+    {
+        return text(
+            label: 'Site URL',
+            placeholder: 'https://example.org',
+            default: (string) config('app.url'),
+            required: true,
+            validate: fn (string $value): ?string => Installer::isValidSiteUrl(rtrim($value, '/')) ? null : 'Use a full URL, e.g. https://example.org',
+            hint: 'The address visitors use (sets APP_URL).',
         );
     }
 

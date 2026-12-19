@@ -19,6 +19,13 @@ final class Installer
 
     private const string TEST_CONNECTION = 'pulsar_setup_test';
 
+    public static function isValidSiteUrl(string $url): bool
+    {
+        $scheme = parse_url($url, PHP_URL_SCHEME);
+
+        return filter_var($url, FILTER_VALIDATE_URL) !== false && in_array($scheme, ['http', 'https'], true);
+    }
+
     public function isInstalled(): bool
     {
         return (bool) config('pulsar.installed');
@@ -51,6 +58,7 @@ final class Installer
         string $organisationCode,
         string $adminUsername,
         string $adminPassword,
+        string $siteUrl,
     ): void {
         if ($this->isInstalled()) {
             throw new RuntimeException('Pulsar is already installed.');
@@ -58,6 +66,12 @@ final class Installer
 
         if (preg_match(self::ORGANISATION_CODE_PATTERN, $organisationCode) !== 1) {
             throw new RuntimeException('Invalid organisation code.');
+        }
+
+        $siteUrl = rtrim($siteUrl, '/');
+
+        if (! self::isValidSiteUrl($siteUrl)) {
+            throw new RuntimeException('Invalid site URL – use e.g. https://example.org');
         }
 
         if ($adminPassword === '') {
@@ -69,6 +83,7 @@ final class Installer
         }
 
         $this->migrate($database);
+        $this->linkStorage();
 
         $env = $this->envFile();
 
@@ -78,6 +93,7 @@ final class Installer
 
         $env->set([
             ...$database->toEnv(),
+            'APP_URL' => $siteUrl,
             'ESN_ORGANISATION_CODE' => strtoupper($organisationCode),
             'ADMIN_USERNAME' => $adminUsername,
             'ADMIN_PASSWORD_HASH' => Hash::make($adminPassword),
@@ -88,6 +104,20 @@ final class Installer
         $env->set(['APP_INSTALLED' => true]);
 
         $this->refreshConfigCache();
+    }
+
+    /**
+     * public/storage → storage/app/public, where uploaded media lives.
+     */
+    private function linkStorage(): void
+    {
+        if (file_exists(public_path('storage'))) {
+            return;
+        }
+
+        if (Artisan::call('storage:link') !== 0 || ! file_exists(public_path('storage'))) {
+            throw new RuntimeException('Cannot create the public/storage link: '.trim(Artisan::output()));
+        }
     }
 
     private function migrate(DatabaseSettings $database): void

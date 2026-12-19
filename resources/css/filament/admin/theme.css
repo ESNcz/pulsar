@@ -1,0 +1,24 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '../../../../vendor/awcodes/filament-curator/resources/css/plugin.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/vendor/**/*';
+@source '../../../../vendor/awcodes/filament-curator/resources/**/*.blade.php';
+
+/*
+ * Create/edit pages keep their header (title + Save, Cancel, More) visible
+ * below the top bar while scrolling. See App\Filament\Concerns\HasStickyActionBar.
+ */
+.fi-resource-create-record-page .fi-header,
+.fi-resource-edit-record-page .fi-header {
+  position: sticky;
+  top: var(--topbar-height);
+  z-index: 20;
+  @apply -mx-4 bg-gray-50/95 px-4 py-3 backdrop-blur-sm md:-mx-6 md:px-6 lg:-mx-8 lg:px-8 dark:bg-gray-950/95;
+}
+
+/* Grid tables (media library): no separate "select page" row – the selection bar offers "Select all". */
+.fi-ta-ctn-with-content-layout .fi-ta-content-header {
+  display: none;
+}

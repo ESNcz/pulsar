@@ -41,7 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Relative, so media works on whatever host the site is opened on
+            // (www / non-www, 127.0.0.1 vs localhost) without cross-origin issues.
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

@@ -9,16 +9,46 @@ Both do, in this order:
    **national organisation** (from `countries.json`); only `state: active`. Or enter the code manually.
 3. **Admin** – username + password (typed, or generated with the ✨ button / the CLI's "Generate" question),
    stored only as a bcrypt hash – save a generated password right away.
-4. Run migrations, then write `.env`: `DB_*`, `ESN_ORGANISATION_CODE`, `ADMIN_USERNAME`,
+4. Run migrations, create the `public/storage` link (uploaded media), then write `.env`: `DB_*`, `APP_URL`
+   (the wizard takes the address it was opened on; the CLI asks), `ESN_ORGANISATION_CODE`, `ADMIN_USERNAME`,
    `ADMIN_PASSWORD_HASH`, generates `APP_KEY` if missing, and finally
    sets `APP_INSTALLED=true`. A failed step leaves setup unlocked, so it can be run again.
 
 After that `/setup` returns 404 and `pulsar:install` refuses to run.
 
+## Media
+
+Uploads (Curator, `/admin/media`) are stored in `storage/app/public` and kept across updates.
+
+Every uploaded JPEG, PNG, WebP, BMP or AVIF is converted right after upload to **WebP**: turned upright,
+at most **1920 px on the long edge**, metadata (incl. GPS) stripped, at the highest quality
+(100, 90, 80 … 40) that keeps the file **≤ 1 MB**. SVG, GIF (animations) and documents are kept as uploaded.
+Files keep a slug of their original name (`Team Photo.jpg` → `team-photo.webp`), which is also the default
+title. The upload field explains the conversion to editors.
+
+**Folders** (laid out like Strapi 5's media library): `/admin/media` shows folder cards (name, file count) above the
+files that have no folder. Click a card to open the folder (breadcrumb back to Media Library). "New" → "New folder" or
+"File upload" – uploads go into the open folder. Drag a file onto a folder card to move it (selected files move
+together); inside a folder, drop onto "Media Library" to take files out. Hover a card to rename or delete it – deleting
+asks whether to move its files to Media Library or delete them too. The "i" icons explain each section. Pick an item's folder under "Location", or select items and use "Move to folder". A search on the main page
+covers the whole library. Folders are only for sorting – files stay where they are, so URLs never change.
+
+**HEIC (iPhone photos):** iPhones and iPads convert photos to JPEG themselves when uploading in the
+browser. A `.heic` file copied to a computer (AirDrop, Photos export) is accepted and converted to WebP
+only when PHP has Imagick with HEIC support – check with `php8.5 -r "var_dump(Imagick::queryFormats('HEIC'));"`.
+Without it, HEIC uploads are refused (GD cannot read HEIC).
+Uploads may be up to **10 MB** (typical phone photos), so PHP needs `upload_max_filesize = 12M` and
+`post_max_size = 16M`. Conversion raises `memory_limit` to 512 MB for that request; Imagick is used when
+installed (less memory than GD).
+Images are resized on the fly through signed `/curator/…` URLs (WebP thumbnails). The signing
+secret is derived from `APP_KEY`; URLs are signed on each render, so changing `APP_KEY` only breaks image links copied elsewhere.
+
 ## Requirements
-- PHP 8.5 (`php8.5` on HestiaCP) with `pdo_mysql` or `pdo_pgsql`, `intl`, `zip`, `gd`
+- PHP 8.5 (`php8.5` on HestiaCP) with `pdo_mysql` or `pdo_pgsql`, `intl`, `zip`, `gd` (`imagick` recommended),
+  `upload_max_filesize = 12M`, `post_max_size = 16M`
 - An empty MariaDB or PostgreSQL database
 - `.env` writable by the PHP user (the installer edits it)
+- Symlinks allowed (`public/storage` → `storage/app/public`)
 
 ## Option A – setup wizard
 1. Upload the release and create `.env`:
