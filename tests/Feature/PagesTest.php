@@ -12,6 +12,7 @@ use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Models\Page;
 use App\Support\SiteSettings;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -119,6 +120,19 @@ class PagesTest extends TestCase
 
         $this->assertSame('Rich text', $block->getLabel());
         $this->assertSame('Rich text · Welcome to ESN Brno', $block->getLabel(['body' => '<h2>Welcome</h2><p>to <b>ESN</b> Brno</p>']));
-        $this->assertSame([RichTextBlock::NAME], array_map(fn ($block): string => $block->getName(), PageBlocks::blocks()));
+        $this->assertSame(['Text'], array_keys(PageBlocks::blocks()));
+        $this->assertSame([RichTextBlock::class], PageBlocks::blocks()['Text']);
+    }
+
+    public function test_a_block_is_added_from_the_picker_modal(): void
+    {
+        $addBlock = fn (string $type): TestAction => TestAction::make('addBlock')->schemaComponent('content')->arguments(['block' => $type]);
+
+        Livewire::test(CreatePage::class)
+            ->assertSee(['Add a block', 'Text', '(1)', RichTextBlock::LABEL, RichTextBlock::DESCRIPTION])
+            ->callAction($addBlock(RichTextBlock::NAME))
+            ->assertCount('data.content', 1)
+            ->callAction($addBlock('unknown'))
+            ->assertCount('data.content', 1);
     }
 }

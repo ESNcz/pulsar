@@ -16,12 +16,18 @@ class RichTextBlock
 {
     public const string NAME = 'rich_text';
 
+    public const string LABEL = 'Rich text';
+
+    public const string DESCRIPTION = 'Text with headings, lists, links, tables, quotes and images.';
+
+    public const Heroicon ICON = Heroicon::Bars3BottomLeft;
+
     public static function make(): Block
     {
         return Block::make(self::NAME)
             // In the picker: "Rich text"; on an added block: "Rich text · first words of the text".
-            ->label(fn (?array $state): string => 'Rich text'.(filled($preview = self::preview($state)) ? ' · '.$preview : ''))
-            ->icon(Heroicon::Bars3BottomLeft)
+            ->label(fn (?array $state): string => self::LABEL.(filled($preview = self::preview($state)) ? ' · '.$preview : ''))
+            ->icon(self::ICON)
             ->schema([
                 RichEditor::make('body')
                     ->hiddenLabel()
