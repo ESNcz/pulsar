@@ -30,6 +30,9 @@ Homestead.yaml
 *.zip
 *.sha256
 
+# --- Design files (local only, used later for the frontend) ---
+/docs/design/
+
 # --- Static analysis / tooling caches ---
 /.php-cs-fixer.cache
 /.pint.cache
