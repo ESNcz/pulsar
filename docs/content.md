@@ -1,6 +1,6 @@
-# Content: pages and SEO
+# Content: pages, partners and SEO
 
-How editors build pages in `/admin` and where each page's meta tags come from.
+How editors build pages and partners in `/admin` and where each page's meta tags come from.
 
 ## Pages (`/admin/pages`)
 
@@ -17,6 +17,21 @@ How editors build pages in `/admin` and where each page's meta tags come from.
   New block types: a class with `make(): Block` and `NAME`, `LABEL`, `DESCRIPTION`, `ICON` constants in `app/Filament/Blocks/`, listed under its
   category in `PageBlocks::blocks()`; its name is stored as the block `type` in `pages.content`.
 - **SEO** (collapsed, optional) – see below.
+
+## Partners (`/admin/partners`)
+
+- **Name**, **description** (short rich text: bold, italic, links, lists) and **links** (label + URL rows, e.g.
+  "Website", "Discount"; drag to reorder).
+- **Logo** (right column): picked from or uploaded to the media library (`partners.logo_id`; deleting the file
+  leaves the partner without a logo). The "⋮" menu next to "Logo" has **Replace** (opens the media
+  library again) and **Remove** (leaves the partner without a logo; the file stays in the library); both apply on Save.
+  (Curator hides its own button once a single-file field is filled; for other media fields with a visible label, e.g. the
+  SEO share image, `AppServiceProvider` adds a "Replace" link at the top right of the field.)
+- **Categories** (right column): optional, any number (`partner_partner_category` table); "+" next to the field
+  adds a new one.
+- **Order**: "Reorder" above the list, then drag and drop (`partners.sort`). New partners go to the end.
+- **Categories** (`/admin/partners/categories`, under Partners in the menu): name only, edited in a modal,
+  ordered by drag and drop. Deleting a category keeps its partners; they are only removed from it.
 
 ## SEO
 

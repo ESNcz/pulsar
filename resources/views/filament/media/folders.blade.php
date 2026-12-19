@@ -62,7 +62,7 @@
     @elseif ($folders->isNotEmpty())
         <h2 class="flex items-center gap-1.5 text-sm font-semibold text-gray-500 dark:text-gray-400">
             Folders ({{ $folders->count() }})
-            @include('filament.media.info', ['text' => 'Folders sort the library; open one to see its files. Drag a file onto a folder to move it (select several to move them together). Hover a folder to rename or delete it. Folders never change an image\'s URL.'])
+            @include('filament.info', ['text' => 'Folders sort the library; open one to see its files. Drag a file onto a folder to move it (select several to move them together). Hover a folder to rename or delete it. Folders never change an image\'s URL.'])
         </h2>
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
