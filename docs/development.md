@@ -47,7 +47,24 @@ DB_CONNECTION=pgsql DB_PORT=5432 php artisan migrate:rollback
 - Format: `vendor/bin/pint`
 - Static analysis: `vendor/bin/phpstan analyse` (Larastan, level 5, config in `phpstan.neon`)
 - Commits: Conventional Commits (`feat:`, `fix:`, `chore:` …), required by release-please
-- Migrations must pass `migrate:fresh` and `migrate:rollback` on MariaDB and PostgreSQL (checked in CI)
+- Migrations must pass `migrate:fresh` and `migrate:rollback` on MariaDB and PostgreSQL (run locally, see below)
+
+## Tests
+`php artisan test` – locally uses in-memory SQLite (`phpunit.xml`). Real env vars win over `phpunit.xml`,
+so `DB_CONNECTION=pgsql DB_PORT=5432 php artisan test` runs against PostgreSQL.
+
+## Checks before pushing
+No CI workflow yet – run these locally:
+
+```bash
+vendor/bin/pint --test
+vendor/bin/phpstan analyse
+php artisan migrate:fresh && php artisan migrate:rollback
+DB_CONNECTION=pgsql DB_PORT=5432 php artisan migrate:fresh && DB_CONNECTION=pgsql DB_PORT=5432 php artisan migrate:rollback
+php artisan test
+```
+
+Releases: see [Updates & releases](updates.md).
 
 ## AI agents
 See [AI agent tooling](ai-tooling.md).

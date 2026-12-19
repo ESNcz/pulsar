@@ -70,11 +70,11 @@ list overview block. Do not add these yet.
 - [ ] `/health` → `{version, section_code, last_update, status}`
 
 ## Dev tooling
-- [ ] Laravel Boost (`composer require laravel/boost --dev` → `php artisan boost:install`)
+- [x] Laravel Boost (`composer require laravel/boost --dev` → `php artisan boost:install`)
   - MCP server for AI agents: app info, DB schema, routes, logs, Tinker, version-aware docs search
   - add `.mcp.json` + generated guideline files to `.gitignore`
 - [ ] Pint (formatting) + Larastan (start at level 5), both run in CI
-- [ ] Conventional Commits (required by release-please)
+- [x] Conventional Commits (required by release-please)
 - [ ] `.env.example` with all custom vars: `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`,
   `SETUP_TOKEN`, `APP_INSTALLED`, `ESN_SECTION_CODE`, update-check settings
 
@@ -84,7 +84,7 @@ list overview block. Do not add these yet.
 - No broad test suite for now
 
 ## Releases & updates
-- [ ] Semver tags + GitHub Releases (release-please)
+- [x] Semver tags + GitHub Releases (release-please)
 - [ ] CI builds release zip (vendor + assets) + SHA-256
 - [ ] Daily update check, "Update version" button in admin
 - [ ] Updater: backup → download/verify → symlink switch → migrate → health check → rollback on failure

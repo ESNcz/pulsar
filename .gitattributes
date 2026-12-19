@@ -18,3 +18,5 @@ CHANGELOG.md export-ignore
 /compose.yaml export-ignore
 /phpstan.neon export-ignore
 /docs export-ignore
+/release-please-config.json export-ignore
+/.release-please-manifest.json export-ignore
