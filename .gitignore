@@ -21,10 +21,11 @@ Homestead.json
 Homestead.yaml
 *.log
 
-# --- Environment (never commit secrets; .env.example IS committed) ---
+# --- Environment (never commit secrets; .env.example and .env.local.example ARE committed) ---
 .env
 .env.*
 !.env.example
+!.env.local.example
 
 # --- Release build artifacts (CI builds zip + SHA-256) ---
 /build

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\File;
 use Throwable;
 
 /**
- * The installed Pulsar version (version.txt, bumped by release-please) and
+ * The installed Pulsar version (version.txt, set from the release tag by bin/build-release) and
  * when this site was last installed or updated (kept in storage/, which
  * survives updates).
  */

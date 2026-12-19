@@ -4,10 +4,10 @@ Replacement for Satellite 5 (Drupal 10, unsupported since 9 Dec 2026).
 One Laravel + Filament app per section, shared code in a Composer package.
 
 ## Stack
-- PHP 8.5 (Hestia default is 8.3: set 8.5 per web domain and use `php8.5` for CLI, cron and deploys)
+- PHP 8.5
 - Laravel 13, Filament 5 (latest 5.x, Livewire 4), MariaDB/PostgreSQL
 - Media: Curator (`awcodes/filament-curator` 5.x)
-- Hosting: HestiaCP VPS, one Hestia user per section
+- Hosting: any PHP 8.5 host (shared hosting, VPS, panel or not); one install per section, no hosting-specific code
 - English only (single locale, no translations); same colours for all sections
 - Login (now): username + password from `.env`, full access, no roles
 - Login (later): OIDC via internal Keycloak, brokered to ESN International OAuth
@@ -78,8 +78,8 @@ list overview block. Do not add these yet.
   - MCP server for AI agents: app info, DB schema, routes, logs, Tinker, version-aware docs search
   - add `.mcp.json` + generated guideline files to `.gitignore`
 - [x] Pint (formatting) + Larastan (level 5): `composer lint`, run locally before pushing (no CI)
-- [x] Conventional Commits (required by release-please)
-- [x] `.env.example` with all custom vars: `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`,
+- [x] Conventional Commits
+- [x] `.env.local.example` (development) with all custom vars, minimal `.env.example` (production): `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`,
   `APP_INSTALLED`, `ESN_ORGANISATION_CODE` (update-check settings are added with the updater)
 
 ## Tests (minimal)
@@ -89,9 +89,9 @@ list overview block. Do not add these yet.
 - No broad test suite for now
 
 ## Releases & updates
-- [x] Semver tags + GitHub Releases (release-please)
-- [ ] CI builds release zip (vendor + assets) + SHA-256
-- [ ] Daily update check, "Update version" button in admin (its settings go into `.env.example`)
+- [x] Semver tags + GitHub Releases: pushing a `vX.Y.Z` tag builds and publishes the release (`.github/workflows/release.yml`)
+- [x] CI builds release zip (vendor + assets) + SHA-256 (`bin/build-release`, attached to each GitHub Release)
+- [ ] Daily update check, "Update version" button in admin (its settings go into `.env.local.example` and docs/configuration.md)
 - [ ] Updater: backup → download/verify → symlink switch → migrate → health check → rollback on failure
 - [ ] Failure alerts via webhook (Slack/Discord/Teams)
 

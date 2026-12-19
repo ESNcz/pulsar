@@ -46,7 +46,7 @@ return [
 
     'guidelines' => [
         'exclude' => [
-            'deployments', // Laravel Cloud advice; Pulsar is hosted on HestiaCP.
+            'deployments', // Laravel Cloud advice; Pulsar runs on ordinary PHP hosting.
         ],
     ],
 
@@ -63,7 +63,7 @@ return [
 
     'skills' => [
         'exclude' => [
-            'deploying-to-cloud', // Pulsar is hosted on HestiaCP, not Laravel Cloud.
+            'deploying-to-cloud', // Pulsar runs on ordinary PHP hosting, not Laravel Cloud.
         ],
     ],
 
