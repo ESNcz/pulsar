@@ -5,8 +5,9 @@ the **setup wizard** at `/setup`, or the **CLI** `php artisan pulsar:install`.
 
 Both do, in this order:
 1. **Database** – MariaDB or PostgreSQL; the connection is tested first.
-2. **Organisation** – a **local section** (country, then section from `sections.json`) or a
-   **national organisation** (from `countries.json`); only `state: active`. Or enter the code manually.
+2. **Organisation** – a **local section** or a **national organisation**, either **from the ESN list** (country, then
+   section from `sections.json`, or the organisation from `countries.json`; only `state: active`) or **entered by
+   hand** (code, name, country, email, website, address). See [Organisation data](#organisation-data).
 3. **Admin** – username + password (typed, or generated with the ✨ button / the CLI's "Generate" question),
    stored only as a bcrypt hash – save a generated password right away.
 4. Run migrations, create the `public/storage` link (uploaded media), then write `.env`: `DB_*`, `APP_URL`
@@ -70,26 +71,39 @@ php artisan pulsar:install     # creates .env from .env.example if it is missing
 ```
 Same questions in the terminal.
 
-## Organisation list
-The organisation list is bundled with each release in `resources/data/` (the ESN API is behind
-Cloudflare, so servers don't call it). The maintainer refreshes both files from the ESN accounts API
-export before a release.
+## Organisation data
+The organisation's data (name, address, contact, university, national organisation, social links, logo) is stored in
+the site's settings (`organisation.*`) and edited under **Settings → Organisation**. It comes from one of two sources,
+and both can be mixed later:
 
-Fields used by the installer:
+- **From the ESN list** – the setup downloads the current lists of sections and national organisations from ESN
+  Accounts (`https://accounts.esn.org/api/v2/sections` and `/api/v2/countries`) when it starts, stores the chosen
+  organisation's record and downloads its logo. If ESN Accounts cannot be reached (e.g. a Cloudflare challenge), the
+  lists bundled with the release in `resources/data/` are used (the maintainer refreshes them before a release) and
+  the installation still finishes without the logo, saying so.
+- **Entered by hand** – the code (`ESN_ORGANISATION_CODE`, needed to fetch later), name, country, email, website and
+  address; the rest in Settings → Organisation.
+
+**Settings → Organisation** is a form: edit any field and upload a logo (PNG, JPEG, WebP or GIF up to 5 MB).
+**Fetch from ESN Accounts** downloads the data and logo again, replaces the fields (including ones changed by hand),
+says what changed, and changes nothing if ESN Accounts is blocked or no longer lists the organisation. The logo is
+always stored by the site (`storage/app/public/organisation/`), never linked from accounts.esn.org. ESN Accounts is not
+called at any other time – no schedule, never from visitors' pages.
+
+The national organisation's name and website (linked from the site's footer) are taken from `countries.json` by the
+section's `cc`. SEO uses the name (page titles), the logo (default share image) and the X link (X handle). Sites
+installed before the data was stored show the ESN list's record until the form is saved.
+
+Fields used from the lists:
 
 | File | Fields |
 |---|---|
-| `sections.json` – local sections | `code` (e.g. `CZ-BRNO-VUT`), `label`, `cc`, `state` |
-| `countries.json` – national organisations | `code` (e.g. `CZ`), `label`, `country` (country name for the section picker), `state` |
-
-The admin shows everything the files say about the site's own organisation (contact, address, university, social
-links, logo) read-only under **Settings → Organisation**; it is changed in ESN Accounts and arrives with the next
-release. SEO uses its `label` (page titles), `logo` (default share image) and `twitter` (X handle).
+| `sections.json` – local sections | `code` (e.g. `CZ-BRNO-VUT`), `label`, `cc`, `state`, `email`, `website`, `address.*`, `cities`, `geolocation`, `university_*`, `joined`, social links, `logo` |
+| `countries.json` – national organisations | `code` (e.g. `CZ`), `label`, `country` (country name for the section picker), `state`, the same contact fields |
 
 Only `state: active` is offered (expelled, withdrawn and merged organisations are skipped).
-
 A code may appear twice (e.g. an `expelled` and an `active` record); only the active one is used.
-If the files are missing or empty, the installer asks for the section code manually.
+If no list is available, the installer asks for the organisation by hand.
 
 ## Sessions and cache
 Sessions and cache are stored in files (`storage/framework`), so the wizard works before any

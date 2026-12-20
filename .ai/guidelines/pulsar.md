@@ -14,7 +14,7 @@
 - **English only.** Single locale, no translation layer.
 - **Stay in scope.** Build only the current phase of `docs/plan.md`; Keycloak login comes after v1.0.0.
 - Auth uses its own guard (`.env` admin now, Keycloak later) – keep it swappable.
-- No live calls to the ESN API from servers (Cloudflare); section data comes from bundled `sections.json` / `countries.json`.
+- ESN Accounts (accounts.esn.org) is called only by the setup and by "Fetch from ESN Accounts" in Settings → Organisation (`App\Support\Esn\EsnData`), never by visitors' pages or on a schedule. The organisation's data lives in the settings (`organisation.*`, `App\Support\Organisation`), editable by hand, so nothing depends on ESN Accounts being reachable (Cloudflare blocks it at times); the logo is stored on the public disk, never hotlinked; the bundled `resources/data/*.json` are the fallback for the setup's list. Tests fake it (`Http::preventStrayRequests()` in `TestCase`); agents never call it.
 - No mail, Redis, Memcached or AWS. Queue runs `sync` (no queue worker needed).
 - Every new custom env var goes into `.env.local.example` and `docs/configuration.md`; `.env.example` (production) stays minimal – production values are config defaults or written by the installer.
 

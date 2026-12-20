@@ -4,7 +4,9 @@ namespace App\Console\Commands;
 
 use App\Setup\DatabaseSettings;
 use App\Setup\Installer;
-use App\Setup\SectionDirectory;
+use App\Support\Esn\EsnAccountsUnavailable;
+use App\Support\Esn\EsnData;
+use App\Support\Organisation;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -37,7 +39,7 @@ class InstallCommand extends Command
         }
 
         $database = $this->askDatabase($installer);
-        $organisationCode = $this->askOrganisation();
+        [$organisationCode, $organisation] = $this->askOrganisation();
         [$username, $adminPassword] = $this->askAdmin();
         $siteUrl = $this->askSiteUrl();
 
@@ -46,14 +48,18 @@ class InstallCommand extends Command
         }
 
         try {
-            spin(
-                fn () => $installer->install($database, $organisationCode, $username, $adminPassword, $siteUrl),
+            $warnings = spin(
+                fn () => $installer->install($database, $organisationCode, $username, $adminPassword, $siteUrl, $organisation),
                 'Installing…',
             );
         } catch (RuntimeException $exception) {
             error($exception->getMessage());
 
             return self::FAILURE;
+        }
+
+        foreach ($warnings as $message) {
+            warning($message);
         }
 
         info("Pulsar is installed. Sign in at /admin as \"{$username}\".");
@@ -87,36 +93,74 @@ class InstallCommand extends Command
         }
     }
 
-    private function askOrganisation(): string
+    /**
+     * The code, and the data typed in (null: taken from the ESN list).
+     *
+     * @return array{0: string, 1: array<string, string>|null}
+     */
+    private function askOrganisation(): array
     {
-        $directory = SectionDirectory::bundled();
+        $esn = EsnData::current();
+
+        if (! $esn->hasLists()) {
+            try {
+                spin(fn () => $esn->downloadLists(), 'Getting the list of organisations from ESN Accounts…');
+            } catch (EsnAccountsUnavailable $exception) {
+                warning("ESN Accounts could not be reached ({$exception->getMessage()}) – using the list bundled with this release.");
+            }
+        }
+
+        $directory = $esn->directory();
 
         $isNational = select('This site is for', [
             'local' => 'Local section',
             'national' => 'National organisation',
         ], default: 'local') === 'national';
 
-        if (! $directory->isEmpty() && ! confirm('Enter the code manually?', default: false)) {
+        $fromList = ! $directory->isEmpty() && select('Organisation data', [
+            'esn' => 'From the ESN list',
+            'manual' => 'Enter by hand',
+        ], default: 'esn', hint: 'Everything can be changed later in Settings → Organisation.') === 'esn';
+
+        if ($fromList) {
             $matching = fn (array $options): callable => fn (string $value): array => array_filter(
                 $options,
                 fn (string $label): bool => str_contains(mb_strtolower($label), mb_strtolower($value)),
             );
 
             if ($isNational) {
-                return (string) search('National organisation', $matching($directory->nationalOrganisations()));
+                return [(string) search('National organisation', $matching($directory->nationalOrganisations())), null];
             }
 
             $cc = (string) search('Country', $matching($directory->countries()));
 
-            return (string) select('Section', $directory->sectionsIn($cc));
+            return [(string) select('Section', $directory->sectionsIn($cc)), null];
         }
 
-        return text(
+        $code = text(
             label: $isNational ? 'Country code' : 'Section code',
-            placeholder: $isNational ? 'CZ' : 'AT-WIEN-UAS',
+            placeholder: $isNational ? 'CZ' : 'CZ-PRAG-VSCHT',
             required: true,
-            validate: fn (string $value): ?string => preg_match(Installer::ORGANISATION_CODE_PATTERN, $value) === 1 ? null : 'Use letters, digits and dashes, e.g. AT-WIEN-UAS.',
+            validate: fn (string $value): ?string => preg_match(Installer::ORGANISATION_CODE_PATTERN, $value) === 1 ? null : 'Use letters, digits and dashes, e.g. CZ-PRAG-VSCHT.',
+            hint: 'As in ESN Accounts; needed to fetch the data later.',
         );
+
+        $optional = fn (string $label, string $placeholder = ''): string => trim(text(label: $label, placeholder: $placeholder));
+
+        return [$code, [
+            'type' => $isNational ? Organisation::TYPE_NATIONAL : Organisation::TYPE_SECTION,
+            'name' => trim(text(label: 'Name', placeholder: $isNational ? 'ESN Czech Republic' : 'ESN UCT Prague', required: true)),
+            'country' => $optional('Country', 'Czechia'),
+            'email' => $optional('Email'),
+            'website' => trim(text(
+                label: 'Website',
+                placeholder: 'https://',
+                validate: fn (string $value): ?string => $value === '' || preg_match('~^https?://~i', $value) ? null : 'Start with https://',
+            )),
+            'street' => $optional('Street'),
+            'postal_code' => $optional('Postal code'),
+            'city' => $optional('City'),
+        ]];
     }
 
     private function askSiteUrl(): string

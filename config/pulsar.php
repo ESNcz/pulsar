@@ -29,6 +29,18 @@ return [
     'organisation_code' => env('ESN_ORGANISATION_CODE'),
 
     /*
+    | ESN Accounts: the setup downloads the lists of sections and national
+    | organisations and the organisation's logo once; Settings → Organisation
+    | can fetch them again (App\Support\Esn\EsnData). Until then, and when
+    | ESN Accounts cannot be reached, the lists bundled in resources/data are used.
+    */
+
+    'esn_accounts' => [
+        'url' => env('ESN_ACCOUNTS_URL', 'https://accounts.esn.org'),
+        'timeout' => 30,
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Admin account
     |--------------------------------------------------------------------------

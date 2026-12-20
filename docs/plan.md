@@ -42,14 +42,15 @@ Work on one phase at a time; Keycloak login stays "later" (after v1.0.0).
 ### Section data
 - [x] Site identified by `ESN_ORGANISATION_CODE`: a section `code` (e.g. `AT-WIEN-UAS`) or a
   national organisation `code` (e.g. `CZ`)
-- [x] ESN API is behind Cloudflare → no live calls from servers; `resources/data/countries.json` +
-  `sections.json` ship with each release (maintainer refreshes them manually)
-- [x] Read-only "Organisation" page in the admin (Settings → Organisation) with the data below; frontend use is Phase 3:
-  - `label`, `email`, `website`, `country`, `cc`, `address.*`, `cities`, `geolocation`
-  - `university_name`, `university_website`, `facebook`, `instagram`, `twitter`, `video`
-  - `logo` (URL), `joined`, `updated`
-- ~~"Import JSON" in admin~~ – not planned: updates bring fresh data, and ESN Accounts stays the only source
-- [ ] Live `pulsar:sync-section` only if server access is arranged
+- [x] Organisation data stored in the settings, from the ESN list or entered by hand (setup and CLI); ESN Accounts can
+  be blocked by Cloudflare, so nothing depends on it
+- [x] ESN Accounts API: the setup downloads the lists and the logo once; "Fetch from ESN Accounts" in Settings →
+  Organisation downloads them again, replaces the fields and reports changes; no other calls (no schedule, never from
+  visitors' pages). `resources/data/countries.json` + `sections.json` ship with each release as the fallback
+- [x] Editable "Organisation" page (Settings → Organisation); frontend use (footer) is Phase 3:
+  - name, type, country, member since, email, website, street, postal code, city, cities, latitude/longitude
+  - university name and website, national organisation name and website, Facebook, Instagram, X, video
+  - logo (uploaded or downloaded, stored by the site)
 
 ### Pages
 - [x] Fields: title, slug, status (draft/published), blocks, SEO (optional)

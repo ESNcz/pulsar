@@ -2,19 +2,34 @@
 
 namespace App\Filament\Pages;
 
+use App\Support\Esn\EsnAccounts;
+use App\Support\Esn\EsnAccountsUnavailable;
+use App\Support\Esn\EsnData;
 use App\Support\Organisation;
+use App\Support\SiteSettings;
 use BackedEnum;
-use Filament\Infolists\Components\ImageEntry;
+use Carbon\CarbonImmutable;
+use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Callout;
+use Filament\Schemas\Components\EmbeddedSchema;
+use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Storage;
 use UnitEnum;
 
 /**
- * Read-only view of what the bundled ESN data (resources/data) says about this site's organisation.
+ * The organisation's data (App\Support\Organisation): typed in here, or fetched from ESN Accounts with the button.
+ *
+ * @property-read Schema $form
  */
 class OrganisationDetails extends Page
 {
@@ -30,102 +45,226 @@ class OrganisationDetails extends Page
 
     protected static ?string $slug = 'settings/organisation';
 
+    /** @var array<string, mixed>|null */
+    public ?array $data = [];
+
+    public function mount(): void
+    {
+        $this->fillForm();
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        $isSection = fn (Get $get): bool => $get('type') !== Organisation::TYPE_NATIONAL;
+
+        return $schema
+            ->statePath('data')
+            ->components([
+                Section::make('Organisation')
+                    ->columns(['md' => 2])
+                    ->schema([
+                        FileUpload::make('logo')
+                            ->disk('public')
+                            ->directory(EsnData::LOGO_DIRECTORY)
+                            ->image()
+                            ->acceptedFileTypes(array_keys(EsnAccounts::LOGO_TYPES))
+                            ->maxSize(EsnAccounts::MAX_LOGO_BYTES / 1024)
+                            ->helperText('PNG, JPEG, WebP or GIF, up to 5 MB. Also the default share image.')
+                            ->columnSpanFull(),
+                        TextInput::make('name')
+                            ->required()
+                            ->maxLength(255)
+                            ->helperText('Used in page titles.'),
+                        TextEntry::make('code')
+                            ->state(fn (): string => app(Organisation::class)->code() ?? '—')
+                            ->helperText('ESN_ORGANISATION_CODE in .env; used to fetch from ESN Accounts.'),
+                        ToggleButtons::make('type')
+                            ->options([
+                                Organisation::TYPE_SECTION => 'Local section',
+                                Organisation::TYPE_NATIONAL => 'National organisation',
+                            ])
+                            ->default(Organisation::TYPE_SECTION)
+                            ->inline()
+                            ->required()
+                            ->live(),
+                        TextInput::make('country')
+                            ->maxLength(255),
+                        TextInput::make('joined')
+                            ->label('Member of ESN since')
+                            ->maxLength(32)
+                            ->visible($isSection),
+                    ]),
+                Section::make('Contact')
+                    ->columns(['md' => 2])
+                    ->schema([
+                        TextInput::make('email')
+                            ->email()
+                            ->maxLength(255),
+                        $this->urlInput('website', 'Website'),
+                        TextInput::make('street')
+                            ->maxLength(255),
+                        TextInput::make('postal_code')
+                            ->label('Postal code')
+                            ->maxLength(32),
+                        TextInput::make('city')
+                            ->maxLength(255),
+                        TextInput::make('cities')
+                            ->label('Cities')
+                            ->helperText('Where the section works, comma separated.')
+                            ->maxLength(255)
+                            ->visible($isSection),
+                        TextInput::make('latitude')
+                            ->numeric()
+                            ->minValue(-90)
+                            ->maxValue(90)
+                            ->visible($isSection),
+                        TextInput::make('longitude')
+                            ->numeric()
+                            ->minValue(-180)
+                            ->maxValue(180)
+                            ->visible($isSection),
+                    ]),
+                Section::make('University')
+                    ->columns(['md' => 2])
+                    ->visible($isSection)
+                    ->schema([
+                        TextInput::make('university_name')
+                            ->label('Name')
+                            ->maxLength(255),
+                        $this->urlInput('university_website', 'Website'),
+                    ]),
+                Section::make('National organisation')
+                    ->description('Linked from the site, next to ESN International and ESNcard.')
+                    ->columns(['md' => 2])
+                    ->visible($isSection)
+                    ->schema([
+                        TextInput::make('national_name')
+                            ->label('Name')
+                            ->placeholder('ESN Czech Republic')
+                            ->maxLength(255),
+                        $this->urlInput('national_website', 'Website'),
+                    ]),
+                Section::make('Social media')
+                    ->columns(['md' => 2])
+                    ->schema([
+                        $this->urlInput('facebook', 'Facebook'),
+                        $this->urlInput('instagram', 'Instagram'),
+                        $this->urlInput('twitter', 'X (Twitter)'),
+                        $this->urlInput('video', 'Video'),
+                    ]),
+            ]);
+    }
+
     public function content(Schema $schema): Schema
     {
-        $organisation = app(Organisation::class);
-        $details = $organisation->details();
-
-        if ($details === null) {
-            return $schema->components([
-                Callout::make('Organisation not found')
-                    ->warning()
-                    ->description('ESN_ORGANISATION_CODE "'.($organisation->code() ?? '(not set)').'" is not an active organisation in the ESN data bundled with Pulsar. Check the code in .env (e.g. "CZ" for ESN Czech Republic); page titles use the site name until it matches.'),
-            ]);
-        }
-
-        $isSection = $details['type'] === 'Local section';
-
         return $schema->components([
-            Callout::make('From ESN Accounts')
+            Callout::make('ESN Accounts')
                 ->info()
-                ->description('This data comes from ESN Accounts (accounts.esn.org) and is bundled with Pulsar, so it cannot be edited here. Change it in ESN Accounts; it arrives with the next Pulsar update. Pulsar uses the name in page titles, the logo as the default share image and the X link for the X handle.'),
-            Section::make('Organisation')
-                ->columns(['md' => 2])
-                ->schema([
-                    ImageEntry::make('logo')
-                        ->state($details['logo'])
-                        ->imageHeight(80)
-                        ->placeholder('No logo')
-                        ->columnSpanFull(),
-                    $this->entry('name', 'Name', $details),
-                    $this->entry('code', 'Code', $details)
-                        ->copyable(),
-                    $this->entry('type', 'Type', $details),
-                    $this->entry('country', 'Country', $details),
-                    $this->entry('joined', 'Member of ESN since', $details)
-                        ->visible($isSection),
-                    TextEntry::make('updated')
-                        ->label('Last changed in ESN Accounts')
-                        ->state($details['updated'])
-                        ->date()
-                        ->placeholder('—'),
-                ]),
-            Section::make('Contact')
-                ->columns(['md' => 2])
-                ->schema([
-                    $this->entry('email', 'Email', $details)
-                        ->url(fn (?string $state): ?string => $state === null ? null : 'mailto:'.$state)
-                        ->copyable(),
-                    $this->link('website', 'Website', $details),
-                    $this->entry('address', 'Address', $details)
-                        ->listWithLineBreaks()
-                        ->state($details['address'] === null ? null : explode("\n", $details['address'])),
-                    $this->entry('cities', 'Cities', $details)
-                        ->visible($isSection),
-                    TextEntry::make('map')
-                        ->label('Location')
-                        ->state($details['map'] === null ? null : 'Show on map')
-                        ->url($details['map'], shouldOpenInNewTab: true)
-                        ->color('primary')
-                        ->placeholder('—')
-                        ->visible($isSection),
-                ]),
-            Section::make('University')
-                ->columns(['md' => 2])
-                ->visible($isSection)
-                ->schema([
-                    $this->entry('university_name', 'Name', $details),
-                    $this->link('university_website', 'Website', $details),
-                ]),
-            Section::make('Social media')
-                ->columns(['md' => 2])
-                ->schema([
-                    $this->link('facebook', 'Facebook', $details),
-                    $this->link('instagram', 'Instagram', $details),
-                    $this->link('twitter', 'X (Twitter)', $details),
-                    $this->link('video', 'Video', $details),
-                ]),
+                ->description(function (): string {
+                    $fetched = app(SiteSettings::class)->get('organisation.fetched_at');
+
+                    return (is_string($fetched)
+                        ? 'Last fetched from ESN Accounts '.CarbonImmutable::parse($fetched)->diffForHumans().'. '
+                        : 'Not fetched from ESN Accounts yet. ')
+                        .'Edit the data here, or use "Fetch from ESN Accounts" to take it from accounts.esn.org – that replaces the fields changed here.';
+                }),
+            Form::make([EmbeddedSchema::make('form')])
+                ->id('form')
+                ->livewireSubmitHandler('save'),
         ]);
     }
 
-    /**
-     * @param  array<string, mixed>  $details
-     */
-    private function entry(string $key, string $label, array $details): TextEntry
+    public function save(SiteSettings $settings): void
     {
-        return TextEntry::make($key)
-            ->label($label)
-            ->state($details[$key])
-            ->placeholder('—');
+        $state = $this->form->getState();
+        $previousLogo = $settings->get('organisation.logo');
+
+        $settings->putGroup('organisation', array_map(
+            fn (mixed $value): mixed => blank($value) ? null : $value,
+            array_intersect_key($state, Organisation::FIELDS) + array_fill_keys(array_keys(Organisation::FIELDS), null),
+        ));
+
+        $this->deleteReplacedLogo($previousLogo, $state['logo'] ?? null);
+        app()->forgetInstance(Organisation::class);
+
+        Notification::make()->success()->title('Saved')->send();
+    }
+
+    public function fetch(): void
+    {
+        $code = app(Organisation::class)->code();
+
+        if ($code === null) {
+            Notification::make()->danger()->title('ESN_ORGANISATION_CODE is not set')->send();
+
+            return;
+        }
+
+        try {
+            $changes = EsnData::current()->refresh($code);
+        } catch (EsnAccountsUnavailable $exception) {
+            Notification::make()->danger()->title('Could not fetch from ESN Accounts')
+                ->body($exception->getMessage().' Nothing was changed; try again later or edit the data here.')->persistent()->send();
+
+            return;
+        }
+
+        rescue(fn () => activity()->event('esn_fetch')
+            ->withProperties(['organisation_code' => $code, 'changes' => $changes])
+            ->log('Fetched the organisation data from ESN Accounts'));
+
+        app()->forgetInstance(Organisation::class);
+        $this->fillForm();
+
+        (match (true) {
+            $changes === ['not_found'] => Notification::make()->warning()->title('Organisation not found')
+                ->body("ESN Accounts does not list \"{$code}\" as an active organisation. Nothing was changed.")->persistent(),
+            $changes === [] => Notification::make()->success()->title('Everything is up to date'),
+            default => Notification::make()->success()->title('Updated from ESN Accounts')
+                ->body('Changed: '.collect($changes)->map(fn (string $key): string => Organisation::FIELDS[$key] ?? $key)->implode(', ').'.'),
+        })->send();
     }
 
     /**
-     * @param  array<string, mixed>  $details
+     * @return array<Action>
      */
-    private function link(string $key, string $label, array $details): TextEntry
+    protected function getHeaderActions(): array
     {
-        return $this->entry($key, $label, $details)
-            ->url($details[$key], shouldOpenInNewTab: true)
-            ->color('primary');
+        return [
+            Action::make('save')
+                ->label('Save')
+                ->submit('form')
+                ->keyBindings(['mod+s']),
+            Action::make('fetch')
+                ->label('Fetch from ESN Accounts')
+                ->icon(Heroicon::OutlinedArrowPath)
+                ->color('gray')
+                ->requiresConfirmation()
+                ->modalDescription('Downloads the data and logo from ESN Accounts (accounts.esn.org) and replaces the fields here, including changes made by hand. Unsaved changes are lost.')
+                ->modalSubmitActionLabel('Fetch')
+                ->action(fn () => $this->fetch()),
+        ];
+    }
+
+    private function fillForm(): void
+    {
+        $this->form->fill(app(Organisation::class)->details());
+    }
+
+    private function urlInput(string $name, string $label): TextInput
+    {
+        return TextInput::make($name)
+            ->label($label)
+            ->url()
+            ->regex('~^https?://~i')
+            ->validationMessages(['regex' => 'Start with https://.'])
+            ->maxLength(2048);
+    }
+
+    private function deleteReplacedLogo(mixed $previous, mixed $current): void
+    {
+        if (is_string($previous) && $previous !== $current && str_starts_with($previous, EsnData::LOGO_DIRECTORY.'/')) {
+            Storage::disk('public')->delete($previous);
+        }
     }
 }

@@ -3,7 +3,10 @@
 namespace App\Setup;
 
 use App\Support\EnvFile;
+use App\Support\Esn\EsnData;
+use App\Support\Organisation;
 use App\Support\ReleaseInfo;
+use App\Support\SiteSettings;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -52,6 +55,12 @@ final class Installer
     /**
      * Connect, migrate, then write `.env`. APP_INSTALLED is written last, so a
      * failed step leaves setup unlocked and can simply be run again.
+     *
+     * The organisation's data is either taken from the ESN list ($organisation null: $organisationCode must be in
+     * it) or typed in ($organisation: Organisation::FIELDS, at least the name).
+     *
+     * @param  array<string, mixed>|null  $organisation
+     * @return list<string> warnings that did not stop the installation (e.g. the logo could not be downloaded)
      */
     public function install(
         DatabaseSettings $database,
@@ -59,13 +68,24 @@ final class Installer
         string $adminUsername,
         string $adminPassword,
         string $siteUrl,
-    ): void {
+        ?array $organisation = null,
+    ): array {
         if ($this->isInstalled()) {
             throw new RuntimeException('Pulsar is already installed.');
         }
 
         if (preg_match(self::ORGANISATION_CODE_PATTERN, $organisationCode) !== 1) {
             throw new RuntimeException('Invalid organisation code.');
+        }
+
+        $organisationCode = strtoupper($organisationCode);
+
+        if ($organisation === null && EsnData::current()->detailsFor($organisationCode) === null) {
+            throw new RuntimeException("\"{$organisationCode}\" is not in the ESN list – choose another or enter the organisation by hand.");
+        }
+
+        if ($organisation !== null && blank($organisation['name'] ?? null)) {
+            throw new RuntimeException('The organisation name must not be empty.');
         }
 
         $siteUrl = rtrim($siteUrl, '/');
@@ -97,19 +117,38 @@ final class Installer
         $env->set([
             ...$database->toEnv(),
             'APP_URL' => $siteUrl,
-            'ESN_ORGANISATION_CODE' => strtoupper($organisationCode),
+            'ESN_ORGANISATION_CODE' => $organisationCode,
             'ADMIN_USERNAME' => $adminUsername,
             'ADMIN_PASSWORD_HASH' => Hash::make($adminPassword),
         ]);
 
+        $warnings = $this->storeOrganisation($organisationCode, $organisation);
+
         ReleaseInfo::current()->markUpdated();
         rescue(fn () => activity()->event('install')
-            ->withProperties(['by' => $adminUsername, 'organisation_code' => strtoupper($organisationCode)])
+            ->withProperties(['by' => $adminUsername, 'organisation_code' => $organisationCode])
             ->log('Installed Pulsar '.(ReleaseInfo::current()->version() ?? '')));
 
         $env->set(['APP_INSTALLED' => true]);
 
         $this->refreshConfigCache();
+
+        return $warnings;
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $organisation  typed in, or null to take it from the ESN list
+     * @return list<string>
+     */
+    private function storeOrganisation(string $code, ?array $organisation): array
+    {
+        if ($organisation !== null) {
+            app(SiteSettings::class)->putGroup('organisation', array_intersect_key($organisation, Organisation::FIELDS));
+
+            return [];
+        }
+
+        return EsnData::current()->import($code);
     }
 
     /**

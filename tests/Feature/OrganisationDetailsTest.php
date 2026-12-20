@@ -3,9 +3,14 @@
 namespace Tests\Feature;
 
 use App\Auth\EnvAdmin;
+use App\Filament\Pages\OrganisationDetails;
+use App\Support\Organisation;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class OrganisationDetailsTest extends TestCase
@@ -16,42 +21,60 @@ class OrganisationDetailsTest extends TestCase
     {
         parent::setUp();
 
+        config(['pulsar.organisation_code' => 'CZ-PRAG-VSCHT']);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $this->actingAs(new EnvAdmin('admin', Hash::make('secret')), 'pulsar');
     }
 
-    public function test_the_national_organisation_shows_its_esn_data(): void
+    public function test_the_organisation_is_entered_by_hand(): void
+    {
+        Livewire::test(OrganisationDetails::class)
+            ->fillForm([
+                'logo' => UploadedFile::fake()->image('logo.png'),
+                'name' => 'ESN UCT Prague',
+                'type' => Organisation::TYPE_SECTION,
+                'street' => 'Technická 5',
+                'postal_code' => '16628',
+                'city' => 'Praha',
+                'country' => 'Czechia',
+                'email' => 'it@esnuct.cz',
+                'national_name' => 'ESN Czech Republic',
+                'national_website' => 'https://www.esncz.org/',
+                'instagram' => 'https://www.instagram.com/esnuctprague/',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors()
+            ->assertNotified('Saved');
+
+        $organisation = app(Organisation::class);
+        $this->assertSame('ESN UCT Prague', $organisation->name());
+        $this->assertSame('Technická 5', $organisation->get('street'));
+        $this->assertSame('https://www.esncz.org/', $organisation->get('national_website'));
+        $this->assertNotNull($organisation->logoUrl());
+        Storage::disk('public')->assertExists((string) $organisation->get('logo'));
+
+        $this->get('/admin/settings/organisation')->assertOk()->assertSee(['CZ-PRAG-VSCHT', 'Not fetched from ESN Accounts yet']);
+    }
+
+    public function test_links_must_be_web_addresses_and_the_name_is_required(): void
+    {
+        Livewire::test(OrganisationDetails::class)
+            ->fillForm(['name' => '', 'facebook' => 'javascript:alert(1)'])
+            ->call('save')
+            ->assertHasFormErrors(['name' => 'required', 'facebook']);
+    }
+
+    public function test_sites_installed_before_the_data_was_stored_read_the_esn_list(): void
     {
         config(['pulsar.organisation_code' => 'CZ']);
 
         $this->get('/admin/settings/organisation')
             ->assertOk()
-            ->assertSee([
-                'ESN Czech Republic', 'National organisation', 'czech_republic@esn.org', 'https://www.esncz.org/',
-                'Senovážné náměstí 977/24', 'https://www.instagram.com/esn_cz/', 'CZ/CZ.png',
-            ])
-            // Only local sections have a university, cities and a map location.
-            ->assertDontSee(['University', 'Show on map']);
-    }
+            ->assertSee(['ESN Czech Republic', 'czech_republic@esn.org'])
+            // The logo is never hotlinked from ESN Accounts.
+            ->assertDontSee('esn_accounts_groups');
 
-    public function test_a_local_section_also_shows_its_university_and_location(): void
-    {
-        $section = collect(json_decode((string) file_get_contents(resource_path('data/sections.json')), true))
-            ->first(fn (array $section): bool => ($section['state'] ?? null) === 'active'
-                && filled($section['university_name'] ?? null) && filled($section['geolocation']['lat'] ?? null));
-        config(['pulsar.organisation_code' => $section['code']]);
-
-        $this->get('/admin/settings/organisation')
-            ->assertOk()
-            ->assertSee(['Local section', 'University', $section['university_name'], 'Show on map']);
-    }
-
-    public function test_an_unknown_code_is_explained(): void
-    {
-        config(['pulsar.organisation_code' => 'XX-NOPE']);
-
-        $this->get('/admin/settings/organisation')
-            ->assertOk()
-            ->assertSee(['Organisation not found', 'XX-NOPE']);
+        $this->assertSame('Senovážné náměstí 977/24', app(Organisation::class)->get('street'));
+        $this->assertSame('https://www.instagram.com/esn_cz/', app(Organisation::class)->get('instagram'));
     }
 }
