@@ -226,6 +226,7 @@ class Updates extends Page
                     }
 
                     UpdateStore::current()->approve($release->version);
+                    activity()->event('update')->withProperty('to', $release->version)->log("Approved the update to {$release->version}");
                     Notification::make()->success()->title("Update to {$release->version} approved")->body('It starts within a minute.')->send();
                 }),
             Action::make('cancelUpdate')
@@ -236,7 +237,9 @@ class Updates extends Page
                 ->requiresConfirmation()
                 ->modalDescription('The approved update has not started yet; cancelling it changes nothing on the site.')
                 ->action(function (): void {
+                    $version = UpdateStore::current()->request()['version'] ?? null;
                     UpdateStore::current()->clearRequest();
+                    activity()->event('update')->withProperty('to', $version)->log("Cancelled the update to {$version}");
                     Notification::make()->success()->title('Update cancelled')->send();
                 }),
         ];

@@ -79,5 +79,13 @@ See [Installation](installation.md).
 
 Kept releases (3) and database backups (3) are set in `config/pulsar.php`. See [Updates & releases](updates.md#updating-a-site).
 
+## Activity log
+
+| Variable | Default | Description |
+|---|---|---|
+| `ACTIVITYLOG_ENABLED` | `true` | `false` stops recording (existing entries stay) |
+
+Retention (365 days) is set in `config/activitylog.php`. See [Activity log](activity-log.md).
+
 ## Planned
 - Failure webhook

@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActivity;
 use Awcodes\Curator\Models\Media as CuratorMedia;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * Curator media with a logical folder (sorting only – files stay where they are,
@@ -10,7 +12,20 @@ use Awcodes\Curator\Models\Media as CuratorMedia;
  */
 class Media extends CuratorMedia
 {
+    use RecordsActivity;
+
     public const int FOLDER_MAX_LENGTH = 100;
+
+    /**
+     * Only what an editor changes – not file details Curator and the optimizer fill in.
+     */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['name', 'title', 'alt', 'description', 'caption', 'folder'])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
+    }
 
     /**
      * @param  array<string, mixed>  $attributes

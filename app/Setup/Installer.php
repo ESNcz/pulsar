@@ -103,6 +103,9 @@ final class Installer
         ]);
 
         ReleaseInfo::current()->markUpdated();
+        rescue(fn () => activity()->event('install')
+            ->withProperties(['by' => $adminUsername, 'organisation_code' => strtoupper($organisationCode)])
+            ->log('Installed Pulsar '.(ReleaseInfo::current()->version() ?? '')));
 
         $env->set(['APP_INSTALLED' => true]);
 
