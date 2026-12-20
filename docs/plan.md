@@ -93,7 +93,6 @@ list overview block. Do not add these yet.
 - [x] CI builds release zip (vendor + assets) + SHA-256 (`bin/build-release`, attached to each GitHub Release)
 - [x] Daily update check (scheduler), "Check for updates" and "Update" (admin approves, scheduler runs it) in Settings → Updates
 - [x] Updater: backup → download/verify → symlink switch → migrate → health check → rollback on failure; log per run + history
-- [ ] Failure alerts via webhook (Slack/Discord/Teams)
 
 ## Done (v1) means
 Fresh deploy → setup wizard → admin logs in → creates a page with rich text
