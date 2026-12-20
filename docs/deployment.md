@@ -55,7 +55,9 @@ Some panels recreate `public_html` when the domain is edited – check it afterw
 ## Set up a site
 
 ### One command (SSH)
-Run as the user PHP runs the site as, in the folder that should hold the site (e.g. next to `public_html`):
+Run as the user PHP runs the site as, in the folder that should hold the site (e.g. next to `public_html`). Run as
+root, it asks first and then hands the files, the `public_html` link and the cron entry to the owner of that folder
+(e.g. `test` for `/home/test/web/example.org`), so PHP can write `.env` and `storage`:
 
 ```bash
 bash <(curl -fsSL https://github.com/ESNcz/pulsar/releases/latest/download/install.sh)
