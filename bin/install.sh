@@ -16,7 +16,8 @@
 # The script prepares everything; the setup (database, organisation, admin account) is finished in the browser at
 # the link it prints at the end.
 #
-# Run it as the user PHP runs the site as. Needs: bash, curl, PHP 8.5 CLI with the extensions listed below.
+# Run it as the user PHP runs the site as. Run as root, it hands the files and the cron entry to the owner of the
+# folder the site is created in. Needs: bash, curl, PHP 8.5 CLI with the extensions listed below.
 set -euo pipefail
 
 REPOSITORY="${PULSAR_REPOSITORY:-ESNcz/pulsar}"
@@ -113,6 +114,24 @@ step "Preparing $DIR"
 
 mkdir -p "$DIR"
 SITE="$(cd "$DIR" && pwd -P)"
+
+# Who the site's files belong to: the current user, or – when run as root – the owner of the parent folder
+# (e.g. /home/test/web/example.org belongs to "test", the user PHP runs the site as).
+OWNER=""
+if [ "$(id -u)" = 0 ]; then
+  OWNER="$(stat -c %U "$(dirname "$SITE")" 2>/dev/null || stat -f %Su "$(dirname "$SITE")")"
+
+  if [ "$OWNER" = root ]; then
+    echo "Running as root, and $(dirname "$SITE") belongs to root: the site's files will belong to root."
+    echo "PHP usually runs the site as another user and then cannot write them – better run this as that user."
+    ask "Continue as root anyway? [y/N] " "n"
+    case "$REPLY" in y|Y|yes) OWNER="" ;; *) rmdir "$SITE" 2>/dev/null || true; exit 1 ;; esac
+  else
+    echo "Running as root: the files and the cron entry will belong to \"$OWNER\" (owner of $(dirname "$SITE"))."
+    ask "Continue? [Y/n] " "y"
+    case "$REPLY" in y|Y|yes) ;; *) rmdir "$SITE" 2>/dev/null || true; exit 1 ;; esac
+  fi
+fi
 [ ! -e "$SITE/current" ] && [ ! -e "$SITE/releases" ] \
   || fail "$SITE already contains a Pulsar site. Update it in Settings → Updates or with: php current/artisan pulsar:update"
 
@@ -150,6 +169,9 @@ fi
 
 if [ -n "$DOCROOT" ]; then
   DOCROOT="${DOCROOT%/}"
+  # Relative paths (./public_html) are taken from the current folder.
+  mkdir -p "$(dirname "$DOCROOT")"
+  DOCROOT="$(cd "$(dirname "$DOCROOT")" && pwd -P)/$(basename "$DOCROOT")"
 
   if [ -L "$DOCROOT" ]; then
     rm "$DOCROOT"
@@ -161,6 +183,7 @@ if [ -n "$DOCROOT" ]; then
 
   mkdir -p "$(dirname "$DOCROOT")"
   ln -s "$SITE/current/public" "$DOCROOT"
+  [ -z "$OWNER" ] || chown -h "$OWNER": "$DOCROOT"
   echo "$DOCROOT → $SITE/current/public"
 else
   echo "Skipped. Point the document root at $SITE/current/public (or: ln -s $SITE/current/public <public_html>)."
@@ -180,19 +203,32 @@ fi
 case "$CRON" in
   y|Y|yes)
     command -v crontab >/dev/null 2>&1 || fail "crontab is not available – add the line in your hosting panel."
-    { crontab -l 2>/dev/null | grep -vF "$SITE/current/artisan schedule:run" || true; echo "$CRON_LINE"; } | crontab -
-    echo "Added. (If your hosting panel manages cron jobs, check the entry is listed there too.)"
+    crontab_user=()
+    [ -z "$OWNER" ] || crontab_user=(-u "$OWNER")
+    { crontab "${crontab_user[@]}" -l 2>/dev/null | grep -vF "$SITE/current/artisan schedule:run" || true; echo "$CRON_LINE"; } | crontab "${crontab_user[@]}" -
+    echo "Added to the crontab of ${OWNER:-$(id -un)}. (If your hosting panel manages cron jobs, check the entry is listed there too.)"
     ;;
   *)
     echo "Not added – add the line above with crontab -e or in your hosting panel."
     ;;
 esac
 
+# Run as root: everything created above belongs to the site's user, so PHP can write .env and storage.
+if [ -n "$OWNER" ]; then
+  chown -R "$OWNER": "$SITE"
+  echo
+  echo "Files in $SITE now belong to $OWNER."
+fi
+
 # ---------------------------------------------------------------------------------------------------------------------
 step "Setup (database, organisation, admin account)"
 
 if [ "$CLI_SETUP" = 1 ] && has_tty; then
-  if "$PHP" "$SITE/current/artisan" pulsar:install </dev/tty >/dev/tty 2>&1; then
+  setup_ok=0
+  "$PHP" "$SITE/current/artisan" pulsar:install </dev/tty >/dev/tty 2>&1 && setup_ok=1
+  [ -z "$OWNER" ] || chown -R "$OWNER": "$SITE"
+
+  if [ "$setup_ok" = 1 ]; then
     "$PHP" "$SITE/current/artisan" pulsar:health >/dev/null || fail "The health check failed – see $SITE/shared/storage/logs/laravel.log"
     APP_URL="$(grep -E '^APP_URL=' "$SITE/shared/.env" 2>/dev/null | cut -d= -f2- | tr -d "'\"")"
     printf '\n\033[32m✔ Pulsar %s is installed.\033[0m Sign in: %s/admin\n' "$NUMBER" "${APP_URL:-https://<site>}"
@@ -204,7 +240,7 @@ fi
 # The site address: given, or guessed from the document root (…/example.org/public_html → https://example.org).
 if [ -z "$SITE_URL" ] && [ -n "$DOCROOT" ]; then
   domain="$(basename "$(dirname "$DOCROOT")")"
-  [[ "$domain" == *.* ]] && SITE_URL="https://$domain"
+  [[ "$domain" =~ ^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$ ]] && SITE_URL="https://$domain"
 fi
 
 if [ -z "$SITE_URL" ]; then
