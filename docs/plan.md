@@ -12,16 +12,20 @@ One Laravel + Filament app per section, shared code in a Composer package.
 - Login (now): username + password from `.env`, full access, no roles
 - Login (later): OIDC via internal Keycloak, brokered to ESN International OAuth
 
-## Not in v1 (planned later)
-Visitor-facing website (Phase 2), Keycloak login, custom collections,
-list overview block. Do not add these yet.
+## Order of work
+1. **Phase 1 – Admin basics** (done): setup, pages, partners, SEO, media, activity log, updates
+2. **Phase 2 – More admin features** (now): see below
+3. **Phase 3 – Frontend**: the visitor website with the ESN look
+4. **Phase 4 – Release v1.0.0**: licence, `SECURITY.md`, README for visitors, docs review
+
+Work on one phase at a time; Keycloak login stays "later" (after v1.0.0).
 
 ## Repo
 - One repo `esn-cz/pulsar`: a single Laravel app with the Filament admin (`/admin`) and, later, the Blade/Livewire frontend
 - Every section runs the same code; differences live only in `.env`, the database and `storage/`
 - No per-site code changes, ever (keeps updates safe)
 
-## Phase 1 – Admin only
+## Phase 1 – Admin basics (done)
 
 ### Auth
 - [x] Login with `ADMIN_USERNAME` / `ADMIN_PASSWORD_HASH` from `.env` (bcrypt hash)
@@ -40,7 +44,7 @@ list overview block. Do not add these yet.
   national organisation `code` (e.g. `CZ`)
 - [x] ESN API is behind Cloudflare → no live calls from servers; `resources/data/countries.json` +
   `sections.json` ship with each release (maintainer refreshes them manually)
-- [x] Read-only "Organisation" page in the admin (Settings → Organisation) with the data below; frontend use is Phase 2:
+- [x] Read-only "Organisation" page in the admin (Settings → Organisation) with the data below; frontend use is Phase 3:
   - `label`, `email`, `website`, `country`, `cc`, `address.*`, `cities`, `geolocation`
   - `university_name`, `university_website`, `facebook`, `instagram`, `twitter`, `video`
   - `logo` (URL), `joined`, `updated`
@@ -66,7 +70,7 @@ list overview block. Do not add these yet.
 - [x] Default META in Settings: description, keywords, OG image
   (default: organisation logo), robots default. Automatic: canonical from APP_URL, title "Page | organisation name", site name = organisation name,
   OG type website, Twitter card by image, Twitter handle from ESN data, theme colour ESN dark blue
-- [x] Output (Blade partial `seo.meta`, used by the Phase 2 frontend): `<title>`, description, keywords, robots, canonical, `og:*`, `twitter:*`
+- [x] Output (Blade partial `seo.meta`, used by the Phase 3 frontend): `<title>`, description, keywords, robots, canonical, `og:*`, `twitter:*`
 
 ### Other
 - [x] Media library (Curator 5, `/admin/media`; files in `storage/app/public`), WebP conversion, logical folders
@@ -94,21 +98,38 @@ list overview block. Do not add these yet.
 - [x] Daily update check (scheduler), "Check for updates" and "Update" (admin approves, scheduler runs it) in Settings → Updates
 - [x] Updater: backup → download/verify → symlink switch → migrate → health check → rollback on failure; log per run + history
 
-## Done (v1) means
-Fresh deploy → setup wizard → admin logs in → creates a page with rich text
-and a Partner → SEO tags render → an update installs from a GitHub release.
+Phase 1 is done when: fresh deploy → setup wizard → admin logs in → creates a page with rich text and a Partner →
+SEO tags render → an update installs from a GitHub release. ✅ Reached Dec 2026 on a real server (0.2.1 → 0.2.3 by
+hand, 0.2.3 → 0.3.0 approved in the admin and run by the scheduler).
 
-## Later – Keycloak login
+## Phase 2 – More admin features (now)
+In this order:
+- [x] Navigation: one menu of links (internal page or external URL, parent link, order), managed in Settings → Navigation or from a page's own form (like Drupal) (`docs/content.md`)
+- [x] Homepage choice: Settings → Navigation, or "Set as homepage" in the pages list
+- [ ] Page blocks: image; text + image (text left / image right, or reversed)
+- [ ] Rich text: text alignment (left, center, right), indent / outdent, headings 4 and 5
+
+Not planned for now: custom collections, list overview block, gallery, button and embed blocks.
+
+## Phase 3 – Frontend
+- Livewire + Alpine.js, Tailwind or Bootstrap (to decide)
+- The ESN website look (ESN visual identity), one theme, same colours everywhere, section logo from JSON
+- Uses the SEO partial (`seo.meta`), the organisation data and the content from Phases 1–2
+- Navigation from `MenuTree::build()`; homepage at `/` from `Homepage::current()`
+- Footer, generated from the organisation data (not edited in the admin), in this order: logo, organisation name,
+  address (street, postcode, city, country), email, links to ESN International, the national organisation
+  (e.g. ESN Czech Republic) and ESNcard.org, social links (Facebook, Instagram, …)
+- Sitemap, redirects from old Satellite URLs
+
+## Phase 4 – Release v1.0.0
+- [ ] Licence (`composer.json` still says `proprietary` while the repo is public)
+- [ ] `SECURITY.md` (how to report a vulnerability privately)
+- [ ] README for visitors (what it is, screenshot, requirements, one-command install)
+- [ ] Docs review against the code
+
+## Later (after v1.0.0) – Keycloak login
 - [ ] Keycloak realm brokering ESN International OAuth
 - [ ] OIDC login (Socialite Keycloak provider), map Keycloak roles/groups → CMS roles
   - section board → editor, CZ national → admin
 - [ ] Keep `.env` admin as break-glass account only
 
-## Later – Content
-- [ ] Custom collections (simple field builder, limited field types)
-- [ ] List overview block (source, fields, layout, sort, limit)
-
-## Phase 2 – Frontend (later)
-- Livewire + Alpine.js, Tailwind or Bootstrap (to decide)
-- One ESN theme, same colours everywhere, section logo from JSON
-- Sitemap, redirects from old Satellite URLs

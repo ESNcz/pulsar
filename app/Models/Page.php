@@ -7,6 +7,7 @@ use App\Filament\Blocks\RichTextBlock;
 use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * A content page: blocks (rich text for now) plus optional SEO overrides.
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property PageStatus $status
  * @property list<array{type: string, data: array<string, mixed>}>|null $content
  * @property array<string, mixed>|null $seo
+ * @property-read MenuLink|null $menuLink
  */
 class Page extends Model
 {
@@ -33,6 +35,16 @@ class Page extends Model
         'status' => 'draft',
     ];
 
+    /**
+     * A deleted page leaves the navigation; the links under its link move up a level.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (Page $page): void {
+            $page->menuLink?->delete();
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -40,6 +52,16 @@ class Page extends Model
             'content' => 'array',
             'seo' => 'array',
         ];
+    }
+
+    /**
+     * The page's link in the navigation, if it is in it.
+     *
+     * @return HasOne<MenuLink, $this>
+     */
+    public function menuLink(): HasOne
+    {
+        return $this->hasOne(MenuLink::class);
     }
 
     /**
