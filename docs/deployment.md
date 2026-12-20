@@ -52,6 +52,20 @@ ln -s pulsar/current/public public_html
 The web server must follow symlinks (nginx does by default; Apache with `FollowSymLinks` or `SymLinksIfOwnerMatch`).
 Some panels recreate `public_html` when the domain is edited – check it afterwards.
 
+### Hosts that limit PHP to some folders (`open_basedir`)
+If the site answers 500 and the web server's error log says `open_basedir restriction in effect`, PHP may only read
+the folders listed there (often `public_html`, `private` and `tmp`). Put the site folder inside one of the allowed
+folders that is not served, e.g. `private/`, and point `public_html` at it:
+
+```
+/home/user/web/example.org/
+├── private/pulsar/                      the site folder
+└── public_html → private/pulsar/current/public
+```
+
+With the installer: `cd /home/user/web/example.org/private`, then run it as usual and give the full path of
+`public_html` as the document root.
+
 ## Set up a site
 
 ### One command (SSH)

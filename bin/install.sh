@@ -196,6 +196,13 @@ else
   echo "Skipped. Point the document root at $SITE/current/public (or: ln -s $SITE/current/public <public_html>)."
 fi
 
+# Run as root: everything created above belongs to the site's user, so PHP can write .env and storage.
+if [ -n "$OWNER" ]; then
+  chown -R "$OWNER": "$SITE"
+  echo
+  echo "Files in $SITE now belong to $OWNER."
+fi
+
 # ---------------------------------------------------------------------------------------------------------------------
 step "Scheduler (daily update check, approved updates)"
 
@@ -219,13 +226,6 @@ case "$CRON" in
     echo "Not added – add the line above with crontab -e or in your hosting panel."
     ;;
 esac
-
-# Run as root: everything created above belongs to the site's user, so PHP can write .env and storage.
-if [ -n "$OWNER" ]; then
-  chown -R "$OWNER": "$SITE"
-  echo
-  echo "Files in $SITE now belong to $OWNER."
-fi
 
 # ---------------------------------------------------------------------------------------------------------------------
 step "Setup (database, organisation, admin account)"
