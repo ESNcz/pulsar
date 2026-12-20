@@ -1,5 +1,8 @@
 <?php
 
+use App\Support\SiteLayout;
+use App\Updates\RetiredRelease;
+use App\Updates\UpdateLog;
 use App\Updates\UpdateStore;
 use Illuminate\Support\Facades\Schedule;
 
@@ -14,6 +17,17 @@ Schedule::command('pulsar:update-check')->dailyAt(sprintf('%02d:%02d', 1 + intdi
 
 // Runs an update only when an admin approved one in Settings → Updates.
 Schedule::command('pulsar:update', ['--approved'])->everyMinute();
+
+// Release layout: removed releases keep a forwarding public/index.php for a while (stale PHP caches of the web
+// server may still send requests there); put back ones an older updater deleted outright, drop expired ones.
+Schedule::call(function (): void {
+    $layout = SiteLayout::current();
+
+    if ($layout->usesReleases()) {
+        RetiredRelease::restoreMissing($layout->releasesPath(), storage_path(UpdateLog::DIRECTORY));
+        RetiredRelease::pruneStubs($layout->releasesPath());
+    }
+})->everyMinute()->name('pulsar:retired-releases');
 
 // Lets Settings → Updates warn when the cron entry is missing.
 Schedule::call(fn () => UpdateStore::current()->beat())->everyMinute()->name('pulsar:heartbeat');

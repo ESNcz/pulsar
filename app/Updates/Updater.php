@@ -251,7 +251,8 @@ final class Updater
             $log->line("current → {$oldRelease}");
             $this->artisan($oldRelease, ['pulsar:backup-restore', $backupFile, '--force'], $log, timeout: 900);
             $this->artisan($oldRelease, ['up'], $log);
-            File::deleteDirectory($newRelease);
+            // Requests may already have reached the new release: leave its forwarding index.php.
+            RetiredRelease::retire($newRelease);
             $log->line('↩ Rolled back: the site runs the previous version with the database from before the update.');
         } catch (Throwable $exception) {
             $log->line('✖ Rollback failed: '.$exception->getMessage());
@@ -268,14 +269,14 @@ final class Updater
         $current = (string) $this->layout->currentRelease();
         $previous = realpath($this->layout->basePath());
         $releases = collect(File::directories($this->layout->releasesPath()))
-            ->reject(fn (string $path): bool => str_ends_with($path, '.partial'))
+            ->reject(fn (string $path): bool => str_ends_with($path, '.partial') || RetiredRelease::isRetired($path))
             ->sortByDesc(fn (string $path): int => (int) filemtime($path))
             ->values();
 
         foreach ($releases->slice((int) config('pulsar.updates.keep_releases')) as $old) {
             if (! in_array(realpath($old), [$current, $previous], true)) {
-                File::deleteDirectory($old);
-                $log->line('Removed old release '.basename($old));
+                RetiredRelease::retire($old);
+                $log->line('Removed old release '.basename($old).' (its public/index.php stays and forwards to the current release)');
             }
         }
 

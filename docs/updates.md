@@ -83,11 +83,19 @@ Over SSH, `php artisan pulsar:update` (in `site/current`) does the same after as
 
 **Rollback**: maintenance mode on, `current` back to the previous release, the database restored from the backup by
 the previous release (`pulsar:backup-restore`: its own `migrate:fresh`, then the rows), maintenance mode off, the
-broken release folder removed. Content edited while the update ran is lost in that case. If the rollback itself fails,
+broken release folder removed (except its forwarding `public/index.php`, see below). Content edited while the update ran is lost in that case. If the rollback itself fails,
 the site stays in maintenance mode and the log says which commands to run.
 
 After a successful update, releases beyond the last 3 are removed. Right after the switch, PHP may still hold the old
 release in its caches; `public/index.php` notices that `current` points elsewhere and passes the request on.
+
+The web server's PHP (PHP-FPM) can keep such a cached path for hours, also to a release that was removed – deleting
+the folder would then fail every request with "Failed opening required …/public_html/index.php" (HTTP 500) until PHP
+is restarted. So a removed release keeps only `releases/<version>/public/index.php`, a stub that forwards to `current`
+(`App\Updates\RetiredRelease`); stubs are deleted after 30 days. A scheduled task (every minute) puts the stub back for
+versions the update logs show the site updated from but whose folder an older updater (before 0.3.2) deleted outright.
+If a site still shows that error, restarting PHP-FPM (or switching the domain's PHP version off and on in the hosting
+panel) clears the caches.
 
 **Logs** – every run writes `storage/logs/updates/<time>-<from>-to-<to>.log` (each step and command output).
 Settings → Updates → *History* lists the last 20 runs (succeeded, rolled back or failed, with the reason) and shows
