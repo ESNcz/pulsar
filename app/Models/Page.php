@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\PageStatus;
 use App\Filament\Blocks\RichTextBlock;
+use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -19,6 +20,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Page extends Model
 {
+    use RecordsActivity;
+
     /**
      * Slugs the app already uses at the top level (admin, setup, files, health…).
      */

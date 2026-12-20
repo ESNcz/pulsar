@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Auth\EnvAdmin;
 use App\Filament\Pages\Updates;
+use App\Models\Activity;
 use App\Support\SiteLayout;
 use App\Updates\Release;
 use App\Updates\UpdateFailed;
@@ -113,6 +114,7 @@ class UpdatesTest extends TestCase
         $this->assertSame('failed', $run['state']);
         $this->assertStringContainsString('no longer the latest (9.0.0)', $run['message']);
         $this->assertNull(UpdateStore::current()->request());
+        $this->assertSame('Update failed: 0.0.0 → 8.0.0', Activity::query()->where('event', 'update')->sole()->description);
 
         $this->get('/admin/settings/updates')
             ->assertOk()

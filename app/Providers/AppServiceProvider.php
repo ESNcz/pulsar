@@ -22,11 +22,17 @@ use Filament\Actions\Action;
 use Filament\Support\Facades\FilamentView;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\View\TablesRenderHook;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
+use Spatie\Activitylog\Support\CauserResolver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -52,6 +58,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(SiteSettings::class);
         $this->app->bind(SiteLayout::class, fn (): SiteLayout => SiteLayout::current());
         $this->app->bind(UpdateStore::class, fn (): UpdateStore => UpdateStore::current());
+        // The .env admin is no database record, which the activity log's causer columns need – App\Models\Activity
+        // records the username in `properties.by` instead.
+        $this->app->afterResolving(CauserResolver::class, fn (CauserResolver $resolver) => $resolver->resolveUsing(fn (): null => null));
         $this->app->scoped(Organisation::class, fn (): Organisation => new Organisation(SectionDirectory::bundled()));
         // Curator creates media via App::make(its Media) – use ours (folders, WebP conversion) everywhere.
         $this->app->bind(CuratorMedia::class, Media::class);
@@ -62,6 +71,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->logSignIns();
+
         Auth::provider('env-admin', fn (Application $app): EnvUserProvider => new EnvUserProvider(
             hasher: $app->make('hash'),
             username: $this->stringConfig('pulsar.admin.username'),
@@ -110,5 +121,32 @@ class AppServiceProvider extends ServiceProvider
         $value = config($key);
 
         return is_string($value) ? $value : null;
+    }
+
+    /**
+     * Sign-ins, sign-outs and failed sign-ins to /admin go into the activity log (never the password). A failure
+     * to log is only reported – it never blocks signing in.
+     */
+    private function logSignIns(): void
+    {
+        Event::listen(Login::class, function (Login $event): void {
+            if ($event->guard === 'pulsar') {
+                rescue(fn () => activity()->event('login')->withProperty('by', (string) $event->user->getAuthIdentifier())->log('Signed in'));
+            }
+        });
+
+        Event::listen(Logout::class, function (Logout $event): void {
+            if ($event->guard === 'pulsar' && $event->user !== null) {
+                rescue(fn () => activity()->event('logout')->withProperty('by', (string) $event->user->getAuthIdentifier())->log('Signed out'));
+            }
+        });
+
+        Event::listen(Failed::class, function (Failed $event): void {
+            if ($event->guard === 'pulsar') {
+                rescue(fn () => activity()->event('login_failed')
+                    ->withProperties(['by' => 'guest', 'username' => Str::limit((string) ($event->credentials['username'] ?? ''), 100), 'ip' => request()->ip()])
+                    ->log('Failed sign-in'));
+            }
+        });
     }
 }

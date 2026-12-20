@@ -130,6 +130,7 @@ class UpdateCommand extends Command
         $status['finished_at'] = CarbonImmutable::now()->toIso8601String();
         $store->saveStatus($status);
         $store->addToHistory($status);
+        $this->logActivity($status);
 
         return $status['state'] === 'succeeded' ? self::SUCCESS : self::FAILURE;
     }
@@ -154,8 +155,25 @@ class UpdateCommand extends Command
         ];
         $store->saveStatus($status);
         $store->addToHistory($status);
+        $this->logActivity($status);
         Log::error('Pulsar update did not start: '.$message);
 
         return self::FAILURE;
+    }
+
+    /**
+     * @param  array<string, mixed>  $status
+     */
+    private function logActivity(array $status): void
+    {
+        $outcome = match ($status['state']) {
+            'succeeded' => 'Updated',
+            'rolled_back' => 'Update rolled back:',
+            default => 'Update failed:',
+        };
+
+        rescue(fn () => activity()->event('update')
+            ->withProperties(['from' => $status['from'], 'to' => $status['to'], 'state' => $status['state'], 'log' => $status['log']])
+            ->log(trim($outcome.' '.($status['from'] ?? '?').' → '.($status['to'] ?? '?'))));
     }
 }

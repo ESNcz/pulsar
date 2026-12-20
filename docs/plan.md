@@ -70,7 +70,7 @@ list overview block. Do not add these yet.
 
 ### Other
 - [x] Media library (Curator 5, `/admin/media`; files in `storage/app/public`), WebP conversion, logical folders
-- [ ] Activity log (who changed what)
+- [x] Activity log (who changed what): Settings → Activity log, see `docs/activity-log.md`
 - [x] `/health` → `{version, organisation_code, last_update, status}` (200 ok / 503)
 
 ## Dev tooling

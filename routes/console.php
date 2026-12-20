@@ -17,3 +17,6 @@ Schedule::command('pulsar:update', ['--approved'])->everyMinute();
 
 // Lets Settings → Updates warn when the cron entry is missing.
 Schedule::call(fn () => UpdateStore::current()->beat())->everyMinute()->name('pulsar:heartbeat');
+
+// Activity log entries older than config('activitylog.clean_after_days') (365).
+Schedule::command('activitylog:clean', ['--force'])->dailyAt(sprintf('%02d:%02d', 1 + intdiv($minuteOfDay, 60), ($minuteOfDay + 30) % 60));
