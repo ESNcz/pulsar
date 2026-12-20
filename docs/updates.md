@@ -1,6 +1,6 @@
 # Updates & releases
 
-> 🚧 Partial – releases and the release package work; update check and updater come later.
+> 🚧 Partial – releases, update check and updater work; failure alerts (webhook) come later.
 
 ## Releasing
 A release is a git tag `vX.Y.Z` ([semver](https://semver.org): `fix` → patch, new features → minor, breaking → major;
@@ -13,6 +13,9 @@ git push origin v0.1.0
 
 (Or on GitHub: Releases → Draft a new release → type a new tag `v0.1.0` → Publish. GitHub has no separate
 "create tag" button; publishing creates the tag, which starts the build.)
+
+Sites are only offered the **latest release** as GitHub defines it: releases marked *pre-release* (or drafts) are
+ignored, so a pre-release can be tried on a test site by hand before it reaches everyone.
 
 The **Release** workflow (`.github/workflows/release.yml`) then builds the package and attaches it to the GitHub Release
 for that tag – it creates the release, with notes generated from the merged pull requests, if it doesn't exist yet.
@@ -54,7 +57,55 @@ to test a package, e.g. `bin/build-release v0.0.0-test` → `dist/`.
 
 The updater checks it after switching versions; it can also be used for uptime monitoring.
 
+## Updating a site
+Needs the [release layout](deployment.md#folder-layout) and the scheduler cron entry.
+
+**Check** – the scheduler asks GitHub once a day (at a time derived from the site URL, so sites on one server don't
+ask at once); Settings → Updates → **Check for updates** asks right away. Nothing is installed by a check.
+
+**Approve** – when a newer release exists, Settings → Updates shows its release notes and an **Update to X** button.
+Its dialog lists what will happen; **Approve update** only records the approval (`request.json`), and it can be
+cancelled until it starts. Within a minute the scheduler runs `php artisan pulsar:update --approved` in the CLI –
+no web time limits. The page refreshes by itself while the update waits or runs.
+
+Over SSH, `php artisan pulsar:update` (in `site/current`) does the same after asking for confirmation.
+
+**Steps**
+
+| # | Step | On failure |
+|---|---|---|
+| 1 | **Backup** – all tables to `storage/app/private/backups/<version>-<time>.jsonl.gz` (plain PHP, no `mysqldump`/`pg_dump`; the last 3 are kept) | nothing changed |
+| 2 | **Download** – package + `.sha256` from the GitHub Release, SHA-256 verified, unpacked to `releases/<version>`, `public/storage` linked | nothing changed, unpacked folder removed |
+| 3 | **Switch** – maintenance mode on, `current` → new release (one atomic rename) | rollback |
+| 4 | **Migrate** – `php artisan migrate` of the new release, maintenance mode off | rollback |
+| 5 | **Health** – `php artisan pulsar:health` of the new release, then `GET <APP_URL>/health` must report the new version (waits up to 150 s; if the server cannot reach its own URL, this part is skipped with a warning) | rollback |
+
+**Rollback**: maintenance mode on, `current` back to the previous release, the database restored from the backup by
+the previous release (`pulsar:backup-restore`: its own `migrate:fresh`, then the rows), maintenance mode off, the
+broken release folder removed. Content edited while the update ran is lost in that case. If the rollback itself fails,
+the site stays in maintenance mode and the log says which commands to run.
+
+After a successful update, releases beyond the last 3 are removed. Right after the switch, PHP may still hold the old
+release in its caches; `public/index.php` notices that `current` points elsewhere and passes the request on.
+
+**Logs** – every run writes `storage/logs/updates/<time>-<from>-to-<to>.log` (each step and command output).
+Settings → Updates → *History* lists the last 20 runs (succeeded, rolled back or failed, with the reason) and shows
+each log; failures also go to `storage/logs/laravel.log`.
+
+**Files** (`storage/app/private/pulsar/updates/`): `check.json` (last check), `request.json` (approved update),
+`status.json` (current or last run), `history.json`, `heartbeat` (last scheduler run), `update.lock`.
+
+### Commands
+| Command | |
+|---|---|
+| `pulsar:update-check` | ask GitHub for a newer release (daily, scheduler) |
+| `pulsar:update` | update now, after confirmation; `--approved` runs only an update approved in the admin (scheduler, every minute) |
+| `pulsar:health` | health as JSON, exit code 1 unless `ok` |
+| `pulsar:backup` | database backup now |
+| `pulsar:backup-restore <file>` | replace the whole database with a backup (asks first; `--force` doesn't) |
+
+Updating from the admin starts with the release that contains the updater (the one after `v0.1.0`); a `v0.1.0`
+site is replaced by a fresh install in the release layout.
+
 ## Planned
-- Daily update check and "Update version" button
-- Updater flow: backup → download/verify → symlink switch → migrate → health check → rollback
 - Failure alerts via webhook

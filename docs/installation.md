@@ -52,7 +52,8 @@ secret is derived from `APP_KEY`; URLs are signed on each render, so changing `A
 
 ## Option A – setup wizard
 1. Upload the release (see [Deployment](deployment.md)). No `.env` needs preparing: the first visit creates it
-   from `.env.example` with a new `APP_KEY` (the app folder must be writable by PHP).
+   from `.env.example` with a new `APP_KEY` (in the release layout: `site/shared/.env`, together with
+   `site/shared/storage`; the folder must be writable by PHP).
 2. Open `https://<site>/setup` and follow the three steps. `/admin` redirects there until installed.
 3. Sign in at `/admin`.
 

@@ -12,18 +12,71 @@ Each [GitHub Release](https://github.com/ESNcz/pulsar/releases) has a ready-to-r
 - `pulsar-vX.Y.Z.zip.sha256` – check the download: `sha256sum -c pulsar-vX.Y.Z.zip.sha256`
   (macOS: `shasum -a 256 -c …`).
 
+## Folder layout
+Updating from the admin needs the **release layout** – one folder per version, settings and uploads kept apart:
+
+```
+site/
+├── current → releases/0.2.0     the live version (a symlink); document root: site/current/public
+├── releases/
+│   ├── 0.1.0/                   previous versions, kept for rollback (the last 3)
+│   └── 0.2.0/
+└── shared/                      created on the first request, kept across versions
+    ├── .env
+    └── storage/                 uploads, logs, backups, update state
+```
+
+Pulsar detects the layout by itself (the app folder sits in `releases/`). The host must support symlinks, and the PHP
+user must be able to write to `site/`, `site/releases/` and `site/shared/`.
+
+A plain single folder (`.env` and `storage/` inside the app) works too, but can only be updated by hand.
+
+### Hosts with a fixed `public_html`
+Never put the site folder *inside* the document root: `.env`, backups and logs would be downloadable. Keep it next
+to `public_html` and let only `current/public` be served – either set the document root to
+`…/pulsar/current/public` in the hosting panel, or, when the document root is fixed, replace `public_html` with a
+symlink:
+
+```
+/home/user/web/example.org/
+├── pulsar/                              the site folder (current, releases, shared)
+└── public_html → pulsar/current/public
+```
+
+```bash
+cd /home/user/web/example.org
+mv public_html public_html.old           # the panel's default files
+ln -s pulsar/current/public public_html
+```
+
+The web server must follow symlinks (nginx does by default; Apache with `FollowSymLinks` or `SymLinksIfOwnerMatch`).
+Some panels recreate `public_html` when the domain is edited – check it afterwards.
+
 ## Set up a site
-1. Unpack the zip into the site's folder.
-2. Point the web server's document root at the `public/` folder (never the app folder itself).
+
+```bash
+mkdir -p site/releases && cd site
+curl -fLO https://github.com/ESNcz/pulsar/releases/download/v0.2.0/pulsar-v0.2.0.zip   # + .sha256, check it
+unzip -q pulsar-v0.2.0.zip -d releases/0.2.0
+ln -s releases/0.2.0 current
+```
+
+1. Point the web server's document root at `site/current/public` (never the app folder itself).
    `public/.htaccess` handles Apache; on nginx route everything that isn't a file to `public/index.php`.
-3. Make `storage/`, `bootstrap/cache/` and `.env` writable by the PHP user.
-4. Install: see [Installation](installation.md) (setup wizard at `/setup` or `php artisan pulsar:install`).
+2. Make `site/` writable by the PHP user (see above).
+3. Install: see [Installation](installation.md) (setup wizard at `/setup` or `php artisan pulsar:install` in `site/current`).
+4. Add the scheduler – one cron entry, as the PHP user:
+   ```
+   * * * * * php /path/to/site/current/artisan schedule:run >> /dev/null 2>&1
+   ```
+   It runs the daily update check and starts updates the admin approved. Settings → Updates warns when it is missing
+   and shows the exact path. Use the PHP 8.5 CLI binary (e.g. `php8.5`) and run it as the user PHP runs the site
+   as – files the updater creates must stay writable for the site.
 
 `php` in the commands is the PHP 8.5 CLI; on servers with several versions it may be called e.g. `php8.5`.
 
 ## Check it
 `GET /health` returns `200` with `"status": "ok"` once installed (see [Updates & releases](updates.md#health-check)).
 
-## Planned
-- Updating from the admin (see [Updates & releases](updates.md#planned)); the daily update check will need the
-  Laravel scheduler, i.e. one cron entry: `* * * * * php /path/to/pulsar/artisan schedule:run`
+## Updating
+See [Updates & releases](updates.md#updating-a-site).

@@ -9,8 +9,8 @@ Documentation for Pulsar, the ESN CZ section CMS (replacement for Satellite 5).
 | [Plan & roadmap](plan.md) | maintainers | ✅ current |
 | [Installation](installation.md) | section admins / hosting | ✅ current |
 | [Configuration (`.env`)](configuration.md) | section admins / hosting | 🚧 partial |
-| [Deployment](deployment.md) | hosting | 🚧 partly written |
-| [Updates & releases](updates.md) | maintainers / hosting | 🚧 partial (versioning, `/health`) |
+| [Deployment](deployment.md) | hosting | ✅ layout, setup, cron |
+| [Updates & releases](updates.md) | maintainers / hosting | 🚧 releases, updater, `/health` (webhook alerts later) |
 | [Content: pages, partners and SEO](content.md) | editors / developers | ✅ current |
 | [Development](development.md) | developers | ✅ current |
 | [AI agent tooling](ai-tooling.md) | developers | ✅ current |

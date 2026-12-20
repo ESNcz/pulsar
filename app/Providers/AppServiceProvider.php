@@ -10,7 +10,9 @@ use App\Setup\ApplicationKey;
 use App\Setup\SectionDirectory;
 use App\Support\ImageOptimizer;
 use App\Support\Organisation;
+use App\Support\SiteLayout;
 use App\Support\SiteSettings;
+use App\Updates\UpdateStore;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Awcodes\Curator\Components\Forms\Uploader;
 use Awcodes\Curator\Enums\MimeType;
@@ -48,6 +50,8 @@ class AppServiceProvider extends ServiceProvider
         }
 
         $this->app->scoped(SiteSettings::class);
+        $this->app->bind(SiteLayout::class, fn (): SiteLayout => SiteLayout::current());
+        $this->app->bind(UpdateStore::class, fn (): UpdateStore => UpdateStore::current());
         $this->app->scoped(Organisation::class, fn (): Organisation => new Organisation(SectionDirectory::bundled()));
         // Curator creates media via App::make(its Media) – use ours (folders, WebP conversion) everywhere.
         $this->app->bind(CuratorMedia::class, Media::class);

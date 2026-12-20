@@ -44,4 +44,23 @@ return [
         'password_hash' => env('ADMIN_PASSWORD_HASH'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Updates
+    |--------------------------------------------------------------------------
+    |
+    | New versions come from the GitHub Releases of this repository. The
+    | scheduler checks once a day; an update runs only after an admin approves
+    | it (Settings → Updates) or over SSH with `php artisan pulsar:update`.
+    | api_url is only changed for testing.
+    |
+    */
+
+    'updates' => [
+        'repository' => env('PULSAR_UPDATE_REPOSITORY', 'ESNcz/pulsar'),
+        'api_url' => env('PULSAR_UPDATE_API_URL', 'https://api.github.com'),
+        'keep_releases' => 3,
+        'keep_backups' => 3,
+    ],
+
 ];
