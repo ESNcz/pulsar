@@ -112,7 +112,8 @@ echo "Pulsar $TAG"
 # ---------------------------------------------------------------------------------------------------------------------
 step "Preparing $DIR"
 
-mkdir -p "$DIR"
+mkdir -p "$DIR" 2>/dev/null \
+  || fail "Cannot create $DIR here: this folder is not writable for $(id -un) (hosting panels often lock the domain folder). Run the installer as root – it gives the files to the site's user."
 SITE="$(cd "$DIR" && pwd -P)"
 
 # Who the site's files belong to: the current user, or – when run as root – the owner of the parent folder
@@ -165,6 +166,12 @@ step "Document root"
 if [ "$DOCROOT_GIVEN" = 0 ]; then
   ask "Web document root to point at Pulsar (e.g. /home/user/web/example.org/public_html), empty to skip: " ""
   DOCROOT="$REPLY"
+fi
+
+if [ -n "$DOCROOT" ] && [ ! -w "$(dirname "${DOCROOT%/}")" ]; then
+  echo "Cannot replace $DOCROOT: its folder is not writable for $(id -un). Skipped – as root, run:"
+  echo "    mv $DOCROOT $DOCROOT.old-\$(date +%Y%m%d%H%M%S) && ln -s $SITE/current/public $DOCROOT && chown -h $(id -un): $DOCROOT"
+  DOCROOT=""
 fi
 
 if [ -n "$DOCROOT" ]; then
