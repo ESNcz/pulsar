@@ -2,6 +2,7 @@
 
 namespace App\Filament\Blocks;
 
+use App\Filament\RichEditor\ListIndentPlugin;
 use Awcodes\Curator\Components\Forms\RichEditor\AttachCuratorMediaPlugin;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\RichEditor;
@@ -9,7 +10,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
 
 /**
- * Formatted text: headings, lists, links, tables, quotes and images from the media library.
+ * Formatted text: headings (H2–H5), alignment, nested lists, links, tables, quotes and images from the media library.
  * Stored as {type: "rich_text", data: {body: "<p>…</p>"}}.
  */
 class RichTextBlock
@@ -32,11 +33,13 @@ class RichTextBlock
                 RichEditor::make('body')
                     ->hiddenLabel()
                     // Images come from the media library (WebP, sized), not a separate upload.
-                    ->plugins([AttachCuratorMediaPlugin::make()])
+                    ->plugins([AttachCuratorMediaPlugin::make(), ListIndentPlugin::make()])
                     ->toolbarButtons([
                         ['bold', 'italic', 'underline', 'strike', 'link'],
-                        ['h2', 'h3'],
-                        ['blockquote', 'bulletList', 'orderedList', 'table'],
+                        ['h2', 'h3', 'h4', 'h5'],
+                        ['alignStart', 'alignCenter', 'alignEnd'],
+                        ['bulletList', 'orderedList', 'outdent', 'indent'],
+                        ['blockquote', 'table'],
                         ['attachCuratorMedia'],
                         ['undo', 'redo'],
                     ]),
