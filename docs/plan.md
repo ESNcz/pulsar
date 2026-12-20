@@ -103,15 +103,22 @@ SEO tags render → an update installs from a GitHub release. ✅ Reached Dec 20
 hand, 0.2.3 → 0.3.0 approved in the admin and run by the scheduler).
 
 ## Phase 2 – More admin features (now)
-To decide – candidates:
-- [ ] More page blocks (image, gallery, button, embed/video, …)
-- [ ] Custom collections (simple field builder, limited field types)
-- [ ] List overview block (source, fields, layout, sort, limit)
+In this order:
+- [x] Navigation: one menu of links (internal page or external URL, parent link, order), managed in Settings → Navigation or from a page's own form (like Drupal) (`docs/content.md`)
+- [x] Homepage choice: Settings → Navigation, or "Set as homepage" in the pages list
+- [ ] Page blocks: image; text + image (text left / image right, or reversed)
+- [ ] Rich text: text alignment (left, center, right), indent / outdent, headings 4 and 5
+
+Not planned for now: custom collections, list overview block, gallery, button and embed blocks.
 
 ## Phase 3 – Frontend
 - Livewire + Alpine.js, Tailwind or Bootstrap (to decide)
 - The ESN website look (ESN visual identity), one theme, same colours everywhere, section logo from JSON
 - Uses the SEO partial (`seo.meta`), the organisation data and the content from Phases 1–2
+- Navigation from `MenuTree::build()`; homepage at `/` from `Homepage::current()`
+- Footer, generated from the organisation data (not edited in the admin), in this order: logo, organisation name,
+  address (street, postcode, city, country), email, links to ESN International, the national organisation
+  (e.g. ESN Czech Republic) and ESNcard.org, social links (Facebook, Instagram, …)
 - Sitemap, redirects from old Satellite URLs
 
 ## Phase 4 – Release v1.0.0

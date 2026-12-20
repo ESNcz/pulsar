@@ -1,6 +1,6 @@
-# Content: pages, partners and SEO
+# Content: pages, navigation, partners and SEO
 
-How editors build pages and partners in `/admin` and where each page's meta tags come from.
+How editors build pages, menus and partners in `/admin` and where each page's meta tags come from.
 
 ## Pages (`/admin/pages`)
 
@@ -16,7 +16,37 @@ How editors build pages and partners in `/admin` and where each page's meta tags
   stored by URL).
   New block types: a class with `make(): Block` and `NAME`, `LABEL`, `DESCRIPTION`, `ICON` constants in `app/Filament/Blocks/`, listed under its
   category in `PageBlocks::blocks()`; its name is stored as the block `type` in `pages.content`.
+- **Navigation** (collapsed unless the page is in a menu) – see below.
 - **SEO** (collapsed, optional) – see below.
+- The pages list shows whether a page is in the navigation and a **Homepage** badge; **Set as homepage** (published pages only)
+  makes a page the start page. The homepage cannot be unpublished or deleted – choose another one first (a bulk
+  delete skips it).
+
+## Navigation and homepage
+
+One navigation (the main menu at the top of the site), made of **links**. Each link leads to an **internal page** or
+to an **external URL**, can open in a new tab, and sits at the top level or under another link – any depth.
+
+| Field | Meaning |
+|---|---|
+| Leads to | Internal page (pick a page; one link per page) or External URL (`https://…`, `mailto:`, `tel:`) |
+| Label | empty for a page = the page title; required for a URL |
+| Parent | top level or another link; a link and the links under it are never offered as its own parent |
+| Order | among links with the same parent: lower first, equal numbers alphabetically |
+
+- **Settings → Navigation** (`/admin/settings/navigation`):
+  - **Homepage** – the published page shown at `/`; saved as soon as it is picked.
+  - **Navigation** – the tree as visitors see it, links to draft pages struck through.
+  - **Links** – add, edit and delete links.
+- **On a page**, the "Navigation" section is a shortcut to the page's own link: "Show in navigation" adds it,
+  turning it off removes it (like Drupal's menu settings on a node).
+- **Draft pages** are hidden from visitors; the links under a draft take its place (nothing to rearrange when it is
+  published later).
+- Deleting a link, or a page with a link, moves the links under it up a level.
+- The **footer** is not edited here – it is built from the organisation data (Phase 3, see `docs/plan.md`).
+- Code: `App\Support\Navigation\MenuTree::build()` returns the navigation for visitors (`MenuItem`: label, url,
+  new tab, children) – the Phase 3 frontend renders it; `Homepage::current()` holds the start page
+  (setting `site.homepage_id`).
 
 ## Partners (`/admin/partners`)
 

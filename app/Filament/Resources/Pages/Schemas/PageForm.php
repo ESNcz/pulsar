@@ -5,8 +5,12 @@ namespace App\Filament\Resources\Pages\Schemas;
 use App\Enums\PageStatus;
 use App\Filament\Blocks\PageBlocks;
 use App\Models\Page;
+use App\Support\Navigation\Homepage;
+use App\Support\Navigation\MenuTree;
 use App\Support\Seo\PageSeo;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
+use Closure;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -36,6 +40,7 @@ class PageForm
                             self::statusField(),
                             self::slugField(),
                         ]),
+                    self::navigationSection(),
                     self::seoSection(),
                 ])->columnSpan(['lg' => 1]),
             ])
@@ -67,7 +72,56 @@ class PageForm
             // Toggle casts to boolean before any hook ('draft' would become true), so read the record itself.
             ->afterStateHydrated(fn (Toggle $component, ?Page $record) => $component->state($record?->status === PageStatus::Published))
             ->dehydrateStateUsing(fn (bool $state): PageStatus => $state ? PageStatus::Published : PageStatus::Draft)
-            ->helperText('Off = draft, only visible in the admin.');
+            ->helperText('Off = draft, only visible in the admin.')
+            ->rule(fn (?Page $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($record): void {
+                if ($record !== null && ! $value && Homepage::current()->is($record)) {
+                    $fail('This page is the homepage. Choose another homepage first (Settings → Navigation).');
+                }
+            });
+    }
+
+    /**
+     * The page's own link in the navigation (App\Support\Navigation\PageNavigation saves it; all links:
+     * Settings → Navigation).
+     */
+    private static function navigationSection(): Section
+    {
+        $shown = fn (Get $get): bool => (bool) $get('navigation.show');
+
+        return Section::make('Navigation')
+            ->description('Show this page in the site navigation. All links: Settings → Navigation.')
+            ->collapsible()
+            ->collapsed(fn (?Page $record): bool => $record?->menuLink === null)
+            ->schema([
+                Toggle::make('navigation.show')
+                    ->label('Show in navigation')
+                    ->live()
+                    ->dehydrated(false),
+                Select::make('navigation.parent_id')
+                    ->label('Parent')
+                    ->placeholder('Top level')
+                    ->options(fn (?Page $record): array => MenuTree::parentOptions(without: $record?->menuLink?->id))
+                    ->visible($shown)
+                    ->dehydrated(false)
+                    ->helperText('Links under this one move up a level if the page leaves the navigation. Draft pages are hidden from visitors; the links under them take their place.'),
+                TextInput::make('navigation.label')
+                    ->label('Label')
+                    ->maxLength(255)
+                    ->placeholder(fn (Get $get): ?string => $get('title'))
+                    ->helperText('Empty = the page title.')
+                    ->visible($shown)
+                    ->dehydrated(false),
+                TextInput::make('navigation.sort_order')
+                    ->label('Order')
+                    ->integer()
+                    ->default(0)
+                    ->minValue(-999)
+                    ->maxValue(999)
+                    ->required($shown)
+                    ->helperText('Among links with the same parent: lower first, equal numbers alphabetically.')
+                    ->visible($shown)
+                    ->dehydrated(false),
+            ]);
     }
 
     private static function slugField(): TextInput
