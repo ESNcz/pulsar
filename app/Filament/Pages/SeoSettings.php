@@ -68,7 +68,7 @@ class SeoSettings extends Page
                             ->helperText('Comma separated.'),
                         CuratorPicker::make('image_id')
                             ->label('Share image')
-                            ->helperText('Shown when a page without images is shared. 1200 × 630 px works best. Default: the organisation\'s ESN logo.'),
+                            ->helperText('Shown when a page without images is shared. 1200 × 630 px works best. Default: the organisation\'s logo (Settings → Organisation).'),
                     ]),
                 Section::make('Search engines')
                     ->schema([

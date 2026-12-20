@@ -67,6 +67,7 @@ Behaviour:
 |---|---|
 | `APP_INSTALLED` | `true` locks `/setup` (404) and `pulsar:install`. Set by the installer. |
 | `ESN_ORGANISATION_CODE` | Code of the local section (`sections.json`, e.g. `AT-WIEN-UAS`) or national organisation (`countries.json`, e.g. `CZ`). Set by the installer. |
+| `ESN_ACCOUNTS_URL` | ESN Accounts address for the setup download and "Fetch from ESN Accounts" (default `https://accounts.esn.org`). Only for development. |
 
 See [Installation](installation.md).
 

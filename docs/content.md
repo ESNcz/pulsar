@@ -66,10 +66,9 @@ to an **external URL**, can open in a new tab, and sits at the top level or unde
 ## SEO
 
 Each tag comes from the first of: **the page's SEO field → something derived from the page → the site default**
-(Settings → SEO, `/admin/settings/seo`) **→ the organisation's ESN data** (`ESN_ORGANISATION_CODE` in the bundled
-`sections.json` / `countries.json`).
+(Settings → SEO, `/admin/settings/seo`) **→ the organisation's data** (Settings → Organisation, see [Installation](installation.md#organisation-data)).
 
-| Tag | Page field | Derived from the page | Site default | ESN data |
+| Tag | Page field | Derived from the page | Site default | Organisation |
 |---|---|---|---|---|
 | `<title>`, `og:title` | Meta title | "Page title \| organisation name" | – | name, e.g. "ESN Czech Republic" |
 | description | Meta description | first 160 characters of the text, tags stripped | Meta description | – |

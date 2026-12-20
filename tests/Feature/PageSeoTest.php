@@ -6,6 +6,7 @@ use App\Models\Page;
 use App\Support\Seo\PageSeo;
 use App\Support\SiteSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PageSeoTest extends TestCase
@@ -16,8 +17,10 @@ class PageSeoTest extends TestCase
     {
         parent::setUp();
 
-        // ESN Czech Republic in the bundled data: X link https://twitter.com/esn_cz?s=20, logo CZ.png.
         config(['app.url' => 'https://esn.test', 'pulsar.organisation_code' => 'CZ']);
+        // The organisation's stored data and logo.
+        Storage::disk('public')->put('organisation/logo-0123456789.png', 'png');
+        app(SiteSettings::class)->putGroup('organisation', ['name' => 'ESN Czech Republic', 'logo' => 'organisation/logo-0123456789.png', 'twitter' => 'https://twitter.com/esn_cz?s=20']);
         app(SiteSettings::class)->putGroup('seo', [
             'description' => 'Site description',
             'keywords' => 'erasmus, czech',
@@ -59,7 +62,7 @@ class PageSeoTest extends TestCase
         $this->assertSame('Custom description', $seo['description']);
         $this->assertSame('noindex, follow', $seo['robots']);
         $this->assertSame('https://esn.test/about', $seo['canonical']);
-        $this->assertSame('https://accounts.esn.org/modules/custom/esn_accounts_groups/images/logos/CZ/CZ.png', $seo['image']);
+        $this->assertSame(Storage::disk('public')->url('organisation/logo-0123456789.png'), $seo['image']);
         $this->assertSame('summary', $seo['twitter_card']);
 
         $this->assertSame('Site description', app(PageSeo::class)->for($this->page(''))['description']);

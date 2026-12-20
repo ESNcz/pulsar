@@ -4,17 +4,19 @@ namespace App\Filament\Setup;
 
 use App\Setup\DatabaseSettings;
 use App\Setup\Installer;
-use App\Setup\SectionDirectory;
+use App\Support\Esn\EsnAccountsUnavailable;
+use App\Support\Esn\EsnData;
+use App\Support\Organisation;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Pages\SimplePage;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -41,8 +43,20 @@ class SetupWizard extends SimplePage
      */
     public ?array $data = [];
 
+    /** Why the organisation lists come from the release instead of ESN Accounts, if they do. */
+    public ?string $esnError = null;
+
     public function mount(): void
     {
+        // The current lists of sections and national organisations, once; kept for the site afterwards.
+        if (! EsnData::current()->hasLists()) {
+            try {
+                EsnData::current()->downloadLists();
+            } catch (EsnAccountsUnavailable $exception) {
+                $this->esnError = $exception->getMessage();
+            }
+        }
+
         $driver = array_key_exists((string) config('database.default'), DatabaseSettings::DRIVERS)
             ? (string) config('database.default')
             : 'mariadb';
@@ -55,7 +69,7 @@ class SetupWizard extends SimplePage
                 'database' => config("database.connections.{$driver}.database"),
                 'username' => config("database.connections.{$driver}.username"),
             ],
-            'section' => ['type' => 'local'],
+            'section' => ['type' => 'local', 'source' => 'esn'],
             'admin' => ['username' => 'admin'],
         ]);
     }
@@ -94,13 +108,16 @@ class SetupWizard extends SimplePage
 
     public function install(Installer $installer): void
     {
-        /** @var array{database: array<string, mixed>, section: array<string, mixed>, admin: array{username: string, password: string}} $data */
+        /** @var array{database: array<string, mixed>, section: array<string, mixed>, organisation?: array<string, mixed>, admin: array{username: string, password: string}} $data */
         $data = $this->form->getState();
 
         try {
-            $installer->install(
+            $warnings = $installer->install(
                 database: DatabaseSettings::fromArray($data['database']),
                 organisationCode: (string) ($data['section']['code'] ?? ''),
+                organisation: EsnData::current()->directory()->isEmpty() || ($data['section']['source'] ?? 'esn') === 'manual'
+                    ? [...($data['organisation'] ?? []), 'type' => ($data['section']['type'] ?? 'local') === 'national' ? Organisation::TYPE_NATIONAL : Organisation::TYPE_SECTION]
+                    : null,
                 adminUsername: $data['admin']['username'],
                 adminPassword: $data['admin']['password'],
                 siteUrl: url('/'),
@@ -121,6 +138,10 @@ class SetupWizard extends SimplePage
             ->title('Pulsar is installed')
             ->body('Sign in with the admin account you just created.')
             ->send();
+
+        foreach ($warnings as $warning) {
+            Notification::make()->warning()->title('Not everything worked')->body($warning)->persistent()->send();
+        }
 
         $this->redirect('/admin/login');
     }
@@ -164,9 +185,9 @@ class SetupWizard extends SimplePage
 
     private function sectionStep(): Step
     {
-        $directory = SectionDirectory::bundled();
+        $directory = EsnData::current()->directory();
 
-        $manual = fn (Get $get): bool => $directory->isEmpty() || (bool) $get('section.manual');
+        $byHand = fn (Get $get): bool => $directory->isEmpty() || $get('section.source') === 'manual';
         $isNational = fn (Get $get): bool => $get('section.type') === 'national';
 
         return Step::make('Organisation')
@@ -183,12 +204,22 @@ class SetupWizard extends SimplePage
                     ->required()
                     ->live()
                     ->afterStateUpdated(fn (Set $set) => $set('section.code', null)),
-                Text::make('No bundled organisation list yet – enter the code manually.')
-                    ->visible($directory->isEmpty()),
-                Toggle::make('section.manual')
-                    ->label('Enter the code manually')
+                ToggleButtons::make('section.source')
+                    ->label('Organisation data')
+                    ->options([
+                        'esn' => 'From the ESN list',
+                        'manual' => 'Enter by hand',
+                    ])
+                    ->icons(['esn' => Heroicon::OutlinedGlobeAlt, 'manual' => Heroicon::OutlinedPencilSquare])
+                    ->default('esn')
+                    ->inline()
                     ->live()
+                    ->helperText('Either way, everything can be changed later in Settings → Organisation, or fetched from ESN Accounts.')
                     ->visible(! $directory->isEmpty()),
+                Text::make(fn (): string => 'ESN Accounts could not be reached ('.$this->esnError.') – the list bundled with this release is used.')
+                    ->visible(fn (Get $get): bool => $this->esnError !== null && ! $byHand($get)),
+                Text::make('No organisation list available – enter the organisation by hand.')
+                    ->visible($directory->isEmpty()),
                 Select::make('section.country')
                     ->label('Country')
                     ->options($directory->countries())
@@ -196,27 +227,55 @@ class SetupWizard extends SimplePage
                     ->live()
                     ->afterStateUpdated(fn (Set $set) => $set('section.code', null))
                     ->required()
-                    ->visible(fn (Get $get): bool => ! $manual($get) && ! $isNational($get)),
+                    ->visible(fn (Get $get): bool => ! $byHand($get) && ! $isNational($get)),
                 Select::make('section.code')
                     ->label('Section')
                     ->options(fn (Get $get): array => $directory->sectionsIn($get('section.country')))
                     ->searchable()
                     ->required()
-                    ->visible(fn (Get $get): bool => ! $manual($get) && ! $isNational($get)),
+                    ->visible(fn (Get $get): bool => ! $byHand($get) && ! $isNational($get)),
                 Select::make('section.code')
                     ->label('National organisation')
                     ->options($directory->nationalOrganisations())
                     ->searchable()
                     ->required()
-                    ->visible(fn (Get $get): bool => ! $manual($get) && $isNational($get)),
-                TextInput::make('section.code')
-                    ->label(fn (Get $get): string => $isNational($get) ? 'Country code' : 'Section code')
-                    ->helperText(fn (Get $get): string => $isNational($get)
-                        ? 'Two-letter code of the national organisation, e.g. CZ.'
-                        : 'As in the ESN sections list, e.g. AT-WIEN-UAS.')
-                    ->required()
-                    ->regex(Installer::ORGANISATION_CODE_PATTERN)
-                    ->visible($manual),
+                    ->visible(fn (Get $get): bool => ! $byHand($get) && $isNational($get)),
+                Grid::make(['md' => 2])
+                    ->visible($byHand)
+                    ->schema([
+                        TextInput::make('organisation.name')
+                            ->label('Name')
+                            ->placeholder(fn (Get $get): string => $isNational($get) ? 'ESN Czech Republic' : 'ESN UCT Prague')
+                            ->required()
+                            ->maxLength(255),
+                        TextInput::make('section.code')
+                            ->label(fn (Get $get): string => $isNational($get) ? 'Country code' : 'Section code')
+                            ->helperText(fn (Get $get): string => $isNational($get)
+                                ? 'Two-letter code of the national organisation, e.g. CZ.'
+                                : 'As in ESN Accounts, e.g. CZ-PRAG-VSCHT. Needed to fetch the data later.')
+                            ->required()
+                            ->regex(Installer::ORGANISATION_CODE_PATTERN),
+                        TextInput::make('organisation.country')
+                            ->label('Country')
+                            ->maxLength(255),
+                        TextInput::make('organisation.email')
+                            ->label('Email')
+                            ->email()
+                            ->maxLength(255),
+                        TextInput::make('organisation.website')
+                            ->label('Website')
+                            ->url()
+                            ->maxLength(2048),
+                        TextInput::make('organisation.street')
+                            ->label('Street')
+                            ->maxLength(255),
+                        TextInput::make('organisation.postal_code')
+                            ->label('Postal code')
+                            ->maxLength(32),
+                        TextInput::make('organisation.city')
+                            ->label('City')
+                            ->maxLength(255),
+                    ]),
             ]);
     }
 

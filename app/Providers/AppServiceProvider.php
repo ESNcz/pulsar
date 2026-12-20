@@ -7,7 +7,8 @@ use App\Filament\Resources\Media\Pages\ListMedia;
 use App\Livewire\CuratorPanel;
 use App\Models\Media;
 use App\Setup\ApplicationKey;
-use App\Setup\SectionDirectory;
+use App\Support\Esn\EsnAccounts;
+use App\Support\Esn\EsnData;
 use App\Support\ImageOptimizer;
 use App\Support\Organisation;
 use App\Support\SiteLayout;
@@ -61,7 +62,8 @@ class AppServiceProvider extends ServiceProvider
         // The .env admin is no database record, which the activity log's causer columns need – App\Models\Activity
         // records the username in `properties.by` instead.
         $this->app->afterResolving(CauserResolver::class, fn (CauserResolver $resolver) => $resolver->resolveUsing(fn (): null => null));
-        $this->app->scoped(Organisation::class, fn (): Organisation => new Organisation(SectionDirectory::bundled()));
+        $this->app->singleton(EsnData::class, fn (): EsnData => new EsnData(new EsnAccounts, storage_path('app/private/pulsar/esn')));
+        $this->app->scoped(Organisation::class);
         // Curator creates media via App::make(its Media) – use ours (folders, WebP conversion) everywhere.
         $this->app->bind(CuratorMedia::class, Media::class);
     }
