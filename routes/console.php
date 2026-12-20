@@ -20,3 +20,11 @@ Schedule::call(fn () => UpdateStore::current()->beat())->everyMinute()->name('pu
 
 // Activity log entries older than config('activitylog.clean_after_days') (365).
 Schedule::command('activitylog:clean', ['--force'])->dailyAt(sprintf('%02d:%02d', 1 + intdiv($minuteOfDay, 60), ($minuteOfDay + 30) % 60));
+
+// Hosts that load pcntl but disable its functions (disable_functions) make every task crash on pcntl_signal():
+// releasing the overlap lock on SIGTERM is skipped there.
+if (! function_exists('pcntl_signal')) {
+    foreach (Schedule::events() as $event) {
+        $event->releaseOnTerminationSignals = false;
+    }
+}
