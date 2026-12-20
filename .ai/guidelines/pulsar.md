@@ -22,7 +22,7 @@
 - Pulsar is a plain PHP app for any PHP 8.5 host: no hosting-panel specific code, config or docs. Commands use `php` (on servers it may be a versioned binary such as `php8.5`).
 - Format: `vendor/bin/pint`
 - Static analysis: `composer analyse` (Larastan, level 5; plain `phpstan` runs out of memory). `composer lint` = Pint check + Larastan.
-- Migrations must pass `migrate:fresh` and `migrate:rollback` on MariaDB and PostgreSQL.
+- Migrations must pass `migrate:fresh` and `migrate:rollback` on MariaDB and PostgreSQL: run `composer check-migrations` after adding or changing one.
 
 ## Git
 - Conventional Commits are required (readable history and release notes): `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, …

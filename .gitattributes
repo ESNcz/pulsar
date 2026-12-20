@@ -20,6 +20,7 @@ CHANGELOG.md export-ignore
 /docs export-ignore
 /bin/build-release export-ignore
 /bin/install.sh export-ignore
+/bin/check-migrations export-ignore
 /.githooks export-ignore
 /.env.local.example export-ignore
 /tests export-ignore

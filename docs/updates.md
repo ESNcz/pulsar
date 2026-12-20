@@ -1,7 +1,5 @@
 # Updates & releases
 
-> 🚧 Partial – releases, update check and updater work; failure alerts (webhook) come later.
-
 ## Releasing
 A release is a git tag `vX.Y.Z` ([semver](https://semver.org): `fix` → patch, new features → minor, breaking → major;
 minor while < 1.0). Pushing the tag is all it takes:
@@ -107,6 +105,3 @@ each log; failures also go to `storage/logs/laravel.log`.
 
 Updating from the admin starts with the release that contains the updater (the one after `v0.1.0`); a `v0.1.0`
 site is replaced by a fresh install in the release layout.
-
-## Planned
-- Failure alerts via webhook

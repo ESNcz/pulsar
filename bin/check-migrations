@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+#
+# Checks every migration on MariaDB and PostgreSQL (docs/development.md): in a throwaway database on each,
+#   migrate:fresh → migrate:rollback (all steps, no table may be left) → migrate again.
+#
+# Uses the local Docker databases from compose.yaml (started if needed). The dev database is never touched.
+# Usage: composer check-migrations   (or bin/check-migrations)
+
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+CHECK_DB="pulsar_migration_check"
+DB_USER="${DB_USERNAME:-pulsar}"
+DB_PASS="${DB_PASSWORD:-secret}"
+FAILED=()
+
+red() { printf '\033[31m%s\033[0m\n' "$*"; }
+green() { printf '\033[32m%s\033[0m\n' "$*"; }
+
+# A cached config ignores the variables below and would point artisan at the dev database.
+if [ -f bootstrap/cache/config.php ]; then
+  red "The config is cached (bootstrap/cache/config.php) – run php artisan config:clear first."
+  exit 1
+fi
+
+mariadb_sql() { docker compose exec -T mariadb mariadb -uroot -p"$DB_PASS" -e "$1"; }
+pgsql_sql() { docker compose exec -T pgsql psql -q -U "$DB_USER" -d postgres -c "$1"; }
+
+drop_databases() {
+  mariadb_sql "DROP DATABASE IF EXISTS $CHECK_DB;" >/dev/null 2>&1
+  pgsql_sql "DROP DATABASE IF EXISTS $CHECK_DB WITH (FORCE);" >/dev/null 2>&1
+}
+trap drop_databases EXIT
+
+echo "Starting the databases…"
+docker compose up -d --wait mariadb >/dev/null 2>&1 || { red "Could not start MariaDB (docker compose up mariadb)."; exit 1; }
+docker compose --profile pgsql up -d --wait pgsql >/dev/null 2>&1 || { red "Could not start PostgreSQL (docker compose --profile pgsql up pgsql)."; exit 1; }
+
+drop_databases
+mariadb_sql "CREATE DATABASE $CHECK_DB; GRANT ALL ON $CHECK_DB.* TO '$DB_USER'@'%';" >/dev/null || { red "Could not create the MariaDB check database."; exit 1; }
+pgsql_sql "CREATE DATABASE $CHECK_DB;" >/dev/null || { red "Could not create the PostgreSQL check database."; exit 1; }
+
+# Runs one artisan step against the check database; prints its output only when it fails.
+step() {
+  local label="$1"; shift
+  local output
+  if output="$(php artisan "$@" --force --no-interaction 2>&1)"; then
+    echo "  ✔ $label"
+    return 0
+  fi
+  red "  ✖ $label"
+  echo "$output" | tail -n 25 | sed 's/^/    /'
+  return 1
+}
+
+# Tables left after rolling everything back (apart from the migrations table) mean a down() is missing or incomplete.
+leftover_tables() {
+  # Only the check database's own schema – without one, MariaDB lists the tables of every database (dev included).
+  php artisan tinker --execute 'echo implode(PHP_EOL, array_diff(Illuminate\Support\Facades\Schema::getTableListing(Illuminate\Support\Facades\Schema::getCurrentSchemaListing(), false), ["migrations"]));'
+}
+
+check() {
+  local name="$1" connection="$2" port="$3"
+  echo
+  echo "$name"
+  (
+    export DB_CONNECTION="$connection" DB_HOST=127.0.0.1 DB_PORT="$port" DB_DATABASE="$CHECK_DB" DB_USERNAME="$DB_USER" DB_PASSWORD="$DB_PASS"
+    step "migrate:fresh" migrate:fresh || exit 1
+    step "migrate:rollback (all)" migrate:rollback --step=999 || exit 1
+    left="$(leftover_tables)"
+    if [ -n "$left" ]; then
+      red "  ✖ tables left after the rollback: $(echo "$left" | paste -sd, - | sed 's/,/, /g')"
+      exit 1
+    fi
+    echo "  ✔ no tables left"
+    step "migrate again" migrate || exit 1
+  ) || FAILED+=("$name")
+}
+
+check "MariaDB" mariadb "${FORWARD_DB_PORT:-3306}"
+check "PostgreSQL" pgsql "${FORWARD_PGSQL_PORT:-5432}"
+
+echo
+if [ ${#FAILED[@]} -eq 0 ]; then
+  green "Migrations pass on MariaDB and PostgreSQL."
+else
+  red "Failed on: ${FAILED[*]}"
+  exit 1
+fi

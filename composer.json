@@ -87,6 +87,10 @@
     "lint": [
       "pint --test",
       "@analyse"
+    ],
+    "check-migrations": [
+      "Composer\\Config::disableProcessTimeout",
+      "bin/check-migrations"
     ]
   },
   "extra": {
@@ -108,6 +112,7 @@
   "scripts-descriptions": {
     "ai": "Generate AI agent files (AGENTS.md, skills, MCP configs) from .ai/ via Laravel Boost",
     "analyse": "Static analysis with Larastan (level 5)",
-    "lint": "Check formatting (Pint) and run static analysis (Larastan)"
+    "lint": "Check formatting (Pint) and run static analysis (Larastan)",
+    "check-migrations": "Run every migration up, down and up again on MariaDB and PostgreSQL (local Docker)"
   }
 }
