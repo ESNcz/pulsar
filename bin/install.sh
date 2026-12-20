@@ -260,3 +260,4 @@ SITE_URL="${SITE_URL%/}"
 
 printf '\n\033[32m✔ Pulsar %s is ready.\033[0m Finish the setup in your browser:\n\n    \033[1m%s/setup\033[0m\n\n' "$NUMBER" "${SITE_URL:-https://<your-site>}"
 echo "Do it right away – until the setup is finished, anyone who opens that page can set up the site."
+echo "The website must use PHP 8.5 as well (this used $PHP) – hosting panels set the PHP version per domain."
