@@ -19,6 +19,8 @@ CHANGELOG.md export-ignore
 /phpstan.neon export-ignore
 /docs export-ignore
 /bin/build-release export-ignore
+/bin/install.sh export-ignore
+/.githooks export-ignore
 /.env.local.example export-ignore
 /tests export-ignore
 /phpunit.xml export-ignore

@@ -45,7 +45,9 @@ DB_CONNECTION=pgsql DB_PORT=5432 php artisan migrate:rollback
 ```
 
 ## Tooling
-- Format: `vendor/bin/pint`
+- Format: `vendor/bin/pint`. A git pre-commit hook (`.githooks/pre-commit`, enabled by `composer install`) runs
+  `pint --test` on the staged PHP files and stops the commit on style issues; fix with `vendor/bin/pint --dirty`,
+  skip once with `git commit --no-verify`
 - Static analysis: `composer analyse` (Larastan, level 5, config in `phpstan.neon`; needs 1G memory)
 - Commits: Conventional Commits (`feat:`, `fix:`, `chore:` …), required for readable history and release notes
 - Migrations must pass `migrate:fresh` and `migrate:rollback` on MariaDB and PostgreSQL (run locally, see below)

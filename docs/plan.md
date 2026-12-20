@@ -85,14 +85,14 @@ list overview block. Do not add these yet.
 ## Tests (minimal)
 - [ ] Migrations: `migrate:fresh` + `migrate:rollback` run clean on MariaDB and PostgreSQL
   (locally, see `docs/development.md`)
-- [ ] Update path: install previous release → update to new → `/health` OK
+- [x] Update path: install previous release → update to new → `/health` OK (done by hand with locally built releases; automated: `tests/Feature/UpdatesTest.php`, `DatabaseBackupTest.php`)
 - No broad test suite for now
 
 ## Releases & updates
 - [x] Semver tags + GitHub Releases: pushing a `vX.Y.Z` tag builds and publishes the release (`.github/workflows/release.yml`)
 - [x] CI builds release zip (vendor + assets) + SHA-256 (`bin/build-release`, attached to each GitHub Release)
-- [ ] Daily update check, "Update version" button in admin (its settings go into `.env.local.example` and docs/configuration.md)
-- [ ] Updater: backup → download/verify → symlink switch → migrate → health check → rollback on failure
+- [x] Daily update check (scheduler), "Check for updates" and "Update" (admin approves, scheduler runs it) in Settings → Updates
+- [x] Updater: backup → download/verify → symlink switch → migrate → health check → rollback on failure; log per run + history
 - [ ] Failure alerts via webhook (Slack/Discord/Teams)
 
 ## Done (v1) means

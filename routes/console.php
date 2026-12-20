@@ -1,8 +1,19 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use App\Updates\UpdateStore;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+| The scheduler needs one cron entry on the server (docs/deployment.md):
+|   * * * * * php /path/to/site/current/artisan schedule:run
+*/
+
+// Daily update check at a time derived from the site URL, so sites on one server don't all ask GitHub at once.
+$minuteOfDay = crc32((string) config('app.url')) % 300;
+Schedule::command('pulsar:update-check')->dailyAt(sprintf('%02d:%02d', 1 + intdiv($minuteOfDay, 60), $minuteOfDay % 60));
+
+// Runs an update only when an admin approved one in Settings → Updates.
+Schedule::command('pulsar:update', ['--approved'])->everyMinute();
+
+// Lets Settings → Updates warn when the cron entry is missing.
+Schedule::call(fn () => UpdateStore::current()->beat())->everyMinute()->name('pulsar:heartbeat');

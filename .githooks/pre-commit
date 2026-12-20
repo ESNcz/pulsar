@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Pint check on the PHP files of this commit. Enabled by `composer install` (core.hooksPath = .githooks).
+# Fix with: vendor/bin/pint --dirty   ·   Skip once: git commit --no-verify
+set -euo pipefail
+
+[ -x vendor/bin/pint ] || exit 0
+
+files=()
+while IFS= read -r -d '' file; do
+  files+=("$file")
+done < <(git diff --cached --name-only --diff-filter=ACMR -z -- '*.php')
+
+[ ${#files[@]} -eq 0 ] && exit 0
+
+if ! vendor/bin/pint --test "${files[@]}"; then
+  echo
+  echo "✖ Pint: code style issues in staged files. Fix with: vendor/bin/pint --dirty (then git add)"
+  exit 1
+fi

@@ -70,5 +70,14 @@ Behaviour:
 
 See [Installation](installation.md).
 
+## Updates
+
+| Variable | Default | Description |
+|---|---|---|
+| `PULSAR_UPDATE_REPOSITORY` | `ESNcz/pulsar` | GitHub repository whose releases are offered |
+| `PULSAR_UPDATE_API_URL` | `https://api.github.com` | GitHub API address – only changed for testing |
+
+Kept releases (3) and database backups (3) are set in `config/pulsar.php`. See [Updates & releases](updates.md#updating-a-site).
+
 ## Planned
-- Update-check settings and failure webhook
+- Failure webhook
