@@ -55,6 +55,6 @@ on – change it in `.env` when the domain changes. Fixed values: `og:type` is `
 `summary_large_image` with a real image and `summary` with the logo; `theme-color` is ESN dark blue `#2E3192`.
 
 The tags are rendered by `resources/views/seo/meta.blade.php` from `App\Support\Seo\PageSeo::for($page)`; the visitor
-frontend (Phase 2) includes it in `<head>`.
+frontend (Phase 3) includes it in `<head>`.
 
 Settings are stored in the `settings` table (`seo.<key>`), read through `App\Support\SiteSettings`.

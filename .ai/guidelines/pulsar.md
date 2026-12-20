@@ -7,12 +7,12 @@
 ## Project
 - ESN CZ CMS replacing Satellite 5 (Drupal). One Laravel app; every ESN section runs the same code.
 - Stack: PHP 8.5, Laravel 13, Filament 5 (Livewire 4), Curator 5.x for media, MariaDB and PostgreSQL (both supported).
-- Admin lives at `/admin`. Visitor frontend is Phase 2 – do not build it yet.
+- Admin lives at `/admin`. Order of work (`docs/plan.md`): Phase 2 more admin features (now) → Phase 3 visitor frontend → Phase 4 release v1.0.0. Do not build the frontend before Phase 3.
 
 ## Hard rules
 - **No per-site code.** Section differences live only in `.env`, the database and `storage/`.
 - **English only.** Single locale, no translation layer.
-- **Stay in scope.** Not in v1: frontend, Keycloak login, custom collections, list overview block.
+- **Stay in scope.** Build only the current phase of `docs/plan.md`; Keycloak login comes after v1.0.0.
 - Auth uses its own guard (`.env` admin now, Keycloak later) – keep it swappable.
 - No live calls to the ESN API from servers (Cloudflare); section data comes from bundled `sections.json` / `countries.json`.
 - No mail, Redis, Memcached or AWS. Queue runs `sync` (no queue worker needed).
