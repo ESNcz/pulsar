@@ -1,6 +1,6 @@
 name: Release
 
-# A new tag like v0.1.0 → the release package is built and attached to the GitHub Release for that tag,
+# A new tag like v0.1.0 → the release package (and the installer, bin/install.sh) is built and attached to the GitHub Release for that tag,
 # which is created if it doesn't exist yet. Publishing a release on GitHub creates its tag, so it runs
 # through this trigger too (once – a separate `release` trigger would build the package twice).
 on:
@@ -36,14 +36,16 @@ jobs:
           cache: npm
 
       - name: Build release package
-        run: bin/build-release "$TAG" dist
+        run: |
+          bin/build-release "$TAG" dist
+          cp bin/install.sh dist/install.sh
 
       - name: Attach to the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/pulsar-*.zip dist/pulsar-*.zip.sha256 --clobber
+            gh release upload "$TAG" dist/pulsar-*.zip dist/pulsar-*.zip.sha256 dist/install.sh --clobber
           else
-            gh release create "$TAG" dist/pulsar-*.zip dist/pulsar-*.zip.sha256 --title "$TAG" --generate-notes --verify-tag
+            gh release create "$TAG" dist/pulsar-*.zip dist/pulsar-*.zip.sha256 dist/install.sh --title "$TAG" --generate-notes --verify-tag
           fi

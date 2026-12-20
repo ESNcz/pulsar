@@ -54,6 +54,24 @@ Some panels recreate `public_html` when the domain is edited – check it afterw
 
 ## Set up a site
 
+### One command (SSH)
+Run as the user PHP runs the site as, in the folder that should hold the site (e.g. next to `public_html`):
+
+```bash
+bash <(curl -fsSL https://github.com/ESNcz/pulsar/releases/latest/download/install.sh)
+```
+
+It checks PHP 8.5 and its extensions, downloads the latest release and verifies its checksum, creates the release
+layout in `./pulsar`, points the document root at it (asks for the path; the old folder is kept as
+`<path>.old-<time>`) and offers to add the scheduler to the crontab. It ends with the link to finish the setup in the
+browser – `https://<site>/setup` (database, organisation, admin account); the address is guessed from the document
+root path (`…/example.org/public_html`) or asked.
+
+Options: `--dir=`, `--version=`, `--php=`, `--public-html=`, `--cron=yes|no`, `--url=`, and `--cli-setup` to answer the
+setup questions in the terminal instead – see the top of [`bin/install.sh`](../bin/install.sh). Every release carries
+its `install.sh`.
+
+### By hand
 ```bash
 mkdir -p site/releases && cd site
 curl -fLO https://github.com/ESNcz/pulsar/releases/download/v0.2.0/pulsar-v0.2.0.zip   # + .sha256, check it

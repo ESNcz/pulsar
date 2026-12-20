@@ -26,6 +26,7 @@ for that tag – it creates the release, with notes generated from the merged pu
   AI and CI files), `vendor/` from `composer install --no-dev`, and the built admin assets (`public/build`, Filament
   assets). No `.env`, no uploads. Runs on any PHP 8.5 host, see [Deployment](deployment.md).
 - `pulsar-vX.Y.Z.zip.sha256` – its SHA-256 checksum.
+- `install.sh` – the one-command installer (`bin/install.sh`, see [Deployment](deployment.md#one-command-ssh)).
 
 Download and unpack on a server (the repository must be public, or use an authenticated download):
 

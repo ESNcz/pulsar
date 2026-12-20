@@ -50,6 +50,9 @@ secret is derived from `APP_KEY`; URLs are signed on each render, so changing `A
 - `.env` writable by the PHP user (the installer edits it)
 - Symlinks allowed (`public/storage` → `storage/app/public`)
 
+For a new server, the one-command installer does everything below in the terminal: see
+[Deployment](deployment.md#one-command-ssh).
+
 ## Option A – setup wizard
 1. Upload the release (see [Deployment](deployment.md)). No `.env` needs preparing: the first visit creates it
    from `.env.example` with a new `APP_KEY` (in the release layout: `site/shared/.env`, together with
