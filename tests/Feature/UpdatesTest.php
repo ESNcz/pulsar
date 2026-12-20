@@ -13,6 +13,7 @@ use App\Updates\Updater;
 use App\Updates\UpdateStore;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
@@ -91,6 +92,29 @@ class UpdatesTest extends TestCase
             ->callAction('cancelUpdate');
 
         $this->assertNull(UpdateStore::current()->request());
+    }
+
+    public function test_the_page_reloads_itself_when_an_approved_update_moves_on(): void
+    {
+        $store = UpdateStore::current();
+        $store->approve('9.0.0');
+        $approved = $this->getJson('/admin/settings/updates/progress')->assertOk()->json('progress');
+
+        $this->get('/admin/settings/updates')
+            ->assertOk()
+            ->assertSee('/admin/settings/updates/progress')
+            ->assertSee($approved);
+
+        $store->clearRequest();
+        $store->saveStatus(['state' => 'running', 'step' => 'Backing up the database', 'to' => '9.0.0']);
+        $running = $this->getJson('/admin/settings/updates/progress')->json('progress');
+        $this->assertNotSame($approved, $running);
+
+        $store->saveStatus(['state' => 'running', 'step' => 'Switching to the new release', 'to' => '9.0.0']);
+        $this->assertNotSame($running, $this->getJson('/admin/settings/updates/progress')->json('progress'));
+
+        Auth::guard('pulsar')->logout();
+        $this->get('/admin/settings/updates/progress')->assertRedirect();
     }
 
     public function test_the_scheduler_does_nothing_without_an_approved_update(): void

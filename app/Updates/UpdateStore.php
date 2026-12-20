@@ -2,6 +2,7 @@
 
 namespace App\Updates;
 
+use App\Support\ReleaseInfo;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\File;
 use Throwable;
@@ -90,6 +91,23 @@ final class UpdateStore
     public function saveStatus(array $status): void
     {
         $this->write('status.json', $status);
+    }
+
+    /**
+     * Changes whenever an update is approved, starts, moves to another step or ends, and when the installed version
+     * changes – Settings → Updates reloads itself when it does.
+     */
+    public function progress(): string
+    {
+        $status = $this->status();
+
+        return md5((string) json_encode([
+            $this->request()['version'] ?? null,
+            $status['state'] ?? null,
+            $status['step'] ?? null,
+            $status['finished_at'] ?? null,
+            ReleaseInfo::current()->version(),
+        ]));
     }
 
     /**

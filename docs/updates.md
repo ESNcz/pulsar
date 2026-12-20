@@ -65,7 +65,9 @@ ask at once); Settings → Updates → **Check for updates** asks right away. No
 **Approve** – when a newer release exists, Settings → Updates shows its release notes and an **Update to X** button.
 Its dialog lists what will happen; **Approve update** only records the approval (`request.json`), and it can be
 cancelled until it starts. Within a minute the scheduler runs `php artisan pulsar:update --approved` in the CLI –
-no web time limits. The page refreshes by itself while the update waits or runs.
+no web time limits. While the update waits or runs, the page asks `/admin/settings/updates/progress` every 3 seconds and reloads
+itself when the update moves on (also loading the new release's scripts); the short maintenance during the switch is
+ignored.
 
 Over SSH, `php artisan pulsar:update` (in `site/current`) does the same after asking for confirmation.
 

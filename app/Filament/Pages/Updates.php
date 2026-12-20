@@ -119,12 +119,12 @@ class Updates extends Page
             $notices[] = Callout::make("Update to {$request['version']} approved")
                 ->info()
                 ->description('It starts within a minute, when the scheduler runs next. This page refreshes by itself.')
-                ->extraAttributes(['wire:poll.5s' => true]);
+                ->extraAttributes($this->reloadOnProgress($store));
         } elseif (($status['state'] ?? null) === 'running') {
             $notices[] = Callout::make("Updating to {$status['to']} …")
                 ->info()
                 ->description('Current step: '.$status['step'].'. Do not change the site files meanwhile. This page refreshes by itself.')
-                ->extraAttributes(['wire:poll.5s' => true]);
+                ->extraAttributes($this->reloadOnProgress($store));
         } elseif ($status !== null && isset($status['finished_at']) && CarbonImmutable::parse($status['finished_at'])->gt(CarbonImmutable::now()->subDay())) {
             $notices[] = match ($status['state']) {
                 'succeeded' => Callout::make($status['message'] ?? 'Updated')->success(),
@@ -144,6 +144,39 @@ class Updates extends Page
         }
 
         return $notices;
+    }
+
+    /**
+     * Asks the progress endpoint every 3 seconds and reloads the whole page when the update moved on (new step, done,
+     * new version) – a full reload also loads the new release's scripts. Failed requests (the site is briefly in
+     * maintenance during the switch) are ignored.
+     *
+     * @return array<string, string>
+     */
+    private function reloadOnProgress(UpdateStore $store): array
+    {
+        return [
+            'data-progress-url' => route('filament.admin.updates.progress'),
+            'data-progress' => $store->progress(),
+            'x-data' => "{
+                init() {
+                    const { progressUrl, progress } = this.\$el.dataset;
+                    this.timer = setInterval(async () => {
+                        try {
+                            const response = await fetch(progressUrl, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+                            if (! response.ok) return;
+                            if ((await response.json()).progress !== progress) {
+                                clearInterval(this.timer);
+                                window.location.reload();
+                            }
+                        } catch (error) {}
+                    }, 3000);
+                },
+                destroy() {
+                    clearInterval(this.timer);
+                },
+            }",
+        ];
     }
 
     /**
