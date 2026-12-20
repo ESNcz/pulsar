@@ -83,7 +83,7 @@ list overview block. Do not add these yet.
   `APP_INSTALLED`, `ESN_ORGANISATION_CODE` (update-check settings are added with the updater)
 
 ## Tests (minimal)
-- [ ] Migrations: `migrate:fresh` + `migrate:rollback` run clean on MariaDB and PostgreSQL
+- [x] Migrations: `migrate:fresh` + `migrate:rollback` run clean on MariaDB and PostgreSQL (`composer check-migrations`)
   (locally, see `docs/development.md`)
 - [x] Update path: install previous release → update to new → `/health` OK (done by hand with locally built releases; automated: `tests/Feature/UpdatesTest.php`, `DatabaseBackupTest.php`)
 - No broad test suite for now

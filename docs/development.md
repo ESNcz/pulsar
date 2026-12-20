@@ -36,13 +36,8 @@ DB_PASSWORD=secret
 # DB_PORT=5432
 ```
 
-Both MariaDB and PostgreSQL are supported; every migration must work on both.
-Quick check against one engine without editing `.env` (real env vars override `.env`):
-
-```bash
-DB_CONNECTION=pgsql DB_PORT=5432 php artisan migrate:fresh && \
-DB_CONNECTION=pgsql DB_PORT=5432 php artisan migrate:rollback
-```
+Both MariaDB and PostgreSQL are supported; every migration must work on both – check with
+`composer check-migrations` (below).
 
 ## Tooling
 - Format: `vendor/bin/pint`. A git pre-commit hook (`.githooks/pre-commit`, enabled by `composer install`) runs
@@ -50,7 +45,11 @@ DB_CONNECTION=pgsql DB_PORT=5432 php artisan migrate:rollback
   skip once with `git commit --no-verify`
 - Static analysis: `composer analyse` (Larastan, level 5, config in `phpstan.neon`; needs 1G memory)
 - Commits: Conventional Commits (`feat:`, `fix:`, `chore:` …), required for readable history and release notes
-- Migrations must pass `migrate:fresh` and `migrate:rollback` on MariaDB and PostgreSQL (run locally, see below)
+- Migrations: `composer check-migrations` (`bin/check-migrations`) – in a throwaway database
+  `pulsar_migration_check` on MariaDB and on PostgreSQL (local Docker, started if needed): `migrate:fresh`, then
+  `migrate:rollback` of every step (no table may be left – catches a missing or incomplete `down()`), then `migrate`
+  again. The dev database is never touched; the throwaway databases are dropped afterwards. ~10 s. Run it after
+  adding or changing a migration
 
 ## Tests
 `php artisan test` – locally uses in-memory SQLite (`phpunit.xml`). Real env vars win over `phpunit.xml`,
@@ -61,8 +60,7 @@ No CI workflow yet – run these locally:
 
 ```bash
 composer lint                        # Pint + Larastan
-php artisan migrate:fresh && php artisan migrate:rollback
-DB_CONNECTION=pgsql DB_PORT=5432 php artisan migrate:fresh && DB_CONNECTION=pgsql DB_PORT=5432 php artisan migrate:rollback
+composer check-migrations            # migrations up, down, up on MariaDB and PostgreSQL
 php artisan test
 ```
 
