@@ -11,9 +11,11 @@ How editors build pages, menus and partners in `/admin` and where each page's me
 - **Blocks** (like a Strapi 5 dynamic zone): a new page starts empty. "Add a block" opens a modal with the block
   types in collapsible categories, as cards (icon, name, description); picking one adds it at the end.
   Each block is a collapsible card labelled with its type and the start of its text ("Rich text · Welcome to …");
-  drag to reorder, duplicate or delete it from the card. Block types today: **Text → Rich text** (headings, lists,
-  links, tables, quotes; its image button opens the media library, so images are always the converted WebP files,
-  stored by URL).
+  drag to reorder, duplicate or delete it from the card. Block types today: **Text → Rich text** (headings H2–H5,
+  alignment left / center / right, bullet and numbered lists that can be nested with the indent / outdent buttons or
+  Tab / Shift+Tab, links, tables, quotes; its image button opens the media library, so images are always the converted
+  WebP files, stored by URL). Stored as HTML: alignment is a `text-align` style, nested lists are lists inside list
+  items.
   New block types: a class with `make(): Block` and `NAME`, `LABEL`, `DESCRIPTION`, `ICON` constants in `app/Filament/Blocks/`, listed under its
   category in `PageBlocks::blocks()`; its name is stored as the block `type` in `pages.content`.
 - **Navigation** (collapsed unless the page is in a menu) – see below.
