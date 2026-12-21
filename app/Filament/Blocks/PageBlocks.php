@@ -35,6 +35,9 @@ class PageBlocks
             'Media' => [
                 ImageBlock::class,
             ],
+            'Collections' => [
+                CollectionBlock::class,
+            ],
         ];
     }
 

@@ -160,7 +160,7 @@ class PagesTest extends TestCase
         $this->assertSame('Text and image · Who we are', TextImageBlock::make()->getLabel(['body' => [
             'type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Who we are']]]],
         ]]));
-        $this->assertSame(['Text', 'Media'], array_keys(PageBlocks::blocks()));
+        $this->assertSame(['Text', 'Media', 'Collections'], array_keys(PageBlocks::blocks()));
         $this->assertSame([RichTextBlock::class, TextImageBlock::class], PageBlocks::blocks()['Text']);
     }
 

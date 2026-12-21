@@ -52,6 +52,8 @@ class AdminPanelProvider extends PanelProvider
                 AccountWidget::class,
                 FilamentInfoWidget::class,
             ])
+            // Collections: content types listed on pages with the Collection block (App\Support\Collections).
+            ->navigationGroups(['Collections', 'Settings'])
             ->plugin(CuratorPlugin::make())
             ->authenticatedRoutes(fn () => Route::get('settings/updates/progress', UpdateProgressController::class)->name('updates.progress'))
             ->middleware([
