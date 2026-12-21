@@ -10,12 +10,20 @@ How editors build pages, menus and partners in `/admin` and where each page's me
 - **Published** switch (right column, with the URL): off = draft, only visible in the admin.
 - **Blocks** (like a Strapi 5 dynamic zone): a new page starts empty. "Add a block" opens a modal with the block
   types in collapsible categories, as cards (icon, name, description); picking one adds it at the end.
-  Each block is a collapsible card labelled with its type and the start of its text ("Rich text · Welcome to …");
+  Each block is a collapsible card labelled with its type and the start of its text ("Rich text · Welcome to …"),
+  collapsed when a page is opened (a newly added block opens);
   drag to reorder, duplicate or delete it from the card. Block types today: **Text → Rich text** (headings H2–H5,
   alignment left / center / right, bullet and numbered lists that can be nested with the indent / outdent buttons or
   Tab / Shift+Tab, links, tables, quotes; its image button opens the media library, so images are always the converted
   WebP files, stored by URL). Stored as HTML: alignment is a `text-align` style, nested lists are lists inside list
   items.
+  **Text → Text and image**: an image from the media library and text (the same editor without tables and inline
+  images) – in the admin the image first, then the text at full width; on the website the image on the left or the
+  right of the text (on phones above it); both are optional (with only one, it is shown alone) – `{body, image_id, alt, image_position: left|right}`.
+  **Media → Image**: one image from the media library with optional caption and link (`https://`, `mailto:`, `tel:`
+  or a path of this site such as `/events`), at text width or full width – `{image_id, alt, caption, link,
+  width: content|full}`. Images are stored by media id; an empty alternative text means the media library's one.
+  The page's description (SEO) uses the text of all text blocks; its share image is the first image in block order.
   New block types: a class with `make(): Block` and `NAME`, `LABEL`, `DESCRIPTION`, `ICON` constants in `app/Filament/Blocks/`, listed under its
   category in `PageBlocks::blocks()`; its name is stored as the block `type` in `pages.content`.
 - **Navigation** (collapsed unless the page is in a menu) – see below.

@@ -6,6 +6,7 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Schemas\Components\View;
+use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
 
@@ -29,6 +30,10 @@ class PageBlocks
         return [
             'Text' => [
                 RichTextBlock::class,
+                TextImageBlock::class,
+            ],
+            'Media' => [
+                ImageBlock::class,
             ],
         ];
     }
@@ -51,6 +56,8 @@ class PageBlocks
             ->blockIcons()
             ->blockNumbers(false)
             ->collapsible()
+            // Opened pages show their blocks collapsed (labelled with type and preview); a block opens when clicked.
+            ->collapsed()
             ->cloneable()
             ->truncateBlockLabel()
             ->hintIcon(Heroicon::InformationCircle, tooltip: 'The page is built from blocks, shown top to bottom. Add one with "Add a block"; drag a block by its handle to reorder it, or use its menu to duplicate or delete it.');
@@ -76,7 +83,8 @@ class PageBlocks
 
                 $component->rawState($items);
                 $component->getChildSchema($uuid)?->fill();
-                $component->collapsed(false, shouldMakeComponentCollapsible: false);
+                // Only the new block opens, to be filled in; the others stay as they were.
+                $component->collapsed(fn (?Schema $item): bool => ! str_contains((string) $item?->getStatePath(), ".{$uuid}."));
                 $component->callAfterStateUpdated();
 
                 // Re-render only this field, not the whole form.

@@ -108,7 +108,7 @@ In this order:
 - [x] Navigation: one menu of links (internal page or external URL, parent link, order), managed in Settings → Navigation or from a page's own form (like Drupal) (`docs/content.md`)
 - [x] Homepage choice: Settings → Navigation, or "Set as homepage" in the pages list
 - [x] Rich text: text alignment (left, center, right), indent / outdent of list items (nested lists), headings 4 and 5
-- [ ] Page blocks: image; text + image (text left / image right, or reversed)
+- [x] Page blocks: image (caption, link, text or full width); text + image (image left or right)
 
 Not planned for now: custom collections, list overview block, gallery, button and embed blocks.
 

@@ -2,6 +2,9 @@
 
 namespace App\Support\Seo;
 
+use App\Filament\Blocks\ImageBlock;
+use App\Filament\Blocks\RichTextBlock;
+use App\Filament\Blocks\TextImageBlock;
 use App\Models\Media;
 use App\Models\Page;
 use App\Support\Organisation;
@@ -78,11 +81,28 @@ class PageSeo
     }
 
     /**
-     * The src of the first image in the content (library images keep their URL there).
+     * The first image of the page, in block order: an image block, the image of a text and image block, or an image
+     * inside rich text (library images keep their URL there).
      */
     public function firstImageSrc(Page $page): ?string
     {
-        return preg_match('/<img\b[^>]*\bsrc="([^"]+)"/i', $page->contentHtml(), $match) ? html_entity_decode($match[1]) : null;
+        foreach ($page->content ?? [] as $block) {
+            $data = $block['data'];
+
+            $src = match ($block['type']) {
+                ImageBlock::NAME, TextImageBlock::NAME => ImageBlock::media($data['image_id'] ?? null)?->url,
+                RichTextBlock::NAME => preg_match('/<img\b[^>]*\bsrc="([^"]+)"/i', (string) ($data['body'] ?? ''), $match)
+                    ? html_entity_decode($match[1])
+                    : null,
+                default => null,
+            };
+
+            if (filled($src)) {
+                return (string) $src;
+            }
+        }
+
+        return null;
     }
 
     private function robots(bool $noindex, bool $nofollow): string
