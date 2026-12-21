@@ -7,7 +7,10 @@ use App\Filament\Blocks\RichTextBlock;
 use App\Filament\Blocks\TextImageBlock;
 use App\Models\Media;
 use App\Models\Page;
+use App\Models\Partner;
+use App\Support\Navigation\Homepage;
 use App\Support\Organisation;
+use App\Support\Pages\PageBlocks;
 use App\Support\SiteSettings;
 use Illuminate\Support\Str;
 
@@ -58,7 +61,8 @@ class PageSeo
                 noindex: (bool) $page->seoValue('noindex') || (bool) ($site['noindex'] ?? false),
                 nofollow: (bool) $page->seoValue('nofollow') || (bool) ($site['nofollow'] ?? false),
             ),
-            'canonical' => $this->absolute($page->slug),
+            // The homepage's address is "/" (its own slug redirects there).
+            'canonical' => $this->absolute(Homepage::current()->is($page) ? '/' : $page->slug),
             'image' => $image ?? $logo,
             'site_name' => $this->organisation->name(),
             'og_type' => 'website',
@@ -70,14 +74,49 @@ class PageSeo
     }
 
     /**
+     * Meta tags of a partner's page: its name, the start of its description and its logo; the rest as for pages
+     * (site defaults, organisation).
+     *
+     * @return array{title: string, description: ?string, keywords: ?string, robots: string, canonical: string, image: ?string, site_name: string, og_type: string, twitter_card: string, twitter_site: ?string, theme_color: string}
+     */
+    public function forPartner(Partner $partner): array
+    {
+        $site = $this->settings->group('seo');
+        $image = $partner->logo === null ? null : $this->absolute((string) $partner->logo->url);
+        $image ??= $this->imageUrl($site['image_id'] ?? null);
+
+        return [
+            'title' => $partner->name.' | '.$this->organisation->name(),
+            'description' => self::excerpt($partner->description) ?? ($site['description'] ?? null),
+            'keywords' => $site['keywords'] ?? null,
+            'robots' => $this->robots(noindex: (bool) ($site['noindex'] ?? false), nofollow: (bool) ($site['nofollow'] ?? false)),
+            'canonical' => $this->absolute('partners/'.$partner->slug),
+            'image' => $image ?? $this->organisation->logoUrl(),
+            'site_name' => $this->organisation->name(),
+            'og_type' => 'website',
+            'twitter_card' => 'summary',
+            'twitter_site' => $this->organisation->twitterHandle(),
+            'theme_color' => self::THEME_COLOR,
+        ];
+    }
+
+    /**
      * First ~160 characters of the page text, tags stripped, cut at a word.
      */
     public function describe(Page $page): ?string
     {
-        $text = html_entity_decode(strip_tags(str_replace('<', ' <', $page->contentHtml())), ENT_QUOTES | ENT_HTML5);
+        return self::excerpt($page->contentHtml());
+    }
+
+    /**
+     * Plain text of rich text (sanitised first, so no script or style content), cut at a word.
+     */
+    public static function excerpt(?string $html, int $length = self::DESCRIPTION_LENGTH): ?string
+    {
+        $text = html_entity_decode(strip_tags(str_replace('<', ' <', PageBlocks::html($html))), ENT_QUOTES | ENT_HTML5);
         $text = trim((string) preg_replace('/\s+/u', ' ', $text));
 
-        return $text === '' ? null : Str::limit($text, self::DESCRIPTION_LENGTH, '…', preserveWords: true);
+        return $text === '' ? null : Str::limit($text, $length, '…', preserveWords: true);
     }
 
     /**

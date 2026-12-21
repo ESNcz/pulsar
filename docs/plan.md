@@ -117,17 +117,19 @@ Not planned for now: content types defined in the admin (types stay in code), ga
 
 ## Phase 3 – Frontend
 - Tailwind 4 with Blade components; small plain JavaScript where needed (Livewire + Alpine only if a part needs it)
-- [x] Design system and UI kit (`docs/design-system.md`, preview at `/styleguide` locally): ESN colours with
-  accessible text shades, Kelson Sans / Lato (self-hosted), header with dropdowns and mobile menu, footer from the
+- [x] Design system and UI kit (`docs/design-system.md`, preview at `/styleguide` for admins): ESN colours (text
+  only in black, white and dark blue), Kelson Sans / Lato (self-hosted), header with dropdowns and mobile menu, footer from the
   organisation data
 - [x] Error pages: 4xx inside the site frame, 5xx standalone (work without database or built assets, also shown during updates)
 - The ESN website look (ESN visual identity), one theme, same colours everywhere, section logo from the organisation data
 - Uses the SEO partial (`seo.meta`), the organisation data and the content from Phases 1–2
-- Navigation from `MenuTree::build()`; homepage at `/` from `Homepage::current()`
-- Footer, generated from the organisation data (not edited in the admin), in this order: logo, organisation name,
+- [x] Navigation from `MenuTree::build()`; homepage at `/` from `Homepage::current()`
+- [x] Pages at `/{slug}` with the SEO partial; drafts previewed by logged-in admins
+- [x] Partner pages at `/partners/{slug}`; Collection items link to them
+- [x] Footer, generated from the organisation data (not edited in the admin), in this order: logo, organisation name,
   address (street, postcode, city, country), email, links to ESN International, the national organisation
   (e.g. ESN Czech Republic) and ESNcard.org, social links (Facebook, Instagram, …)
-- Blocks: rich text, image, text and image, collection (Partners as logos or cards; page numbers or "Load more" that
+- [x] Blocks: rich text, image, text and image, collection (Partners as logos, short cards or cards; page numbers or "Load more" that
   also updates `?page=` – no infinite scroll, so the footer stays reachable)
 - Sitemap, redirects from old Satellite URLs
 

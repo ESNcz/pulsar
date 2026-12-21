@@ -38,6 +38,9 @@ class PagesTest extends TestCase
         $page = Page::query()->create(['title' => 'About', 'slug' => 'about']);
 
         $this->get('/admin/pages')->assertOk()->assertSee('About');
+        Livewire::test(ListPages::class)
+            ->assertTableActionHasUrl('openOnSite', url('/about'), $page)
+            ->assertSeeHtml('href="'.e(url("/admin/pages/{$page->id}/edit")).'"');
         $this->get('/admin/pages/create')->assertOk();
         $this->get("/admin/pages/{$page->id}/edit")->assertOk();
         $this->get('/admin/settings/seo')->assertOk()->assertSee('form="form"', false);

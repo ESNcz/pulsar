@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Pages\Tables;
 
 use App\Enums\PageStatus;
+use App\Filament\Resources\Pages\PageResource;
 use App\Models\Page;
 use App\Support\Navigation\Homepage;
 use Filament\Actions\Action;
@@ -47,12 +48,20 @@ class PagesTable
                     ->sortable(),
             ])
             ->modifyQueryUsing(fn ($query) => $query->with('menuLink'))
+            // A click on a row edits the page; "View page" / "Preview" opens it on the site.
+            ->recordUrl(fn (Page $record): string => PageResource::getUrl('edit', ['record' => $record]))
             ->defaultSort('updated_at', 'desc')
             ->filters([
                 SelectFilter::make('status')->options(PageStatus::class),
             ])
             ->recordActions([
                 EditAction::make(),
+                // Not named "view": Filament would make it the row's click target.
+                Action::make('openOnSite')
+                    ->label(fn (Page $record): string => $record->viewLabel())
+                    ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                    ->color('gray')
+                    ->url(fn (Page $record): string => $record->url(), shouldOpenInNewTab: true),
                 Action::make('setAsHomepage')
                     ->label('Set as homepage')
                     ->icon(Heroicon::OutlinedHome)

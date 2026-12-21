@@ -5,8 +5,9 @@ namespace App\Models;
 use App\Enums\PageStatus;
 use App\Filament\Blocks\RichTextBlock;
 use App\Filament\Blocks\TextImageBlock;
+use App\Models\Concerns\HasPublishStatus;
 use App\Models\Concerns\RecordsActivity;
-use Illuminate\Database\Eloquent\Builder;
+use App\Support\Navigation\Homepage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -23,12 +24,13 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class Page extends Model
 {
+    use HasPublishStatus;
     use RecordsActivity;
 
     /**
      * Slugs the app already uses at the top level (admin, setup, files, health…).
      */
-    public const array RESERVED_SLUGS = ['admin', 'setup', 'health', 'storage', 'livewire', 'curator', 'filament', 'build', 'images', 'up'];
+    public const array RESERVED_SLUGS = ['admin', 'setup', 'health', 'storage', 'livewire', 'curator', 'filament', 'build', 'images', 'up', 'styleguide'];
 
     protected $fillable = ['title', 'slug', 'status', 'content', 'seo'];
 
@@ -49,7 +51,6 @@ class Page extends Model
     protected function casts(): array
     {
         return [
-            'status' => PageStatus::class,
             'content' => 'array',
             'seo' => 'array',
         ];
@@ -66,14 +67,6 @@ class Page extends Model
     }
 
     /**
-     * @param  Builder<self>  $query
-     */
-    public function scopePublished(Builder $query): void
-    {
-        $query->where('status', PageStatus::Published);
-    }
-
-    /**
      * HTML of all text in the blocks (rich text, text and image), in order.
      */
     public function contentHtml(): string
@@ -82,6 +75,14 @@ class Page extends Model
             ->whereIn('type', [RichTextBlock::NAME, TextImageBlock::NAME])
             ->map(fn (array $block): string => (string) ($block['data']['body'] ?? ''))
             ->implode("\n");
+    }
+
+    /**
+     * Where visitors find the page: "/" for the homepage, else "/{slug}".
+     */
+    public function url(): string
+    {
+        return url(Homepage::current()->is($this) ? '/' : $this->slug);
     }
 
     public function seoValue(string $key): mixed

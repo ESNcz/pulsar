@@ -34,7 +34,7 @@ class Homepage
 
     public function is(Page $page): bool
     {
-        return $this->id() === $page->id;
+        return $page->exists && $this->id() === $page->id;
     }
 
     public function set(?Page $page): void

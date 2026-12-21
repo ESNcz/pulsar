@@ -163,6 +163,9 @@
     & > * + * {
       @apply mt-5;
     }
+    & > :first-child {
+      @apply mt-0;
+    }
     & h2,
     & h3,
     & h4,
@@ -199,10 +202,11 @@
       @apply border-l-4 border-esn-magenta pl-5 text-lead text-muted italic;
     }
     & img {
-      @apply rounded-md;
+      @apply h-auto max-w-full rounded-md;
     }
+    /* Wide tables scroll sideways on phones instead of widening the page. */
     & table {
-      @apply w-full border-collapse text-left;
+      @apply block w-full max-w-full overflow-x-auto border-collapse text-left sm:table;
     }
     & th,
     & td {

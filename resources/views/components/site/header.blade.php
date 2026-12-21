@@ -8,7 +8,7 @@
 
 @php($current = url()->current())
 
-<header class="sticky top-0 z-40 bg-surface transition-shadow data-scrolled:shadow-header" data-site-header>
+<header class="sticky top-0 z-40 bg-surface shadow-header" data-site-header>
     <div class="esn-stripe"></div>
 
     <div class="site-container flex h-header items-center justify-between gap-6">

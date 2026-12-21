@@ -10,8 +10,8 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Partners (Collections → Partners), in their manual order; optionally only some categories.
- * Options: {categories: list<int> (empty = all), layout: "logos"|"cards"}.
+ * Published partners (Collections → Partners), in their manual order; optionally only some categories.
+ * Options: {categories: list<int> (empty = all), layout: "logos"|"summary"|"cards"}.
  */
 final class PartnersCollection implements CollectionSource
 {
@@ -39,16 +39,18 @@ final class PartnersCollection implements CollectionSource
                 ->label('Layout')
                 ->options([
                     'logos' => 'Logos',
+                    'summary' => 'Short cards',
                     'cards' => 'Cards',
                 ])
                 ->icons([
                     'logos' => Heroicon::OutlinedSquares2x2,
+                    'summary' => Heroicon::OutlinedQueueList,
                     'cards' => Heroicon::OutlinedRectangleStack,
                 ])
                 ->default('cards')
                 ->inline()
                 ->required()
-                ->helperText('Logos: a grid of linked logos. Cards: logo, name, description and links.'),
+                ->helperText('Each partner links to its own page. Logos: logo and name. Short cards: logo, name and the start of the description. Cards: category, logo, name and two lines of the description.'),
         ];
     }
 
@@ -61,6 +63,7 @@ final class PartnersCollection implements CollectionSource
         $categories = array_values(array_filter((array) ($options['categories'] ?? []), is_numeric(...)));
 
         return Partner::query()
+            ->published()
             ->with(['logo', 'categories'])
             ->when($categories !== [], fn (Builder $query) => $query->whereHas('categories', fn (Builder $query) => $query->whereKey($categories)))
             ->orderBy('sort');
