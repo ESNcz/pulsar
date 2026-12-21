@@ -14,6 +14,7 @@ use App\Support\Organisation;
 use App\Support\SiteLayout;
 use App\Support\SiteSettings;
 use App\Updates\UpdateStore;
+use App\View\Composers\SiteComposer;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Awcodes\Curator\Components\Forms\Uploader;
 use Awcodes\Curator\Enums\MimeType;
@@ -74,6 +75,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->logSignIns();
+
+        view()->composer('components.site.layout', SiteComposer::class);
 
         Auth::provider('env-admin', fn (Application $app): EnvUserProvider => new EnvUserProvider(
             hasher: $app->make('hash'),
