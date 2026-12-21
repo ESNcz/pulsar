@@ -120,6 +120,7 @@ Not planned for now: content types defined in the admin (types stay in code), ga
 - [x] Design system and UI kit (`docs/design-system.md`, preview at `/styleguide` locally): ESN colours with
   accessible text shades, Kelson Sans / Lato (self-hosted), header with dropdowns and mobile menu, footer from the
   organisation data
+- [x] Error pages: 4xx inside the site frame, 5xx standalone (work without database or built assets, also shown during updates)
 - The ESN website look (ESN visual identity), one theme, same colours everywhere, section logo from the organisation data
 - Uses the SEO partial (`seo.meta`), the organisation data and the content from Phases 1–2
 - Navigation from `MenuTree::build()`; homepage at `/` from `Homepage::current()`

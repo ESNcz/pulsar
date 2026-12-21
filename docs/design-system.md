@@ -27,7 +27,6 @@ From the manual:
 | Token | Value | Use |
 |---|---|---|
 | `esn-cyan`, `esn-magenta`, `esn-green`, `esn-orange`, `esn-dark-blue` | brand values | fills, bars, badges, the stripe |
-| `esn-*-text` | `#0077a8`, `#c4006f`, `#3f7a1a`, `#b54f08` | coloured text and links on white / `surface-muted` (≥ 4.5:1) |
 | `esn-*-tint` | light tints | soft backgrounds (active dropdown item, highlighted sections) |
 | `primary` (= dark blue), `primary-hover` | `#2e3192`, `#23266f` | buttons, links, active navigation |
 | `black` | `#000000` | text and headings |
@@ -38,7 +37,12 @@ From the manual:
 Contrast: every text needs at least 4.5:1 (WCAG AA for normal text), at any size – no large-text exception.
 - White text on dark blue only (10.7:1).
 - Magenta (4.25:1 with white), cyan (2.5:1), green (2.2:1) and orange (2.7:1) take black text (4.95–9.5:1).
-- Text in a brand colour uses its `-text` shade. The styleguide's colour cards show each ratio (computed, not typed in).
+- Text uses only ESN VIM colours: black, white (on dark blue) and dark blue. Cyan, magenta, green and orange are
+  never text colours (below 4.5:1 on white) and no darker shades of them are made – they are fills and accents:
+  the stripe, bars, badges (with black text), backgrounds, link underlines. The styleguide's colour cards show each
+  ratio (computed, not typed in).
+- Allowed outside the VIM palette: the neutral `muted` grey for secondary text (still ≥ 4.5:1), hover shades
+  (`primary-hover`), tints for soft backgrounds, and shadows.
 
 ## Typography
 
@@ -94,7 +98,7 @@ in `vite.config.js`) it replaces Oswald with no other change.
 - White bar, 88px, sticky; the ESN stripe above it; a soft shadow appears once the page scrolls.
 - Logo left (links home), menu right, from `MenuTree::build()` (Settings → Navigation). Draft pages are hidden.
 - **Desktop (≥ 1024px):** top-level links in a row, bold Lato 16px. The current page and its parents get dark-blue text
-  and a cyan underline bar (`aria-current="page"` on the exact link). The link and its arrow button form one item (shared hover
+  and a 0.125rem (2px) cyan underline (`aria-current="page"` on the exact link). The link and its arrow button form one item (shared hover
   background and active bar). The dropdown opens on hover, or with the arrow button (keyboard and touch), and closes on
   Escape, focus leaving it, or a click elsewhere. The third level (and deeper) stays in the same dropdown, under its
   parent, along a grey guide line in smaller grey text – no fly-out submenus.
@@ -120,6 +124,20 @@ Light (`surface-muted`), ending with the ESN stripe. Columns (four on desktop, t
 Bottom bar (`text-caption`, 12px): "Erasmus Student Network" (the organisation's name is already in the logo above),
 "Powered by Pulsar" and a "Log in" link to `/admin`
 (`rel="nofollow"`). Empty values are left out, so the footer needs no editing.
+
+## Error pages (`resources/views/errors`)
+
+One page per class; `App\Exceptions\Handler` sends every status there (Laravel would otherwise use its own 404, 500,
+503 … views). The title and text depend on the code.
+
+- **`4xx`** – inside the site frame (`<x-site.error>`), so the navigation and footer stay usable: big error code
+  (dark blue, over the five-colour stripe), "Error 404" eyebrow, title, short explanation, "Go to the homepage". `noindex`.
+  Texts: 401/403 access denied, 404/410 page not found, 419 page expired, 429 too many requests, others generic.
+- **`5xx`** – standalone: inline styles mirroring the tokens, no built assets, no menu, the organisation's name only
+  if the database answers (else `APP_NAME`). Buttons "Try again" and "Go to the homepage". 503 ("Back in a moment")
+  is also what visitors see while an update runs (`php artisan down`).
+- With `APP_DEBUG=true` Laravel shows the stack trace instead of the 5xx page; preview both pages at
+  `/styleguide/errors/{code}` (local only).
 
 ## Accessibility checklist
 

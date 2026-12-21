@@ -20,11 +20,8 @@
   --color-esn-orange: #f47b20;
   --color-esn-dark-blue: #2e3192;
 
-  /* Same hues, darkened to ≥ 4.5:1 on white and on surface-muted – for text and links */
-  --color-esn-cyan-text: #0077a8;
-  --color-esn-magenta-text: #c4006f;
-  --color-esn-green-text: #3f7a1a;
-  --color-esn-orange-text: #b54f08;
+  /* Text uses only ESN VIM colours: black, white, dark blue. Cyan, magenta, green and orange are fills and accents
+     (below 4.5:1 as text on white), never text colours. */
   --color-esn-dark-blue-hover: #23266f;
 
   /* Tints for soft backgrounds (badges, highlighted sections) */

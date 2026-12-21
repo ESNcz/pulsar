@@ -31,7 +31,8 @@
             <p class="mb-8 max-w-3xl text-muted">
                 The five ESN colours from the Visual Identity Manual, unchanged. Every text needs at least 4.5:1 contrast
                 (WCAG AA), whatever its size. Each card is labelled in the text colour that passes on it: white only on
-                dark blue; magenta, cyan, green and orange take black. Text in a brand colour on white uses its text shade.
+                dark blue; magenta, cyan, green and orange take black. Text itself uses only ESN colours – black, white
+                and dark blue; the other four are fills and accents, never text (below 4.5:1 on white).
             </p>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 @foreach ($colours as $colour)
@@ -44,8 +45,6 @@
                             <div class="flex justify-between"><dt class="text-muted">Fill</dt><dd class="font-mono">{{ $colour['fill'] }}</dd></div>
                             <div class="flex justify-between"><dt class="text-muted">White text</dt><dd><strong>{{ number_format($colour['white'], 2) }}</strong> · {{ $grade($colour['white']) }}</dd></div>
                             <div class="flex justify-between"><dt class="text-muted">Black text</dt><dd><strong>{{ number_format($colour['black'], 2) }}</strong> · {{ $grade($colour['black']) }}</dd></div>
-                            <div class="flex justify-between"><dt class="text-muted">Text shade</dt><dd class="font-mono font-bold" style="color: {{ $colour['text'] }}">{{ $colour['text'] }}</dd></div>
-                            <div class="flex justify-between"><dt class="text-muted">…on white</dt><dd><strong>{{ number_format($colour['text_on_white'], 2) }}</strong> · {{ $grade($colour['text_on_white']) }}</dd></div>
                         </dl>
                     </div>
                 @endforeach
@@ -80,7 +79,7 @@
                     <h5 class="font-display text-h5 font-semibold">Heading 5 · 18 · Opening hours</h5>
                     <p class="text-lead text-muted">Lead 20 · Your Erasmus is about to start, and you can't help but get more and more excited.</p>
                     <p>Body 16 · ESN is a non-profit student organisation. Our mission is to represent international students, thus provide opportunities for cultural understanding and self-development under the principle of Students Helping Students.</p>
-                    <p class="eyebrow text-esn-cyan-text">Eyebrow 12 · For incoming students</p>
+                    <p class="eyebrow text-primary">Eyebrow 12 · For incoming students</p>
                     <p class="text-small text-muted">Small 14 · card meta, small print</p>
                     <p class="text-caption text-muted">Caption 12 · footer bottom line</p>
                 </div>
@@ -143,6 +142,16 @@
                 <x-site.card title="Partner without link" :image="$placeholder('#7ac143', '#2e3192')">
                     A card without a link has no hover state and no "Read more".
                 </x-site.card>
+            </div>
+        </section>
+
+        <section>
+            <x-site.section-heading eyebrow="UI kit" title="Error pages" color="magenta" />
+            <p class="mb-6 max-w-3xl text-muted">4xx pages keep the site's header and footer. 5xx pages (and maintenance during updates) are a standalone page with inline styles, so they show even when the database or the built assets are broken.</p>
+            <div class="flex flex-wrap gap-4">
+                @foreach ([404, 403, 419, 429, 410, 500, 503, 502] as $code)
+                    <x-site.button variant="outline" :href="route('styleguide.error', $code)">{{ $code }}</x-site.button>
+                @endforeach
             </div>
         </section>
 
