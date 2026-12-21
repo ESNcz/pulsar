@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\Pages\Schemas;
 
-use App\Enums\PageStatus;
 use App\Filament\Blocks\PageBlocks;
+use App\Filament\Forms\PublishedToggle;
 use App\Models\Page;
 use App\Support\Navigation\Homepage;
 use App\Support\Navigation\MenuTree;
@@ -66,13 +66,7 @@ class PageForm
      */
     private static function statusField(): Toggle
     {
-        return Toggle::make('status')
-            ->label('Published')
-            ->default(false)
-            // Toggle casts to boolean before any hook ('draft' would become true), so read the record itself.
-            ->afterStateHydrated(fn (Toggle $component, ?Page $record) => $component->state($record?->status === PageStatus::Published))
-            ->dehydrateStateUsing(fn (bool $state): PageStatus => $state ? PageStatus::Published : PageStatus::Draft)
-            ->helperText('Off = draft, only visible in the admin.')
+        return PublishedToggle::make()
             ->rule(fn (?Page $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($record): void {
                 if ($record !== null && ! $value && Homepage::current()->is($record)) {
                     $fail('This page is the homepage. Choose another homepage first (Settings → Navigation).');

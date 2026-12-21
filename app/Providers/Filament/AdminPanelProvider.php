@@ -10,10 +10,12 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -54,6 +56,14 @@ class AdminPanelProvider extends PanelProvider
             ])
             // Collections: content types listed on pages with the Collection block (App\Support\Collections).
             ->navigationGroups(['Collections', 'Settings'])
+            ->navigationItems([
+                // The visitor site's UI kit (docs/design-system.md), open to logged-in admins.
+                NavigationItem::make('Styleguide')
+                    ->url(fn (): string => route('styleguide'), shouldOpenInNewTab: true)
+                    ->icon(Heroicon::OutlinedSwatch)
+                    ->group('Settings')
+                    ->sort(100),
+            ])
             ->plugin(CuratorPlugin::make())
             ->authenticatedRoutes(fn () => Route::get('settings/updates/progress', UpdateProgressController::class)->name('updates.progress'))
             ->middleware([

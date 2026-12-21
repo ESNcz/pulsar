@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Partners\Schemas;
 
+use App\Filament\Forms\PublishedToggle;
 use App\Filament\Resources\PartnerCategories\PartnerCategoryResource;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Filament\Actions\Action;
@@ -19,6 +20,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Js;
+use Illuminate\Support\Str;
 
 class PartnerForm
 {
@@ -30,7 +32,26 @@ class PartnerForm
                     ->schema([
                         TextInput::make('name')
                             ->required()
-                            ->maxLength(255),
+                            ->maxLength(255)
+                            ->live(onBlur: true)
+                            // Fill the URL from the name until someone edits it by hand.
+                            ->afterStateUpdated(function (string $operation, Get $get, Set $set, ?string $old, ?string $state): void {
+                                if ($operation === 'create' && ($get('slug') ?? '') === Str::slug((string) $old)) {
+                                    $set('slug', Str::slug((string) $state));
+                                }
+                            }),
+                        TextInput::make('slug')
+                            ->label('URL')
+                            ->prefix('/partners/')
+                            ->required()
+                            ->maxLength(255)
+                            ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
+                            ->unique(ignoreRecord: true)
+                            ->validationMessages([
+                                'regex' => 'Use lowercase letters, numbers and dashes only (e.g. "time-travels").',
+                                'unique' => 'Another partner already uses this address.',
+                            ])
+                            ->hintIcon(Heroicon::InformationCircle, tooltip: 'The address of the partner\'s page. Filled from the name; changing it later breaks links shared before.'),
                         RichEditor::make('description')
                             ->toolbarButtons([
                                 ['bold', 'italic', 'underline', 'link'],
@@ -41,6 +62,8 @@ class PartnerForm
                     ])
                     ->columnSpan(['lg' => 2]),
                 Group::make([
+                    Section::make('Status')
+                        ->schema([PublishedToggle::make()]),
                     Section::make('Logo')
                         ->key('logo')
                         ->afterHeader([self::logoMenu()])

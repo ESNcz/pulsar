@@ -27,6 +27,17 @@ class PartnerCategory extends Model
         });
     }
 
+    /** ESN colours given to the categories in their order (x-site.badge colours). */
+    public const array COLOURS = ['green', 'cyan', 'magenta', 'orange', 'dark-blue'];
+
+    /**
+     * The category's ESN colour on the website (category bar of partner cards, badges): by its place in the order.
+     */
+    public function colour(): string
+    {
+        return self::COLOURS[max(0, $this->sort - 1) % count(self::COLOURS)];
+    }
+
     /**
      * @return BelongsToMany<Partner, $this>
      */

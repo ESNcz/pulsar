@@ -6,7 +6,8 @@ content differ.
 
 - **Tokens:** `resources/css/app.css` (`@theme`, Tailwind 4) – use the token classes, never raw hex values.
 - **Components:** `resources/views/components/site/*` (anonymous Blade components, `<x-site.…>`).
-- **Preview:** `/styleguide` (local environment only, `StyleguideController`) shows every token and component with
+- **Preview:** `/styleguide` (locally, or for a logged-in admin – Settings → Styleguide in the admin; a 404 for
+  everyone else, `AdminOrLocal`) shows every token and component with
   sample data, including the header (with dropdown and mobile menu) and the footer.
 
 ## Brand rules we follow
@@ -74,7 +75,7 @@ in `vite.config.js`) it replaces Oswald with no other change.
 - `site-container`: max 76rem (1216px) wide, 20px / 32px side padding. Sections are separated by 64–96px.
 - `h-header` (88px) – header bar height; anchors scroll below the sticky header.
 - Radii: `rounded-sm` 4px (buttons, badges), `rounded-md` 8px (cards, dropdowns, images), `rounded-lg` 12px.
-- Shadows: `shadow-card`, `shadow-card-hover`, `shadow-header` (header once the page is scrolled).
+- Shadows: `shadow-card`, `shadow-card-hover`, `shadow-header` (the header, always).
 - `esn-stripe`: 6px bar of the five colours in equal parts – top of the header and bottom of the footer.
 - Motion: short colour/opacity/translate transitions only; all disabled with `prefers-reduced-motion`.
 
@@ -95,7 +96,7 @@ in `vite.config.js`) it replaces Oswald with no other change.
 
 ## Navigation (header)
 
-- White bar, 88px, sticky; the ESN stripe above it; a soft shadow appears once the page scrolls.
+- White bar, 88px, sticky; the ESN stripe above it; a soft shadow under it.
 - Logo left (links home), menu right, from `MenuTree::build()` (Settings → Navigation). Draft pages are hidden.
 - **Desktop (≥ 1024px):** top-level links in a row, bold Lato 16px. The current page and its parents get dark-blue text
   and a 0.125rem (2px) cyan underline (`aria-current="page"` on the exact link). The link and its arrow button form one item (shared hover
@@ -137,7 +138,7 @@ One page per class; `App\Exceptions\Handler` sends every status there (Laravel w
   if the database answers (else `APP_NAME`). Buttons "Try again" and "Go to the homepage". 503 ("Back in a moment")
   is also what visitors see while an update runs (`php artisan down`).
 - With `APP_DEBUG=true` Laravel shows the stack trace instead of the 5xx page; preview both pages at
-  `/styleguide/errors/{code}` (local only).
+  `/styleguide/errors/{code}` (same access as the styleguide).
 
 ## Accessibility checklist
 

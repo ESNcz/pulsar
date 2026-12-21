@@ -7,7 +7,10 @@ How editors build pages, menus and partners in `/admin` and where each page's me
 - **Title** and **URL** (slug). The URL is filled from the title while creating a page and can be changed;
   lowercase letters, numbers and dashes only. Addresses the system uses (`admin`, `setup`, `health`, `storage`, …,
   see `Page::RESERVED_SLUGS`) are refused, and each URL can be used by one page only.
-- **Published** switch (right column, with the URL): off = draft, only visible in the admin.
+- **Published** switch (right column, with the URL): off = draft, hidden from visitors (a 404). A logged-in admin
+  can open a draft at its address: **Preview** (in the edit page's "More" menu and in the pages list; "View page" once
+  published) shows it with a "Draft preview" bar and an "Edit" link, never indexed (`noindex`) or cached. Pages and partners
+  share this (`HasPublishStatus`, `ShowsDrafts`, the `<x-site.page>` frame).
 - **Blocks** (like a Strapi 5 dynamic zone): a new page starts empty. "Add a block" opens a modal with the block
   types in collapsible categories, as cards (icon, name, description); picking one adds it at the end.
   Each block is a collapsible card labelled with its type and the start of its text ("Rich text · Welcome to …"),
@@ -28,6 +31,11 @@ How editors build pages, menus and partners in `/admin` and where each page's me
   category in `PageBlocks::blocks()`; its name is stored as the block `type` in `pages.content`.
 - **Navigation** (collapsed unless the page is in a menu) – see below.
 - **SEO** (collapsed, optional) – see below.
+- **On the website** (`PageController`): published pages at `/{slug}`, the homepage at `/` (its own `/{slug}`
+  redirects there with a 301, and its canonical URL is `/`). The page title is the `<h1>` (on the homepage only for
+  screen readers); the blocks follow, rendered by `App\Support\Pages\PageBlocks` (sanitised HTML, images loaded
+  in one query, empty blocks skipped) and `resources/views/blocks/*`. Without a homepage, `/` shows only the navigation
+  and the footer (`noindex`).
 - The pages list shows whether a page is in the navigation and a **Homepage** badge; **Set as homepage** (published pages only)
   makes a page the start page. The homepage cannot be unpublished or deleted – choose another one first (a bulk
   delete skips it).
@@ -67,15 +75,21 @@ Partners; later e.g. News.
 **Items per page** (1–100) and **More items** – page numbers, a "Load more" button, or the first page only. Stored as
 `{source, <source key>: {…options}, per_page, paging}`; the options sit under the source's key, so switching the source
 back keeps them. The block's title summarises it ("Collection · Partners: ESNcard discounts") and the form shows how
-many items match. The frontend (Phase 3) renders the list.
+many items match.
+
+On the website the first collection of a page reads `?page=`, the next `?page2=`, … Page numbers link to each page;
+"Load more" is a link to `?page=N+1` that JavaScript (`resources/js/site/collections.js`) loads in place – the address
+changes with it, and `?page=N` shows the first N pages at once, so a reload or a shared link keeps what was loaded (no
+infinite scroll, so the footer stays reachable). A page number past the last one is a 404.
 
 A source is a class implementing `App\Support\Collections\CollectionSource` (key, label, options form, query,
 summary), registered in `Collections::SOURCES`; each source has its own card design in the frontend.
 
 ### Partners (`/admin/partners`, source `partners`)
 
-Block options: **Categories** (only partners in these; empty = all) and **Layout** – Logos (a grid of linked logos) or
-Cards (logo, name, description and links). Partners are listed in their manual order.
+Block options: **Categories** (only partners in these; empty = all) and **Layout** – Logos (logo and name), Short cards
+(logo, name and the first ~140 characters of the description as plain text) – both linked to the partner's first
+link – or Cards (logo, name, the whole description and all links). Partners are listed in their manual order.
 
 - **Name**, **description** (short rich text: bold, italic, links, lists) and **links** (label + URL rows, e.g.
   "Website", "Discount"; drag to reorder).
@@ -84,11 +98,21 @@ Cards (logo, name, description and links). Partners are listed in their manual o
   library again) and **Remove** (leaves the partner without a logo; the file stays in the library); both apply on Save.
   (Curator hides its own button once a single-file field is filled; for other media fields with a visible label, e.g. the
   SEO share image, `AppServiceProvider` adds a "Replace" link at the top right of the field.)
+- **Published** switch (right column, "Status"): like pages – a draft is hidden from visitors (not in Collection
+  blocks, its page a 404) and previewed by logged-in admins. New partners start as drafts; partners from before
+  the switch were published.
 - **Categories** (right column): optional, any number (`partner_partner_category` table); "+" next to the field
   adds a new one.
 - **Order**: "Reorder" above the list, then drag and drop (`partners.sort`). New partners go to the end.
-- **Categories** (`/admin/partners/categories`, under Collections → Partners in the menu): name only, edited in a modal,
+- **Categories** (`/admin/partners/categories`, the "Categories" button on the partners list; not in the menu): name only, edited in a modal,
   ordered by drag and drop. Deleting a category keeps its partners; they are only removed from it.
+  On the website each category has an ESN colour by its place in the order (green, cyan, magenta, orange, dark blue,
+  then again) – the bar on top of a partner card and the badges on the partner's page.
+- **Partner's page** (`/partners/{slug}`, `PartnerController`; the same frame as pages, `<x-site.page>`): name, logo on the left, categories and the links as
+  buttons on the right, the whole description below (after the event page of the design, style 3). SEO: "Name |
+  organisation", the start of the description, the logo as share image. **URL** in the form is filled from the name
+  when creating (existing partners got one from their name; a taken one gets "-2"). "View page" in the edit page's
+  "More" menu opens it.
 
 ## SEO
 

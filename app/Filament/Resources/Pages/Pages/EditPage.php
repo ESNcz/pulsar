@@ -6,8 +6,10 @@ use App\Filament\Concerns\HasStickyActionBar;
 use App\Filament\Resources\Pages\PageResource;
 use App\Models\Page;
 use App\Support\Navigation\PageNavigation;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Support\Icons\Heroicon;
 
 /**
  * @property-read Page $record
@@ -36,6 +38,10 @@ class EditPage extends EditRecord
     protected function getMoreActions(): array
     {
         return [
+            Action::make('openOnSite')
+                ->label(fn (): string => $this->record->viewLabel())
+                ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                ->url(fn (): string => $this->record->url(), shouldOpenInNewTab: true),
             DeleteAction::make(),
         ];
     }

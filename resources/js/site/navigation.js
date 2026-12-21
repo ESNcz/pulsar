@@ -1,6 +1,6 @@
 /**
  * Site header behaviour (resources/views/components/site/header.blade.php):
- * shadow once the page is scrolled, desktop dropdowns (arrow button, Escape, click outside) and the mobile menu.
+ * desktop dropdowns (arrow button, Escape, click outside) and the mobile menu.
  * Dropdowns also open on hover with CSS alone.
  */
 export function initNavigation() {
@@ -9,10 +9,6 @@ export function initNavigation() {
   if (!header) {
     return;
   }
-
-  const onScroll = () => header.toggleAttribute('data-scrolled', window.scrollY > 4);
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
 
   const dropdowns = [...header.querySelectorAll('[data-dropdown]')];
 

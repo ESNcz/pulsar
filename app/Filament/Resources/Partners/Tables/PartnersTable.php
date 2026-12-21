@@ -21,6 +21,8 @@ class PartnersTable
                     ->size(40),
                 TextColumn::make('name')
                     ->searchable(),
+                TextColumn::make('status')
+                    ->badge(),
                 TextColumn::make('categories.name')
                     ->label('Categories')
                     ->badge()
