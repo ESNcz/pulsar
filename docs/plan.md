@@ -116,8 +116,11 @@ In this order:
 Not planned for now: content types defined in the admin (types stay in code), gallery, button and embed blocks.
 
 ## Phase 3 – Frontend
-- Livewire + Alpine.js, Tailwind or Bootstrap (to decide)
-- The ESN website look (ESN visual identity), one theme, same colours everywhere, section logo from JSON
+- Tailwind 4 with Blade components; small plain JavaScript where needed (Livewire + Alpine only if a part needs it)
+- [x] Design system and UI kit (`docs/design-system.md`, preview at `/styleguide` locally): ESN colours with
+  accessible text shades, Kelson Sans / Lato (self-hosted), header with dropdowns and mobile menu, footer from the
+  organisation data
+- The ESN website look (ESN visual identity), one theme, same colours everywhere, section logo from the organisation data
 - Uses the SEO partial (`seo.meta`), the organisation data and the content from Phases 1–2
 - Navigation from `MenuTree::build()`; homepage at `/` from `Homepage::current()`
 - Footer, generated from the organisation data (not edited in the admin), in this order: logo, organisation name,

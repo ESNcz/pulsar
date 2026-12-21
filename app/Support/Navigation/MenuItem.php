@@ -29,4 +29,16 @@ final readonly class MenuItem
     {
         return $this->link->page === null || $this->link->page->status === PageStatus::Published;
     }
+
+    /**
+     * The link points at $url, or one of the links under it does (highlights the parent in the navigation).
+     */
+    public function isActive(string $url): bool
+    {
+        if (rtrim($this->url, '/') === rtrim($url, '/')) {
+            return true;
+        }
+
+        return collect($this->children)->contains(fn (MenuItem $child): bool => $child->isActive($url));
+    }
 }

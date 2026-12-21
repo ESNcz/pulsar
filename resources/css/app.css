@@ -3,7 +3,219 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+ * Pulsar design system – visitor site. Documented in docs/design-system.md; preview at /styleguide (local only).
+ * ESN colours come from the ESN Visual Identity Manual (2023) and must not be altered. Text on white uses the
+ * darker "-text" shades: the brand cyan, green and orange are below WCAG AA contrast as text or behind white text.
+ */
 @theme {
-  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-    'Segoe UI Symbol', 'Noto Color Emoji';
+  /* Fonts (vite.config.js self-hosts them) */
+  --font-sans: 'Lato', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  --font-display: 'Kelson Sans', 'Oswald', 'Arial Narrow', ui-sans-serif, sans-serif;
+
+  /* ESN colours (fills, illustrations, accents) */
+  --color-esn-cyan: #00aeef;
+  --color-esn-magenta: #ec008c;
+  --color-esn-green: #7ac143;
+  --color-esn-orange: #f47b20;
+  --color-esn-dark-blue: #2e3192;
+
+  /* Same hues, darkened to ≥ 4.5:1 on white and on surface-muted – for text and links */
+  --color-esn-cyan-text: #0077a8;
+  --color-esn-magenta-text: #c4006f;
+  --color-esn-green-text: #3f7a1a;
+  --color-esn-orange-text: #b54f08;
+  --color-esn-dark-blue-hover: #23266f;
+
+  /* Tints for soft backgrounds (badges, highlighted sections) */
+  --color-esn-cyan-tint: #e5f6fd;
+  --color-esn-magenta-tint: #fde5f3;
+  --color-esn-green-tint: #eef7e6;
+  --color-esn-orange-tint: #fef0e6;
+  --color-esn-dark-blue-tint: #eaeaf4;
+
+  /* Neutrals and roles */
+  --color-black: #000000;
+  --color-muted: #4a5060;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3f6fa;
+  --color-line: #e2e6ee;
+  --color-primary: var(--color-esn-dark-blue);
+  --color-primary-hover: var(--color-esn-dark-blue-hover);
+  --color-focus: var(--color-esn-cyan);
+
+  /* Layout (1rem = 16px; sizes in 0.25rem = 4px steps) */
+  --container-site: 76rem;
+  --spacing-header: 5.5rem;
+
+  /* Shape and depth */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --shadow-card: 0 2px 4px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.06);
+  --shadow-card-hover: 0 2px 4px rgb(0 0 0 / 0.06), 0 12px 28px rgb(0 0 0 / 0.1);
+  --shadow-header: 0 2px 0 rgb(0 0 0 / 0.04), 0 6px 20px rgb(0 0 0 / 0.06);
+
+  /* Type scale: font size / line height in 0.25rem steps. Phones get smaller headings (see :root below). */
+  --text-display: 3.5rem; /* 56px */
+  --text-display--line-height: 4rem;
+  --text-h1: 3rem; /* 48px */
+  --text-h1--line-height: 3.5rem;
+  --text-h2: 2.25rem; /* 36px */
+  --text-h2--line-height: 2.75rem;
+  --text-h3: 1.75rem; /* 28px */
+  --text-h3--line-height: 2.25rem;
+  --text-h4: 1.25rem; /* 20px */
+  --text-h4--line-height: 1.75rem;
+  --text-h5: 1.125rem; /* 18px */
+  --text-h5--line-height: 1.5rem;
+  --text-lead: 1.25rem; /* 20px */
+  --text-lead--line-height: 2rem;
+  --text-body: 1rem; /* 16px */
+  --text-body--line-height: 1.5rem;
+  --text-small: 0.875rem; /* 14px */
+  --text-small--line-height: 1.25rem;
+  --text-caption: 0.75rem; /* 12px */
+  --text-caption--line-height: 1rem;
+  --text-eyebrow: 0.75rem; /* 12px */
+  --text-eyebrow--line-height: 1rem;
+  --text-eyebrow--letter-spacing: 0.1em;
+}
+
+/* Phones (< 768px): headings one or two steps smaller */
+@media (width < 48rem) {
+  :root {
+    --text-display: 2.5rem;
+    --text-display--line-height: 3rem;
+    --text-h1: 2.25rem;
+    --text-h1--line-height: 2.75rem;
+    --text-h2: 1.75rem;
+    --text-h2--line-height: 2.25rem;
+    --text-h3: 1.5rem;
+    --text-h3--line-height: 2rem;
+    --text-lead: 1.125rem;
+    --text-lead--line-height: 1.75rem;
+  }
+}
+
+@layer base {
+  html {
+    @apply bg-surface text-black font-sans text-body antialiased;
+    scroll-padding-top: calc(var(--spacing-header) + 1rem);
+  }
+
+  /* Tailwind 4 gives buttons the default cursor; everything clickable gets the pointer */
+  a[href],
+  button:not(:disabled),
+  [role='button'],
+  summary,
+  label[for],
+  select,
+  input[type='checkbox'],
+  input[type='radio'] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Centred content column used by header, sections and footer */
+  .site-container {
+    @apply mx-auto w-full max-w-site px-5 sm:px-8;
+  }
+
+  /* ESN colour stripe (top of the header, footer edge): the five ESN colours in logo order */
+  .esn-stripe {
+    @apply h-1.5 w-full;
+    background: linear-gradient(
+      90deg,
+      var(--color-esn-cyan) 0 20%,
+      var(--color-esn-magenta) 20% 40%,
+      var(--color-esn-green) 40% 60%,
+      var(--color-esn-orange) 60% 80%,
+      var(--color-esn-dark-blue) 80% 100%
+    );
+  }
+
+  .eyebrow {
+    @apply text-eyebrow font-bold uppercase;
+  }
+
+  /* Rich text from the editor (rich text, text and image blocks) */
+  .prose-site {
+    @apply max-w-3xl text-body text-black;
+
+    & > * + * {
+      @apply mt-5;
+    }
+    & h2,
+    & h3,
+    & h4,
+    & h5 {
+      @apply font-display font-semibold text-black;
+    }
+    & h2 {
+      @apply mt-12 text-h2;
+    }
+    & h3 {
+      @apply mt-10 text-h3;
+    }
+    & h4 {
+      @apply mt-8 text-h4;
+    }
+    & h5 {
+      @apply mt-6 text-h5;
+    }
+    & a {
+      @apply font-bold text-primary underline decoration-esn-cyan decoration-2 underline-offset-4 hover:text-primary-hover hover:decoration-primary;
+    }
+    & ul {
+      @apply list-disc pl-6 marker:text-esn-cyan;
+    }
+    & ol {
+      @apply list-decimal pl-6 marker:font-bold marker:text-muted;
+    }
+    & li + li,
+    & li > ul,
+    & li > ol {
+      @apply mt-2;
+    }
+    & blockquote {
+      @apply border-l-4 border-esn-magenta pl-5 text-lead text-muted italic;
+    }
+    & img {
+      @apply rounded-md;
+    }
+    & table {
+      @apply w-full border-collapse text-left;
+    }
+    & th,
+    & td {
+      @apply border-b border-line px-3 py-2 align-top;
+    }
+    & th {
+      @apply font-bold;
+    }
+    & hr {
+      @apply my-10 border-line;
+    }
+  }
 }

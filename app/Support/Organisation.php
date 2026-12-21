@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Support\Esn\EsnData;
 use Illuminate\Support\Facades\Storage;
+use Locale;
 
 /**
  * The section or national organisation this site belongs to: its data is stored in the settings
@@ -130,6 +131,22 @@ class Organisation
         $path = $this->get('logo');
 
         return $path !== null && Storage::disk('public')->exists($path) ? Storage::disk('public')->url($path) : null;
+    }
+
+    /**
+     * Country in English, e.g. "Czechia" for "CZ"; the stored value when it is not a country code.
+     */
+    public function countryName(): ?string
+    {
+        $country = $this->get('country');
+
+        if ($country === null || ! preg_match('/^[A-Za-z]{2}$/', $country)) {
+            return $country;
+        }
+
+        $name = Locale::getDisplayRegion('-'.strtoupper($country), 'en');
+
+        return $name !== '' && $name !== strtoupper($country) ? $name : $country;
     }
 
     /**
