@@ -26,7 +26,7 @@
                             {{-- Link and arrow button form one item: shared hover background and active bar --}}
                             <div @class([
                                 'relative flex items-center rounded-sm transition-colors hover:bg-surface-muted group-data-open/item:bg-surface-muted',
-                                'after:absolute after:inset-x-3 after:-bottom-0.5 after:h-1 after:rounded-full after:bg-esn-cyan' => $active,
+                                'after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-esn-cyan' => $active,
                             ])>
                                 <a
                                     href="{{ $item->url }}"
@@ -60,10 +60,15 @@
                             </div>
 
                             @if ($item->children !== [])
-                                {{-- pt-2 keeps the hover area continuous between the link and the panel --}}
+                                {{-- pt-2 keeps the hover area continuous between the link and the panel; the last two
+                                     items open to the left so the panel stays inside the page --}}
                                 <div
                                     id="nav-{{ $item->link->id ?? $loop->index }}"
-                                    class="invisible absolute top-full left-0 z-10 min-w-60 pt-2 opacity-0 transition group-hover/item:visible group-hover/item:opacity-100 group-data-open/item:visible group-data-open/item:opacity-100"
+                                    @class([
+                                        'invisible absolute top-full z-10 min-w-60 pt-2 opacity-0 transition group-hover/item:visible group-hover/item:opacity-100 group-data-open/item:visible group-data-open/item:opacity-100',
+                                        'right-0' => $loop->remaining < 2,
+                                        'left-0' => $loop->remaining >= 2,
+                                    ])
                                 >
                                     <ul class="rounded-md border border-line bg-surface p-2 shadow-card-hover">
                                         @foreach ($item->children as $child)

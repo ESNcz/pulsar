@@ -18,12 +18,35 @@ class SiteComposer
 
     public function __construct(private readonly Organisation $organisation) {}
 
+    /**
+     * Without a working database (setup not finished, an outage) the frame still renders – an empty menu and a
+     * minimal footer – so a 404 never turns into a 500. The real failure is reported where it happens.
+     */
     public function compose(View $view): void
     {
         $view->with([
-            'siteMenu' => MenuTree::build(),
-            'siteOrganisation' => $this->organisation(),
+            'siteMenu' => rescue(fn (): array => MenuTree::build(), [], false),
+            'siteOrganisation' => rescue(fn (): array => $this->organisation(), fn (): array => self::fallbackOrganisation(), false),
         ]);
+    }
+
+    /**
+     * @return array{name: string, logo_url: null, address: list<string>, email: null, map_url: null, network: list<array{label: string, url: string}>, social: list<array{label: string, url: string}>}
+     */
+    public static function fallbackOrganisation(): array
+    {
+        return [
+            'name' => (string) config('app.name'),
+            'logo_url' => null,
+            'address' => [],
+            'email' => null,
+            'map_url' => null,
+            'network' => [
+                ['label' => 'ESN International', 'url' => self::ESN_INTERNATIONAL],
+                ['label' => 'ESNcard', 'url' => self::ESNCARD],
+            ],
+            'social' => [],
+        ];
     }
 
     /**

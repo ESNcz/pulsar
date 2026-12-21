@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\MenuLink;
 use App\Support\Navigation\MenuItem;
 use App\View\Composers\SiteComposer;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * UI kit of the visitor site (/styleguide, local environment only): tokens and components with sample data, so the
@@ -37,33 +39,41 @@ class StyleguideController extends Controller
     }
 
     /**
-     * ESN colours with their WCAG contrast against white (surface) and black text, the text colour on the fill
-     * (white wherever it reaches 4.5:1, the minimum used for all text), and the darker text shade.
+     * Preview of an error page (debug mode shows the stack trace instead of the 5xx pages).
+     */
+    public function error(int $code): Response
+    {
+        abort_unless($code >= 400 && $code <= 599, 404);
+
+        return response()->view($code >= 500 ? 'errors.5xx' : 'errors.4xx', ['exception' => new HttpException($code)], $code);
+    }
+
+    /**
+     * ESN colours with their WCAG contrast against white and black text, and the text colour on the fill (white
+     * wherever it reaches 4.5:1, the minimum used for all text).
      *
-     * @return list<array{name: string, fill: string, text: string, white: float, black: float, on: string, text_on_white: float}>
+     * @return list<array{name: string, fill: string, white: float, black: float, on: string}>
      */
     private function colours(): array
     {
         $colours = [
-            'ESN Cyan' => ['#00aeef', '#0077a8'],
-            'ESN Magenta' => ['#ec008c', '#c4006f'],
-            'ESN Green' => ['#7ac143', '#3f7a1a'],
-            'ESN Orange' => ['#f47b20', '#b54f08'],
-            'ESN Dark Blue' => ['#2e3192', '#2e3192'],
+            'ESN Cyan' => '#00aeef',
+            'ESN Magenta' => '#ec008c',
+            'ESN Green' => '#7ac143',
+            'ESN Orange' => '#f47b20',
+            'ESN Dark Blue' => '#2e3192',
         ];
 
-        return collect($colours)->map(function (array $colour, string $name): array {
-            $white = self::contrast($colour[0], '#ffffff');
-            $black = self::contrast($colour[0], '#000000');
+        return collect($colours)->map(function (string $fill, string $name): array {
+            $white = self::contrast($fill, '#ffffff');
+            $black = self::contrast($fill, '#000000');
 
             return [
                 'name' => $name,
-                'fill' => $colour[0],
-                'text' => $colour[1],
+                'fill' => $fill,
                 'white' => $white,
                 'black' => $black,
                 'on' => $white >= 4.5 ? 'white' : 'black',
-                'text_on_white' => self::contrast($colour[1], '#ffffff'),
             ];
         })->values()->all();
     }

@@ -1,7 +1,9 @@
 <?php
 
+use App\Exceptions\Handler;
 use App\Http\Controllers\HealthController;
 use App\Support\SiteLayout;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -24,7 +26,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
-    })->create();
+    })
+    // One page for all 4xx and one for all 5xx errors (resources/views/errors).
+    ->withSingletons([ExceptionHandler::class => Handler::class])
+    ->create();
 
 // Release layout (site/releases/<version>): .env and storage/ live in site/shared – see App\Support\SiteLayout.
 (new SiteLayout($app->basePath()))->apply($app);
