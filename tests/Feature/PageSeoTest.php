@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Media;
 use App\Models\Page;
 use App\Support\Seo\PageSeo;
 use App\Support\SiteSettings;
@@ -82,6 +83,24 @@ class PageSeoTest extends TestCase
     /**
      * @param  array<string, mixed>  $seo
      */
+    public function test_the_first_image_and_the_text_come_from_any_block_in_order(): void
+    {
+        $team = Media::withoutEvents(fn (): Media => Media::query()->create([
+            'disk' => 'public', 'directory' => 'media', 'visibility' => 'public', 'name' => 'team', 'path' => 'media/team.webp',
+            'width' => 1200, 'height' => 630, 'size' => 1000, 'type' => 'image/webp', 'ext' => 'webp', 'alt' => 'Our team',
+        ]));
+        $page = new Page(['title' => 'About', 'slug' => 'about', 'content' => [
+            ['type' => 'rich_text', 'data' => ['body' => '<p>Intro without images</p>']],
+            ['type' => 'text_image', 'data' => ['body' => '<p>Who we are</p>', 'image_id' => $team->id, 'image_position' => 'left']],
+            ['type' => 'rich_text', 'data' => ['body' => '<img src="/storage/media/later.webp">']],
+        ]]);
+
+        $seo = app(PageSeo::class)->for($page);
+
+        $this->assertSame('https://esn.test'.Storage::disk('public')->url('media/team.webp'), $seo['image']);
+        $this->assertSame('Intro without images Who we are', $seo['description']);
+    }
+
     private function page(string $html, array $seo = []): Page
     {
         return new Page([

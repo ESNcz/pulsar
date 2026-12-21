@@ -6,10 +6,12 @@ use App\Auth\EnvAdmin;
 use App\Enums\PageStatus;
 use App\Filament\Blocks\PageBlocks;
 use App\Filament\Blocks\RichTextBlock;
+use App\Filament\Blocks\TextImageBlock;
 use App\Filament\Pages\SeoSettings;
 use App\Filament\Resources\Pages\Pages\CreatePage;
 use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Filament\Resources\Pages\Pages\ListPages;
+use App\Models\Media;
 use App\Models\Page;
 use App\Support\SiteSettings;
 use Filament\Actions\Testing\TestAction;
@@ -57,6 +59,40 @@ class PagesTest extends TestCase
         $this->assertSame('about-us', $page->slug);
         $this->assertSame(PageStatus::Published, $page->status);
         $this->assertStringContainsString('Hello', $page->contentHtml());
+    }
+
+    public function test_image_blocks_keep_their_settings_and_check_links(): void
+    {
+        $team = Media::withoutEvents(fn (): Media => Media::query()->create([
+            'disk' => 'public', 'directory' => 'media', 'visibility' => 'public', 'name' => 'team', 'path' => 'media/team.webp',
+            'width' => 1200, 'height' => 630, 'size' => 1000, 'type' => 'image/webp', 'ext' => 'webp',
+        ]));
+        $page = Page::query()->create(['title' => 'Team', 'slug' => 'team', 'content' => [
+            ['type' => 'image', 'data' => ['image_id' => $team->id, 'alt' => 'Welcome week', 'caption' => 'Our team', 'link' => '/events', 'width' => 'full']],
+            ['type' => 'text_image', 'data' => ['body' => '<p>Who we are</p>', 'image_id' => $team->id, 'alt' => null, 'image_position' => 'left']],
+        ]]);
+
+        $edit = Livewire::test(EditPage::class, ['record' => $page->getRouteKey()]);
+        $blocks = array_keys($edit->get('data.content'));
+
+        $edit->call('save')->assertHasNoFormErrors();
+
+        $content = array_values($page->refresh()->content);
+        $this->assertSame(['image', 'text_image'], array_column($content, 'type'));
+        $this->assertSame([$team->id, '/events', 'full'], [$content[0]['data']['image_id'], $content[0]['data']['link'], $content[0]['data']['width']]);
+        $this->assertSame([$team->id, 'left'], [$content[1]['data']['image_id'], $content[1]['data']['image_position']]);
+        $this->assertStringContainsString('Who we are', $page->contentHtml());
+
+        // Text and image: both parts are optional.
+        $edit->set("data.content.{$blocks[1]}.data.image_id", [])
+            ->set("data.content.{$blocks[1]}.data.body", null)
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertNull(array_values($page->refresh()->content)[1]['data']['image_id']);
+
+        $edit->set("data.content.{$blocks[0]}.data.link", 'javascript:alert(1)')
+            ->call('save')
+            ->assertHasFormErrors(["content.{$blocks[0]}.data.link" => 'regex']);
     }
 
     public function test_the_slug_must_be_valid_unique_and_not_reserved(): void
@@ -120,8 +156,12 @@ class PagesTest extends TestCase
 
         $this->assertSame('Rich text', $block->getLabel());
         $this->assertSame('Rich text · Welcome to ESN Czech Republic', $block->getLabel(['body' => '<h2>Welcome</h2><p>to <b>ESN</b> Czech Republic</p>']));
-        $this->assertSame(['Text'], array_keys(PageBlocks::blocks()));
-        $this->assertSame([RichTextBlock::class], PageBlocks::blocks()['Text']);
+        // While the form is open the editor holds TipTap JSON.
+        $this->assertSame('Text and image · Who we are', TextImageBlock::make()->getLabel(['body' => [
+            'type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Who we are']]]],
+        ]]));
+        $this->assertSame(['Text', 'Media'], array_keys(PageBlocks::blocks()));
+        $this->assertSame([RichTextBlock::class, TextImageBlock::class], PageBlocks::blocks()['Text']);
     }
 
     public function test_a_block_is_added_from_the_picker_modal(): void
@@ -129,7 +169,7 @@ class PagesTest extends TestCase
         $addBlock = fn (string $type): TestAction => TestAction::make('addBlock')->schemaComponent('content')->arguments(['block' => $type]);
 
         Livewire::test(CreatePage::class)
-            ->assertSee(['Add a block', 'Text', '(1)', RichTextBlock::LABEL, RichTextBlock::DESCRIPTION])
+            ->assertSee(['Add a block', 'Text', '(2)', RichTextBlock::LABEL, RichTextBlock::DESCRIPTION])
             ->callAction($addBlock(RichTextBlock::NAME))
             ->assertCount('data.content', 1)
             ->callAction($addBlock('unknown'))

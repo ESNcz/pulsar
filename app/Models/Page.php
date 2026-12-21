@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\PageStatus;
 use App\Filament\Blocks\RichTextBlock;
+use App\Filament\Blocks\TextImageBlock;
 use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -73,12 +74,12 @@ class Page extends Model
     }
 
     /**
-     * HTML of all rich text blocks, in order.
+     * HTML of all text in the blocks (rich text, text and image), in order.
      */
     public function contentHtml(): string
     {
         return collect($this->content ?? [])
-            ->where('type', RichTextBlock::NAME)
+            ->whereIn('type', [RichTextBlock::NAME, TextImageBlock::NAME])
             ->map(fn (array $block): string => (string) ($block['data']['body'] ?? ''))
             ->implode("\n");
     }
