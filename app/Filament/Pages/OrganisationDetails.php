@@ -234,6 +234,7 @@ class OrganisationDetails extends Page
             Action::make('save')
                 ->label('Save')
                 ->submit('form')
+                ->formId('form')
                 ->keyBindings(['mod+s']),
             Action::make('fetch')
                 ->label('Fetch from ESN Accounts')

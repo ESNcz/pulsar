@@ -40,7 +40,7 @@ class PagesTest extends TestCase
         $this->get('/admin/pages')->assertOk()->assertSee('About');
         $this->get('/admin/pages/create')->assertOk();
         $this->get("/admin/pages/{$page->id}/edit")->assertOk();
-        $this->get('/admin/settings/seo')->assertOk();
+        $this->get('/admin/settings/seo')->assertOk()->assertSee('form="form"', false);
     }
 
     public function test_a_page_is_created_with_a_slug_from_its_title(): void
