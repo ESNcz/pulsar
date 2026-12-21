@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  *
  * @property int $id
  * @property string $title
+ * @property bool $show_title the title as the page's heading; off = only for screen readers (the homepage: always)
  * @property string $slug
  * @property PageStatus $status
  * @property list<array{type: string, data: array<string, mixed>}>|null $content
@@ -32,10 +33,11 @@ class Page extends Model
      */
     public const array RESERVED_SLUGS = ['admin', 'setup', 'health', 'storage', 'livewire', 'curator', 'filament', 'build', 'images', 'up', 'styleguide'];
 
-    protected $fillable = ['title', 'slug', 'status', 'content', 'seo'];
+    protected $fillable = ['title', 'show_title', 'slug', 'status', 'content', 'seo'];
 
     protected $attributes = [
         'status' => 'draft',
+        'show_title' => true,
     ];
 
     /**
@@ -51,6 +53,7 @@ class Page extends Model
     protected function casts(): array
     {
         return [
+            'show_title' => 'boolean',
             'content' => 'array',
             'seo' => 'array',
         ];

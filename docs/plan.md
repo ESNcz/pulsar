@@ -129,7 +129,7 @@ Not planned for now: content types defined in the admin (types stay in code), ga
 - [x] Footer, generated from the organisation data (not edited in the admin), in this order: logo, organisation name,
   address (street, postcode, city, country), email, links to ESN International, the national organisation
   (e.g. ESN Czech Republic) and ESNcard.org, social links (Facebook, Instagram, …)
-- [x] Blocks: rich text, image, text and image, collection (Partners as logos, short cards or cards; page numbers or "Load more" that
+- [x] Blocks: rich text, image, text and image, collection (Partners as logos or cards; page numbers or "Load more" that
   also updates `?page=` – no infinite scroll, so the footer stays reachable)
 - Sitemap, redirects from old Satellite URLs
 
