@@ -109,8 +109,11 @@ In this order:
 - [x] Homepage choice: Settings → Navigation, or "Set as homepage" in the pages list
 - [x] Rich text: text alignment (left, center, right), indent / outdent of list items (nested lists), headings 4 and 5
 - [x] Page blocks: image (caption, link, text or full width); text + image (image left or right)
+- [x] Collections: Partners under a "Collections" admin group; **Collection** block listing a source (Partners:
+  categories, logos or cards layout) with items per page and page numbers / "Load more" / first page only. Sources
+  are classes in code (`App\Support\Collections`), so News etc. can follow; rendering is Phase 3
 
-Not planned for now: custom collections, list overview block, gallery, button and embed blocks.
+Not planned for now: content types defined in the admin (types stay in code), gallery, button and embed blocks.
 
 ## Phase 3 – Frontend
 - Livewire + Alpine.js, Tailwind or Bootstrap (to decide)
@@ -120,6 +123,8 @@ Not planned for now: custom collections, list overview block, gallery, button an
 - Footer, generated from the organisation data (not edited in the admin), in this order: logo, organisation name,
   address (street, postcode, city, country), email, links to ESN International, the national organisation
   (e.g. ESN Czech Republic) and ESNcard.org, social links (Facebook, Instagram, …)
+- Blocks: rich text, image, text and image, collection (Partners as logos or cards; page numbers or "Load more" that
+  also updates `?page=` – no infinite scroll, so the footer stays reachable)
 - Sitemap, redirects from old Satellite URLs
 
 ## Phase 4 – Release v1.0.0

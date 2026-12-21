@@ -1,4 +1,4 @@
-# Content: pages, navigation, partners and SEO
+# Content: pages, navigation, collections and SEO
 
 How editors build pages, menus and partners in `/admin` and where each page's meta tags come from.
 
@@ -58,7 +58,24 @@ to an **external URL**, can open in a new tab, and sits at the top level or unde
   new tab, children) – the Phase 3 frontend renders it; `Homepage::current()` holds the start page
   (setting `site.homepage_id`).
 
-## Partners (`/admin/partners`)
+## Collections
+
+Content types listed on pages with the **Collection** block, grouped under **Collections** in the admin menu. Today:
+Partners; later e.g. News.
+
+**Collection block** (picker category "Collections"): **Show** (the source, e.g. Partners), the source's own options,
+**Items per page** (1–100) and **More items** – page numbers, a "Load more" button, or the first page only. Stored as
+`{source, <source key>: {…options}, per_page, paging}`; the options sit under the source's key, so switching the source
+back keeps them. The block's title summarises it ("Collection · Partners: ESNcard discounts") and the form shows how
+many items match. The frontend (Phase 3) renders the list.
+
+A source is a class implementing `App\Support\Collections\CollectionSource` (key, label, options form, query,
+summary), registered in `Collections::SOURCES`; each source has its own card design in the frontend.
+
+### Partners (`/admin/partners`, source `partners`)
+
+Block options: **Categories** (only partners in these; empty = all) and **Layout** – Logos (a grid of linked logos) or
+Cards (logo, name, description and links). Partners are listed in their manual order.
 
 - **Name**, **description** (short rich text: bold, italic, links, lists) and **links** (label + URL rows, e.g.
   "Website", "Discount"; drag to reorder).
@@ -70,7 +87,7 @@ to an **external URL**, can open in a new tab, and sits at the top level or unde
 - **Categories** (right column): optional, any number (`partner_partner_category` table); "+" next to the field
   adds a new one.
 - **Order**: "Reorder" above the list, then drag and drop (`partners.sort`). New partners go to the end.
-- **Categories** (`/admin/partners/categories`, under Partners in the menu): name only, edited in a modal,
+- **Categories** (`/admin/partners/categories`, under Collections → Partners in the menu): name only, edited in a modal,
   ordered by drag and drop. Deleting a category keeps its partners; they are only removed from it.
 
 ## SEO
