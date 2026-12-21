@@ -108,6 +108,7 @@ class SeoSettings extends Page
             Action::make('save')
                 ->label('Save')
                 ->submit('form')
+                ->formId('form')
                 ->keyBindings(['mod+s']),
         ];
     }

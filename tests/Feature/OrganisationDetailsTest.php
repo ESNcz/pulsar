@@ -54,6 +54,8 @@ class OrganisationDetailsTest extends TestCase
         Storage::disk('public')->assertExists((string) $organisation->get('logo'));
 
         $this->get('/admin/settings/organisation')->assertOk()->assertSee(['CZ-PRAG-VSCHT', 'Not fetched from ESN Accounts yet']);
+        // The header Save button must point at the form, or clicking it submits nothing.
+        $this->get('/admin/settings/organisation')->assertSee('form="form"', false);
     }
 
     public function test_links_must_be_web_addresses_and_the_name_is_required(): void
