@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\PartnerCategories;
 
 use App\Filament\Resources\PartnerCategories\Pages\ManagePartnerCategories;
-use App\Filament\Resources\Partners\PartnerResource;
 use App\Models\PartnerCategory;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -24,9 +23,11 @@ class PartnerCategoryResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
 
-    protected static ?string $navigationParentItem = PartnerResource::class;
-
-    protected static ?string $navigationLabel = 'Categories';
+    /**
+     * Not in the menu: reached from the partners list ("Categories" button). Its routes start with
+     * "partners." (slug partners/categories), so Partners stays highlighted in the menu here.
+     */
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $modelLabel = 'partner category';
 
