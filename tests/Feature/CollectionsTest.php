@@ -11,6 +11,8 @@ use App\Models\PartnerCategory;
 use App\Support\Collections\Collections;
 use App\Support\Collections\PartnersCollection;
 use Filament\Facades\Filament;
+use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
@@ -26,6 +28,19 @@ class CollectionsTest extends TestCase
 
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $this->actingAs(new EnvAdmin('admin', Hash::make('secret')), 'pulsar');
+    }
+
+    public function test_partner_categories_are_reached_from_the_partners_list_not_the_menu(): void
+    {
+        $this->get('/admin/partners')->assertOk()->assertSee('href="'.e(url('/admin/partners/categories')).'"', false);
+        $this->get('/admin/partners/categories')->assertOk()->assertSee('href="'.e(url('/admin/partners')).'"', false);
+
+        $collections = collect(Filament::getNavigation())->first(fn (NavigationGroup $group): bool => $group->getLabel() === 'Collections');
+        $partners = collect($collections?->getItems() ?? [])->first(fn (NavigationItem $item): bool => $item->getLabel() === 'Partners');
+
+        $this->assertNotNull($partners);
+        $this->assertSame([], $partners->getChildItems());
+        $this->assertTrue($partners->isActive(), 'Partners stays highlighted on the categories page.');
     }
 
     public function test_the_partners_source_lists_partners_in_order_optionally_by_category(): void
