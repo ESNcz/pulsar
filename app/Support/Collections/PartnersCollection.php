@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Published partners (Collections → Partners), in their manual order; optionally only some categories.
- * Options: {categories: list<int> (empty = all), layout: "logos"|"summary"|"cards"}.
+ * Options: {categories: list<int> (empty = all), layout: "logos"|"cards"}.
  */
 final class PartnersCollection implements CollectionSource
 {
@@ -39,18 +39,16 @@ final class PartnersCollection implements CollectionSource
                 ->label('Layout')
                 ->options([
                     'logos' => 'Logos',
-                    'summary' => 'Short cards',
                     'cards' => 'Cards',
                 ])
                 ->icons([
                     'logos' => Heroicon::OutlinedSquares2x2,
-                    'summary' => Heroicon::OutlinedQueueList,
                     'cards' => Heroicon::OutlinedRectangleStack,
                 ])
                 ->default('cards')
                 ->inline()
                 ->required()
-                ->helperText('Each partner links to its own page. Logos: logo and name. Short cards: logo, name and the start of the description. Cards: category, logo, name and two lines of the description.'),
+                ->helperText('Each partner links to its own page. Logos: logo and name. Cards: logo, name and two lines of the description.'),
         ];
     }
 

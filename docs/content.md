@@ -7,6 +7,8 @@ How editors build pages, menus and partners in `/admin` and where each page's me
 - **Title** and **URL** (slug). The URL is filled from the title while creating a page and can be changed;
   lowercase letters, numbers and dashes only. Addresses the system uses (`admin`, `setup`, `health`, `storage`, …,
   see `Page::RESERVED_SLUGS`) are refused, and each URL can be used by one page only.
+- **Show the title on the page** (under the title, on by default): off – the page starts with its first block; the
+  title stays for search results, the browser tab and screen readers. The homepage never shows it.
 - **Published** switch (right column, with the URL): off = draft, hidden from visitors (a 404). A logged-in admin
   can open a draft at its address: **Preview** (in the edit page's "More" menu and in the pages list; "View page" once
   published) shows it with a "Draft preview" bar and an "Edit" link, never indexed (`noindex`) or cached. Pages and partners
@@ -87,9 +89,9 @@ summary), registered in `Collections::SOURCES`; each source has its own card des
 
 ### Partners (`/admin/partners`, source `partners`)
 
-Block options: **Categories** (only partners in these; empty = all) and **Layout** – Logos (logo and name), Short cards
-(logo, name and the first ~140 characters of the description as plain text) – both linked to the partner's first
-link – or Cards (logo, name, the whole description and all links). Partners are listed in their manual order.
+Block options: **Categories** (only partners in these; empty = all) and **Layout** – Logos (logo and name) or Cards (logo,
+name, two lines of the description, "More"; after the event cards of the design, style 3). Every item links to the partner's page; logos sit
+on white, in boxes of the same height. Partners are listed in their manual order.
 
 - **Name**, **description** (short rich text: bold, italic, links, lists) and **links** (label + URL rows, e.g.
   "Website", "Discount"; drag to reorder).
@@ -107,7 +109,7 @@ link – or Cards (logo, name, the whole description and all links). Partners ar
 - **Categories** (`/admin/partners/categories`, the "Categories" button on the partners list; not in the menu): name only, edited in a modal,
   ordered by drag and drop. Deleting a category keeps its partners; they are only removed from it.
   On the website each category has an ESN colour by its place in the order (green, cyan, magenta, orange, dark blue,
-  then again) – the bar on top of a partner card and the badges on the partner's page.
+  then again) – the badges on the partner's page.
 - **Partner's page** (`/partners/{slug}`, `PartnerController`; the same frame as pages, `<x-site.page>`): name, logo on the left, categories and the links as
   buttons on the right, the whole description below (after the event page of the design, style 3). SEO: "Name |
   organisation", the start of the description, the logo as share image. **URL** in the form is filled from the name

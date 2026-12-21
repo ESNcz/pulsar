@@ -31,6 +31,10 @@ class PageForm
                 Section::make('Content')
                     ->schema([
                         self::titleField(),
+                        Toggle::make('show_title')
+                            ->label('Show the title on the page')
+                            ->default(true)
+                            ->helperText('Off: the page starts with its first block; the title stays for search results, the browser tab and screen readers. The homepage never shows it.'),
                         PageBlocks::field(),
                     ])
                     ->columnSpan(['lg' => 2]),

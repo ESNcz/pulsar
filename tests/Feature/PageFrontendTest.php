@@ -61,6 +61,17 @@ class PageFrontendTest extends TestCase
             ->assertHeader('X-Robots-Tag', 'noindex');
     }
 
+    public function test_the_title_can_be_hidden(): void
+    {
+        $this->page('Welcome week', 'welcome-week', [['type' => 'rich_text', 'data' => ['body' => '<p>Programme</p>']]]);
+        Page::query()->where('slug', 'welcome-week')->update(['show_title' => false]);
+
+        $this->get('/welcome-week')
+            ->assertOk()
+            ->assertSee('<title>Welcome week | ', false)
+            ->assertSee('<header class="sr-only">', false);
+    }
+
     public function test_the_homepage_is_served_at_the_root_only(): void
     {
         $this->get('/')->assertOk()->assertHeader('X-Robots-Tag', 'noindex')->assertSee('data-site-header', false)->assertDontSee('<h1', false);
@@ -104,20 +115,18 @@ class PageFrontendTest extends TestCase
 
     public function test_partner_layouts_link_to_the_partners_page(): void
     {
-        $category = PartnerCategory::query()->create(['name' => 'Travel']);
+        $category = PartnerCategory::query()->create(['name' => 'Sightseeing']);
         $partner = Partner::query()->create(['name' => 'Time Travels', 'description' => '<p>Discounts on <strong>bus</strong> tickets for ESNcard holders.</p>', 'links' => [['label' => 'Website', 'url' => 'https://timetravels.cz']]]);
         $partner->categories()->attach($category);
 
         $this->page('Logos', 'logos', [$this->collection('none', perPage: 10, layout: 'logos')]);
-        $this->page('Short', 'short', [$this->collection('none', perPage: 10, layout: 'summary')]);
         $this->page('Cards', 'cards', [$this->collection('none', perPage: 10, layout: 'cards')]);
 
-        foreach (['/logos', '/short', '/cards'] as $url) {
+        foreach (['/logos', '/cards'] as $url) {
             $this->get($url)->assertSee(['Time Travels', '/partners/time-travels"'], false)->assertDontSee('https://timetravels.cz');
         }
         $this->get('/logos')->assertDontSee('Discounts on');
-        $this->get('/short')->assertSee('Discounts on bus tickets for ESNcard holders.');
-        $this->get('/cards')->assertSee(['Travel', 'Discounts on bus', 'More']);
+        $this->get('/cards')->assertSee(['Discounts on bus', 'More'])->assertDontSee('Sightseeing');
     }
 
     public function test_a_partner_has_its_own_page(): void
