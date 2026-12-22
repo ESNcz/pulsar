@@ -91,7 +91,9 @@ in `vite.config.js`) it replaces Oswald with no other change.
 | `<x-site.section-heading>` | Eyebrow, title and a short colour bar; one ESN colour per section. |
 | `<x-site.button>` | One size: 48px tall, 16px bold. `variant`: `solid` (main action), `outline` (secondary), `text` (e.g. "See all"); `tone`: `default` or `inverse` (on dark blue or dark photos); `arrow`, `disabled`. |
 | `<x-site.badge>` | Category / tag label in an ESN colour (text colour follows the contrast rule). |
-| `<x-site.card>` | Image, badge, title, meta, text, "Read more"; the whole card is the link. Used by news, events and partner cards. |
+| `<x-site.card>` | Image, badge, title, meta, text, "Read more"; the whole card is the link. Used by the styleguide; the Collection block has its own templates (`resources/views/collections`). |
+| `<x-site.blocks>` | The blocks of a page or a collection entry, top to bottom. |
+| `<x-site.tags>` | An entry's tags as badges. |
 | `.prose-site` | Styles for rich text from the editor (headings, lists with nesting, links, quotes, tables, images). |
 
 ## Navigation (header)

@@ -2,13 +2,14 @@
 
 namespace App\Support\Pages;
 
+use App\Filament\Blocks\ButtonsBlock;
 use App\Filament\Blocks\CollectionBlock;
 use App\Filament\Blocks\ImageBlock;
 use App\Filament\Blocks\RichTextBlock;
 use App\Filament\Blocks\TextImageBlock;
+use App\Models\CollectionEntry;
 use App\Models\Media;
 use App\Models\Page;
-use App\Support\Collections\Collections;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -16,7 +17,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Turns a page's stored blocks into what the visitor views (resources/views/blocks) need: sanitised HTML, the images
+ * Turns the stored blocks of a page or a collection entry into what the visitor views (resources/views/blocks) need: sanitised HTML, the images
  * from the media library (loaded in one query) and the collections' items for the requested page. Views do no
  * queries. Unknown or empty blocks are skipped.
  */
@@ -25,7 +26,7 @@ class PageBlocks
     /**
      * @return list<array{type: string, data: array<string, mixed>}>
      */
-    public function for(Page $page, Request $request): array
+    public function for(Page|CollectionEntry $page, Request $request): array
     {
         $blocks = collect($page->content ?? []);
         $media = $this->media($blocks);
@@ -39,6 +40,7 @@ class PageBlocks
                     RichTextBlock::NAME => $this->richText($block['data']),
                     ImageBlock::NAME => $this->image($block['data'], $media),
                     TextImageBlock::NAME => $this->textImage($block['data'], $media),
+                    ButtonsBlock::NAME => $this->buttons($block['data']),
                     CollectionBlock::NAME => $this->collection($block['data'], ++$collectionNumber, $request),
                     default => null,
                 };
@@ -111,7 +113,29 @@ class PageBlocks
     }
 
     /**
-     * The items for the requested page. The first collection on a page reads ?page=, the next ?page2=, … With
+     * @param  array<string, mixed>  $data
+     * @return array{type: string, data: array<string, mixed>}|null
+     */
+    private function buttons(array $data): ?array
+    {
+        $buttons = collect((array) ($data['buttons'] ?? []))
+            ->filter(fn (mixed $button): bool => is_array($button)
+                && filled($button['label'] ?? null)
+                && is_string($button['url'] ?? null)
+                && preg_match(ImageBlock::LINK_PATTERN, $button['url']) === 1)
+            ->map(fn (array $button): array => [
+                'label' => (string) $button['label'],
+                'url' => $button['url'],
+                'type' => array_key_exists($button['type'] ?? null, ButtonsBlock::TYPES) ? $button['type'] : 'solid',
+            ])
+            ->values()
+            ->all();
+
+        return $buttons === [] ? null : ['type' => ButtonsBlock::NAME, 'data' => ['buttons' => $buttons]];
+    }
+
+    /**
+     * The entries for the requested page. The first collection on a page reads ?page=, the next ?page2=, … With
      * "Load more", ?page=3 shows the first three pages at once, so a reload or a shared link keeps what was loaded.
      * A page number past the last one is a 404.
      *
@@ -120,18 +144,18 @@ class PageBlocks
      */
     private function collection(array $data, int $number, Request $request): ?array
     {
-        $source = Collections::find(is_string($data['source'] ?? null) ? $data['source'] : null);
+        $collection = CollectionBlock::find($data['collection'] ?? null);
 
-        if ($source === null) {
+        if ($collection === null) {
             return null;
         }
 
-        $options = (array) ($data[$source::key()] ?? []);
+        $template = array_key_exists($data['template'] ?? null, CollectionBlock::TEMPLATES) ? $data['template'] : 'cards';
         $perPage = max(1, min(100, (int) ($data['per_page'] ?? 12)));
         $paging = array_key_exists($data['paging'] ?? null, CollectionBlock::PAGING) ? $data['paging'] : 'pages';
         $pageName = $number === 1 ? 'page' : 'page'.$number;
         $page = max(1, (int) $request->query($pageName, '1'));
-        $query = $source::query($options);
+        $query = $collection->publishedEntries(CollectionBlock::ids($data['tags'] ?? []))->with(['image', 'tags']);
         $total = (clone $query)->count();
         $lastPage = max(1, (int) ceil($total / $perPage));
 
@@ -152,10 +176,12 @@ class PageBlocks
             $items = $query->limit($perPage)->get();
         }
 
+        // For the entries' addresses and dates, without a query per entry.
+        $items->each(fn (CollectionEntry $entry): CollectionEntry => $entry->setRelation('collection', $collection));
+
         return ['type' => CollectionBlock::NAME, 'data' => [
             'id' => 'collection-'.$number,
-            'source' => $source::key(),
-            'options' => $options,
+            'template' => $template,
             'items' => $items,
             'paginator' => $paginator instanceof LengthAwarePaginator ? $paginator : null,
             'next_url' => $nextUrl,

@@ -3,8 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PageStatus;
-use App\Filament\Blocks\RichTextBlock;
-use App\Filament\Blocks\TextImageBlock;
+use App\Models\Concerns\HasBlocks;
 use App\Models\Concerns\HasPublishStatus;
 use App\Models\Concerns\RecordsActivity;
 use App\Support\Navigation\Homepage;
@@ -25,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class Page extends Model
 {
+    use HasBlocks;
     use HasPublishStatus;
     use RecordsActivity;
 
@@ -50,15 +50,6 @@ class Page extends Model
         });
     }
 
-    protected function casts(): array
-    {
-        return [
-            'show_title' => 'boolean',
-            'content' => 'array',
-            'seo' => 'array',
-        ];
-    }
-
     /**
      * The page's link in the navigation, if it is in it.
      *
@@ -70,28 +61,10 @@ class Page extends Model
     }
 
     /**
-     * HTML of all text in the blocks (rich text, text and image), in order.
-     */
-    public function contentHtml(): string
-    {
-        return collect($this->content ?? [])
-            ->whereIn('type', [RichTextBlock::NAME, TextImageBlock::NAME])
-            ->map(fn (array $block): string => (string) ($block['data']['body'] ?? ''))
-            ->implode("\n");
-    }
-
-    /**
      * Where visitors find the page: "/" for the homepage, else "/{slug}".
      */
     public function url(): string
     {
         return url(Homepage::current()->is($this) ? '/' : $this->slug);
-    }
-
-    public function seoValue(string $key): mixed
-    {
-        $value = $this->seo[$key] ?? null;
-
-        return blank($value) ? null : $value;
     }
 }

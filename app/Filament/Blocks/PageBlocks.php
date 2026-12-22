@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
  * To add a block type: create a class with a static make(): Block and the
  * NAME, LABEL, DESCRIPTION and ICON constants (the picker reads only those, so
  * it stays fast) next to RichTextBlock and list it under its category in
- * blocks(). Its name is stored as the block "type" in pages.content.
+ * blocks(). Its name is stored as the block "type" in the content column (pages, collection entries).
  */
 class PageBlocks
 {
@@ -34,6 +34,9 @@ class PageBlocks
             ],
             'Media' => [
                 ImageBlock::class,
+            ],
+            'Links' => [
+                ButtonsBlock::class,
             ],
             'Collections' => [
                 CollectionBlock::class,

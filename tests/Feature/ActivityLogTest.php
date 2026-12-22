@@ -6,9 +6,9 @@ use App\Auth\EnvAdmin;
 use App\Filament\Auth\Login;
 use App\Filament\Resources\ActivityLog\Pages\ListActivities;
 use App\Models\Activity;
+use App\Models\CollectionTag;
+use App\Models\ContentCollection;
 use App\Models\Page;
-use App\Models\Partner;
-use App\Models\PartnerCategory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -48,10 +48,10 @@ class ActivityLogTest extends TestCase
 
     public function test_reordering_alone_is_not_logged_and_deleted_items_keep_their_name(): void
     {
-        $partner = Partner::create(['name' => 'Kavárna']);
-        PartnerCategory::create(['name' => 'Gastro']);
-        $partner->update(['sort' => 5]);
-        $partner->delete();
+        $collection = ContentCollection::create(['name' => 'Partners', 'prefix' => 'partners']);
+        $entry = $collection->entries()->create(['title' => 'Kavárna']);
+        $entry->update(['sort' => 5]);
+        $entry->delete();
 
         $this->assertSame(['created', 'created', 'deleted'], Activity::query()->orderBy('id')->pluck('event')->all());
         $this->assertSame('Kavárna', Activity::query()->where('event', 'deleted')->sole()->subjectName());
@@ -77,13 +77,17 @@ class ActivityLogTest extends TestCase
 
     public function test_the_log_lists_entries_and_shows_the_changes(): void
     {
-        $category = PartnerCategory::create(['name' => 'Gastro']);
-        $category->update(['name' => 'Food & drinks']);
+        $collection = ContentCollection::create(['name' => 'Partners', 'prefix' => 'partners']);
+        $tag = CollectionTag::create(['collection_id' => $collection->id, 'name' => 'Gastro']);
+        $tag->update(['name' => 'Food & drinks']);
+        // Written before partners became a collection; the class no longer exists.
+        activity()->event('deleted')->withProperty('subject_name', 'Old Partner')->log('deleted');
+        Activity::query()->where('description', 'deleted')->update(['subject_type' => 'App\\Models\\Partner', 'subject_id' => 1]);
         $updated = Activity::query()->where('event', 'updated')->sole();
 
         $this->get('/admin/settings/activity-log')
             ->assertOk()
-            ->assertSee(['Partner category: Food &amp; drinks', 'Changed: name', 'admin'], escape: false);
+            ->assertSee(['Tag: Food &amp; drinks', 'Changed: name', 'admin', 'Partner: Old Partner'], escape: false);
 
         Livewire::test(ListActivities::class)
             ->mountAction(TestAction::make('view')->table($updated))

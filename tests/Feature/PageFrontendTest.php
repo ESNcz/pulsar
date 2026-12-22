@@ -4,10 +4,9 @@ namespace Tests\Feature;
 
 use App\Auth\EnvAdmin;
 use App\Enums\PageStatus;
+use App\Models\ContentCollection;
 use App\Models\Media;
 use App\Models\Page;
-use App\Models\Partner;
-use App\Models\PartnerCategory;
 use App\Support\Navigation\Homepage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -106,7 +105,7 @@ class PageFrontendTest extends TestCase
     public function test_each_collection_on_a_page_pages_on_its_own(): void
     {
         $this->partners(5);
-        $this->page('Partners', 'partners', [$this->collection('pages', perPage: 2, layout: 'logos'), $this->collection('pages', perPage: 2)]);
+        $this->page('Partners', 'partners', [$this->collection('pages', perPage: 2, template: 'logos'), $this->collection('pages', perPage: 2)]);
 
         $html = $this->get('/partners?page2=3')->assertOk()->getContent();
 
@@ -126,54 +125,101 @@ class PageFrontendTest extends TestCase
         $this->get('/partners?page=3')->assertOk()->assertSee('Partner 5')->assertDontSee('Load more');
     }
 
-    public function test_partner_layouts_link_to_the_partners_page(): void
+    public function test_collection_templates_link_to_the_entrys_page(): void
     {
-        $category = PartnerCategory::query()->create(['name' => 'Sightseeing']);
-        $partner = Partner::query()->create(['name' => 'Time Travels', 'description' => '<p>Discounts on <strong>bus</strong> tickets for ESNcard holders.</p>', 'links' => [['label' => 'Website', 'url' => 'https://timetravels.cz']]]);
-        $partner->categories()->attach($category);
+        $partners = $this->partnersCollection();
+        $entry = $partners->entries()->create(['title' => 'Time Travels', 'status' => PageStatus::Published, 'content' => [['type' => 'rich_text', 'data' => ['body' => '<p>Discounts on <strong>bus</strong> tickets for ESNcard holders.</p>']]]]);
+        $entry->tags()->attach($partners->tags()->create(['name' => 'Sightseeing']));
 
-        $this->page('Logos', 'logos', [$this->collection('none', perPage: 10, layout: 'logos')]);
-        $this->page('Cards', 'cards', [$this->collection('none', perPage: 10, layout: 'cards')]);
-
-        foreach (['/logos', '/cards'] as $url) {
-            $this->get($url)->assertSee(['Time Travels', '/partners/time-travels"'], false)->assertDontSee('https://timetravels.cz');
+        foreach (['logos', 'cards', 'list'] as $template) {
+            $this->page($template, $template, [$this->collection('none', perPage: 10, template: $template)]);
+            $this->get("/{$template}")->assertSee(['Time Travels', '/partners/time-travels"'], false);
         }
+
         $this->get('/logos')->assertDontSee('Discounts on');
         $this->get('/cards')->assertSee(['Discounts on bus', 'More'])->assertDontSee('Sightseeing');
+        $this->get('/list')->assertSee(['Discounts on bus', 'Sightseeing']);
+
+        $entry->update(['summary' => 'Cheap trips']);
+        $this->get('/cards')->assertSee('Cheap trips')->assertDontSee('Discounts on');
+
+        // Any length: whole on the entry's page, cut in lists and search results.
+        $entry->update(['summary' => str_repeat("Cheap trips\n", 50).'The very end']);
+        $this->get('/cards')->assertSee('Cheap trips Cheap trips')->assertDontSee('The very end');
+        $this->get('/partners/time-travels')->assertSee('The very end')->assertSee('<meta name="description" content="Cheap trips Cheap trips', false);
     }
 
-    public function test_a_partner_has_its_own_page(): void
+    public function test_buttons_have_the_look_of_their_type(): void
     {
-        $category = PartnerCategory::query()->create(['name' => 'Travel']);
-        $partner = Partner::query()->create(['name' => 'Time Travels', 'description' => '<p>Discounts on <strong>bus</strong> tickets.</p><script>alert(1)</script>', 'links' => [['label' => 'Book a ticket', 'url' => 'https://timetravels.cz']]]);
-        $partner->categories()->attach($category);
-        $twin = Partner::query()->create(['name' => 'Time Travels']);
+        $this->page('Join', 'join', [['type' => 'buttons', 'data' => ['buttons' => [
+            ['label' => 'Sign up', 'url' => 'https://esn.example', 'type' => 'solid'],
+            ['label' => 'Contact', 'url' => '/contact', 'type' => 'outline'],
+            ['label' => 'Rules', 'url' => '/rules', 'type' => 'text'],
+        ]]]]);
 
-        $this->assertSame(['time-travels', 'time-travels-2'], [$partner->slug, $twin->slug]);
+        $html = (string) $this->get('/join')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('~<a href="https://esn\.example"[^>]*bg-primary[^>]*target="_blank"~', $html);
+        $this->assertMatchesRegularExpression('~<a href="/contact"[^>]*border-primary~', $html);
+        $this->assertMatchesRegularExpression('~<a href="/rules"[^>]*underline~', $html);
+        $this->assertDoesNotMatchRegularExpression('~<a href="/contact"[^>]*target=~', $html);
+    }
+
+    public function test_a_collection_can_show_only_some_tags(): void
+    {
+        $this->partners(2);
+        $partners = $this->partnersCollection();
+        $tag = $partners->tags()->create(['name' => 'Discounts']);
+        $partners->entries()->where('slug', 'partner-2')->sole()->tags()->attach($tag);
+        $this->page('Discounts', 'discounts', [$this->collection('none', perPage: 12, tags: [$tag->id])]);
+
+        $this->get('/discounts')->assertSee('Partner 2')->assertDontSee('Partner 1');
+    }
+
+    public function test_an_entry_has_its_own_page(): void
+    {
+        $logo = $this->media();
+        $partners = $this->partnersCollection();
+        $entry = $partners->entries()->create(['title' => 'Time Travels', 'status' => PageStatus::Published, 'image_id' => $logo->id, 'date' => '2026-12-01', 'content' => [
+            ['type' => 'rich_text', 'data' => ['body' => '<p>Discounts on <strong>bus</strong> tickets.</p><script>alert(1)</script>']],
+            ['type' => 'buttons', 'data' => ['buttons' => [['label' => 'Book a ticket', 'url' => 'https://timetravels.cz'], ['label' => 'Bad', 'url' => 'javascript:alert(1)']]]],
+        ]]);
+        $entry->tags()->attach($partners->tags()->create(['name' => 'Travel']));
+        $twin = $partners->entries()->create(['title' => 'Time Travels']);
+
+        $this->assertSame(['time-travels', 'time-travels-2'], [$entry->slug, $twin->slug]);
 
         $this->get('/partners/time-travels')
             ->assertOk()
             ->assertSee('<title>Time Travels | ', false)
             ->assertSee('<link rel="canonical" href="https://esn.test/partners/time-travels">', false)
-            ->assertSee(['Travel', '<strong>bus</strong>', 'href="https://timetravels.cz"', 'Book a ticket'], false)
-            ->assertDontSee('<script>alert(1)</script>', false)
-            ->assertDontSee('Edit partner');
+            ->assertSee('<meta name="description" content="Discounts on bus tickets.">', false)
+            ->assertSee(['media/team.webp', 'Travel', '<strong>bus</strong>', 'href="https://timetravels.cz"', 'Book a ticket'], false)
+            ->assertDontSee('alert(1)', false)
+            // Partners are ordered by hand: a leftover date is not shown.
+            ->assertDontSee('1 December 2026');
         $this->get('/partners/unknown')->assertNotFound();
+        $this->get('/board/time-travels')->assertNotFound();
+        $this->get('/partners')->assertNotFound();
+
+        $partners->update(['order_by' => 'date']);
+        $this->get('/partners/time-travels')->assertSee('1 December 2026');
     }
 
-    public function test_draft_partners_are_hidden_from_visitors_and_previewed_by_admins(): void
+    public function test_draft_entries_are_hidden_from_visitors_and_previewed_by_admins(): void
     {
-        Partner::query()->create(['name' => 'Coming Soon', 'status' => PageStatus::Draft]);
-        Partner::query()->create(['name' => 'Time Travels']);
+        $partners = $this->partnersCollection();
+        $partners->entries()->create(['title' => 'Coming Soon']);
+        $this->partners(1);
         $this->page('Partners', 'partners', [$this->collection('none', perPage: 10)]);
 
-        $this->get('/partners')->assertSee('Time Travels')->assertDontSee('Coming Soon');
+        $this->get('/partners')->assertSee('Partner 1')->assertDontSee('Coming Soon');
         $this->get('/partners/coming-soon')->assertNotFound();
 
         $this->actingAs(new EnvAdmin('admin', Hash::make('secret')), 'pulsar')
             ->get('/partners/coming-soon')
             ->assertOk()
-            ->assertSee(['Draft preview', 'Coming Soon'])
+            ->assertSee(['Draft preview', 'Coming Soon', "/admin/collections/{$partners->id}/entries/"])
             ->assertSee('<meta name="robots" content="noindex, nofollow">', false)
             ->assertHeader('X-Robots-Tag', 'noindex');
     }
@@ -204,18 +250,24 @@ class PageFrontendTest extends TestCase
         ]));
     }
 
+    private function partnersCollection(): ContentCollection
+    {
+        return ContentCollection::query()->firstOrCreate(['prefix' => 'partners'], ['name' => 'Partners']);
+    }
+
     private function partners(int $count): void
     {
         foreach (range(1, $count) as $number) {
-            Partner::query()->create(['name' => "Partner {$number}", 'sort' => $number, 'links' => [['label' => 'Website', 'url' => "https://partner{$number}.cz"]]]);
+            $this->partnersCollection()->entries()->create(['title' => "Partner {$number}", 'status' => PageStatus::Published]);
         }
     }
 
     /**
+     * @param  list<int>  $tags
      * @return array{type: string, data: array<string, mixed>}
      */
-    private function collection(string $paging, int $perPage, string $layout = 'cards'): array
+    private function collection(string $paging, int $perPage, string $template = 'cards', array $tags = []): array
     {
-        return ['type' => 'collection', 'data' => ['source' => 'partners', 'partners' => ['categories' => [], 'layout' => $layout], 'per_page' => $perPage, 'paging' => $paging]];
+        return ['type' => 'collection', 'data' => ['collection' => $this->partnersCollection()->id, 'tags' => $tags, 'template' => $template, 'per_page' => $perPage, 'paging' => $paging]];
     }
 }

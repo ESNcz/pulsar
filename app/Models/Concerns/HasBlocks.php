@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models\Concerns;
+
+use App\Filament\Blocks\RichTextBlock;
+use App\Filament\Blocks\TextImageBlock;
+
+/**
+ * Content built from page blocks (the "content" column) with optional SEO overrides ("seo"): pages and collection
+ * entries.
+ *
+ * @property bool $show_title
+ * @property list<array{type: string, data: array<string, mixed>}>|null $content
+ * @property array<string, mixed>|null $seo
+ */
+trait HasBlocks
+{
+    public function initializeHasBlocks(): void
+    {
+        $this->mergeCasts(['show_title' => 'boolean', 'content' => 'array', 'seo' => 'array']);
+    }
+
+    /**
+     * HTML of all text in the blocks (rich text, text and image), in order.
+     */
+    public function contentHtml(): string
+    {
+        return collect($this->content ?? [])
+            ->whereIn('type', [RichTextBlock::NAME, TextImageBlock::NAME])
+            ->map(fn (array $block): string => (string) ($block['data']['body'] ?? ''))
+            ->implode("\n");
+    }
+
+    public function seoValue(string $key): mixed
+    {
+        $value = $this->seo[$key] ?? null;
+
+        return blank($value) ? null : $value;
+    }
+}

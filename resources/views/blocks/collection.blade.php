@@ -1,18 +1,21 @@
 {{--
-    A list of a content type (App\Support\Collections). The items come from App\Support\Pages\PageBlocks; each source
-    has its own view in resources/views/collections. "Load more" is a plain link to the next page that
+    A list of the entries of a collection. They come from App\Support\Pages\PageBlocks; each template (logos, cards,
+    list) has its own view in resources/views/collections. "Load more" is a plain link to the next page that
     resources/js/site/collections.js turns into an in-place load.
     @var string $id
-    @var string $source e.g. partners
-    @var array $options the source's options
-    @var \Illuminate\Support\Collection $items
+    @var string $template logos | cards | list
+    @var \Illuminate\Support\Collection<int, \App\Models\CollectionEntry> $items
     @var \Illuminate\Pagination\LengthAwarePaginator|null $paginator
     @var string|null $next_url "Load more"
 --}}
 {{-- The id lets "Load more" find this block in the next page's HTML. --}}
 <section id="{{ $id }}" class="site-container" data-collection>
     <div data-collection-items>
-        @include('collections.'.$source, ['items' => $items, 'options' => $options])
+        @if ($items->isEmpty())
+            <p class="text-muted">Nothing here yet.</p>
+        @else
+            @include('collections.'.$template, ['items' => $items])
+        @endif
     </div>
 
     @if ($paginator && $paginator->hasPages())

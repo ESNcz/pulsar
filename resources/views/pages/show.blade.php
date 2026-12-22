@@ -8,11 +8,5 @@
     @var string|null $editUrl
 --}}
 <x-site.page :seo="$seo" :title="$page->title" :preview="$isPreview" :edit-url="$editUrl" :hide-title="$isHomepage || ! $page->show_title">
-    @if ($blocks !== [])
-        <div class="flex flex-col gap-12 py-12 md:gap-16 md:py-16">
-            @foreach ($blocks as $block)
-                @include('blocks.'.str_replace('_', '-', $block['type']), $block['data'])
-            @endforeach
-        </div>
-    @endif
+    <x-site.blocks :blocks="$blocks" />
 </x-site.page>

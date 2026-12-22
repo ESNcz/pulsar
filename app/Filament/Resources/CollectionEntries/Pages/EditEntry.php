@@ -1,23 +1,24 @@
 <?php
 
-namespace App\Filament\Resources\Partners\Pages;
+namespace App\Filament\Resources\CollectionEntries\Pages;
 
 use App\Filament\Concerns\HasStickyActionBar;
-use App\Filament\Resources\Partners\PartnerResource;
-use App\Models\Partner;
+use App\Filament\Resources\CollectionEntries\CollectionEntryResource;
+use App\Models\CollectionEntry;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
 
 /**
- * @property-read Partner $record
+ * @property-read CollectionEntry $record
  */
-class EditPartner extends EditRecord
+class EditEntry extends EditRecord
 {
     use HasStickyActionBar;
+    use InCollection;
 
-    protected static string $resource = PartnerResource::class;
+    protected static string $resource = CollectionEntryResource::class;
 
     protected function getMoreActions(): array
     {

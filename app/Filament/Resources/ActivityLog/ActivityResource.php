@@ -4,11 +4,12 @@ namespace App\Filament\Resources\ActivityLog;
 
 use App\Filament\Resources\ActivityLog\Pages\ListActivities;
 use App\Models\Activity;
+use App\Models\CollectionEntry;
+use App\Models\CollectionTag;
+use App\Models\ContentCollection;
 use App\Models\Media;
 use App\Models\MediaFolder;
 use App\Models\Page;
-use App\Models\Partner;
-use App\Models\PartnerCategory;
 use App\Models\Setting;
 use BackedEnum;
 use Filament\Actions\ViewAction;
@@ -46,14 +47,18 @@ class ActivityResource extends Resource
 
     protected static ?string $slug = 'settings/activity-log';
 
-    /** @var array<class-string<Model>, string> */
+    /** @var array<string, string> model class => label */
     public const SUBJECT_TYPES = [
         Page::class => 'Page',
-        Partner::class => 'Partner',
-        PartnerCategory::class => 'Partner category',
+        ContentCollection::class => 'Collection',
+        CollectionEntry::class => 'Entry',
+        CollectionTag::class => 'Tag',
         Media::class => 'Media',
         MediaFolder::class => 'Media folder',
         Setting::class => 'Setting',
+        // Entries from before partners became a collection (the classes are gone).
+        'App\Models\Partner' => 'Partner',
+        'App\Models\PartnerCategory' => 'Partner category',
     ];
 
     /** @var array<string, string> */
