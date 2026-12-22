@@ -103,6 +103,19 @@ class PageFrontendTest extends TestCase
         $this->get('/partners?page=4')->assertNotFound();
     }
 
+    public function test_each_collection_on_a_page_pages_on_its_own(): void
+    {
+        $this->partners(5);
+        $this->page('Partners', 'partners', [$this->collection('pages', perPage: 2, layout: 'logos'), $this->collection('pages', perPage: 2)]);
+
+        $html = $this->get('/partners?page2=3')->assertOk()->getContent();
+
+        $this->assertStringContainsString('id="collection-2"', $html);
+        // The first collection stays on its first page; the second shows its third, and its links keep ?page2=.
+        $this->assertMatchesRegularExpression('/id="collection-1".*Partner 1.*id="collection-2".*Partner 5/s', $html);
+        $this->assertStringContainsString('/partners?page2=2"', $html);
+    }
+
     public function test_load_more_keeps_the_loaded_pages(): void
     {
         $this->partners(5);

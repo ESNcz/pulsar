@@ -31,13 +31,17 @@ class PageBlocks
         $media = $this->media($blocks);
         $collectionNumber = 0;
 
+        // A closure with "use (&…)", not fn: an arrow function gets a copy of the counter, so every collection
+        // would be number 1 and they would all page together.
         return $blocks
-            ->map(fn (array $block): ?array => match ($block['type']) {
-                RichTextBlock::NAME => $this->richText($block['data']),
-                ImageBlock::NAME => $this->image($block['data'], $media),
-                TextImageBlock::NAME => $this->textImage($block['data'], $media),
-                CollectionBlock::NAME => $this->collection($block['data'], ++$collectionNumber, $request),
-                default => null,
+            ->map(function (array $block) use ($media, $request, &$collectionNumber): ?array {
+                return match ($block['type']) {
+                    RichTextBlock::NAME => $this->richText($block['data']),
+                    ImageBlock::NAME => $this->image($block['data'], $media),
+                    TextImageBlock::NAME => $this->textImage($block['data'], $media),
+                    CollectionBlock::NAME => $this->collection($block['data'], ++$collectionNumber, $request),
+                    default => null,
+                };
             })
             ->filter()
             ->values()
