@@ -54,7 +54,7 @@ class AdminPanelProvider extends PanelProvider
                 AccountWidget::class,
                 FilamentInfoWidget::class,
             ])
-            // Collections: content types listed on pages with the Collection block (App\Support\Collections).
+            // Collections: one item per collection made in the admin (CollectionResource::getNavigationItems()).
             ->navigationGroups(['Collections', 'Settings'])
             ->navigationItems([
                 // The visitor site's UI kit (docs/design-system.md), open to logged-in admins.

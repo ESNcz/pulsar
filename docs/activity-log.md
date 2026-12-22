@@ -8,7 +8,7 @@ admin. Built on [`spatie/laravel-activitylog`](https://spatie.be/docs/laravel-ac
 
 | Event | Logged for |
 |---|---|
-| Created, Updated, Deleted | pages, partners, partner categories, media (name, title, alt, description, caption, folder), media folders, settings (e.g. SEO) |
+| Created, Updated, Deleted | pages, collections, collection entries, tags, media (name, title, alt, description, caption, folder), media folders, settings (e.g. SEO) |
 | Signed in, Signed out, Failed sign-in | `/admin` (failed: the username tried and the IP – never the password) |
 | Pulsar update | approved or cancelled in Settings → Updates; finished, rolled back or failed (with its update log) |
 | Installed | the setup (`/setup` or `pulsar:install`) |
@@ -19,7 +19,7 @@ admin. Built on [`spatie/laravel-activitylog`](https://spatie.be/docs/laravel-ac
   hold copies of whole pages.
 - **By** is the admin's username, `system` for the scheduler and CLI (updates, commands), `guest` for failed sign-ins.
 - Deleted items keep their name in the log.
-- Links between partners and categories (adding a partner to a category) are not logged.
+- Which tags an entry has (adding or removing a tag) is not logged.
 - If writing a log entry fails, signing in, updates and the setup still go on; the error goes to `storage/logs`.
 
 ## Retention

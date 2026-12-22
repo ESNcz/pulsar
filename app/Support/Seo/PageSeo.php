@@ -5,9 +5,9 @@ namespace App\Support\Seo;
 use App\Filament\Blocks\ImageBlock;
 use App\Filament\Blocks\RichTextBlock;
 use App\Filament\Blocks\TextImageBlock;
+use App\Models\CollectionEntry;
 use App\Models\Media;
 use App\Models\Page;
-use App\Models\Partner;
 use App\Support\Navigation\Homepage;
 use App\Support\Organisation;
 use App\Support\Pages\PageBlocks;
@@ -15,7 +15,7 @@ use App\Support\SiteSettings;
 use Illuminate\Support\Str;
 
 /**
- * Final meta tags for a page. Each value comes from the first of:
+ * Final meta tags for a page or a collection entry. Each value comes from the first of:
  * the page's SEO field → something derived from the page → the site default
  * (Settings → SEO) → the organisation's data (name, logo, X handle).
  * The site name is always the organisation's name, e.g. "ESN Czech Republic".
@@ -44,11 +44,12 @@ class PageSeo
      *     theme_color: string,
      * }
      */
-    public function for(Page $page): array
+    public function for(Page|CollectionEntry $page): array
     {
         $site = $this->settings->group('seo');
 
         $image = $this->imageUrl($page->seoValue('image_id'))
+            ?? $this->absoluteOrNull($page instanceof CollectionEntry ? $page->image?->url : null)
             ?? $this->absoluteOrNull($this->firstImageSrc($page))
             ?? $this->imageUrl($site['image_id'] ?? null);
         $logo = $image === null ? $this->organisation->logoUrl() : null;
@@ -61,8 +62,7 @@ class PageSeo
                 noindex: (bool) $page->seoValue('noindex') || (bool) ($site['noindex'] ?? false),
                 nofollow: (bool) $page->seoValue('nofollow') || (bool) ($site['nofollow'] ?? false),
             ),
-            // The homepage's address is "/" (its own slug redirects there).
-            'canonical' => $this->absolute(Homepage::current()->is($page) ? '/' : $page->slug),
+            'canonical' => $this->absolute($this->path($page)),
             'image' => $image ?? $logo,
             'site_name' => $this->organisation->name(),
             'og_type' => 'website',
@@ -74,38 +74,11 @@ class PageSeo
     }
 
     /**
-     * Meta tags of a partner's page: its name, the start of its description and its logo; the rest as for pages
-     * (site defaults, organisation).
-     *
-     * @return array{title: string, description: ?string, keywords: ?string, robots: string, canonical: string, image: ?string, site_name: string, og_type: string, twitter_card: string, twitter_site: ?string, theme_color: string}
+     * An entry's summary, else the first ~160 characters of the text, tags stripped, cut at a word.
      */
-    public function forPartner(Partner $partner): array
+    public function describe(Page|CollectionEntry $page): ?string
     {
-        $site = $this->settings->group('seo');
-        $image = $partner->logo === null ? null : $this->absolute((string) $partner->logo->url);
-        $image ??= $this->imageUrl($site['image_id'] ?? null);
-
-        return [
-            'title' => $partner->name.' | '.$this->organisation->name(),
-            'description' => self::excerpt($partner->description) ?? ($site['description'] ?? null),
-            'keywords' => $site['keywords'] ?? null,
-            'robots' => $this->robots(noindex: (bool) ($site['noindex'] ?? false), nofollow: (bool) ($site['nofollow'] ?? false)),
-            'canonical' => $this->absolute('partners/'.$partner->slug),
-            'image' => $image ?? $this->organisation->logoUrl(),
-            'site_name' => $this->organisation->name(),
-            'og_type' => 'website',
-            'twitter_card' => 'summary',
-            'twitter_site' => $this->organisation->twitterHandle(),
-            'theme_color' => self::THEME_COLOR,
-        ];
-    }
-
-    /**
-     * First ~160 characters of the page text, tags stripped, cut at a word.
-     */
-    public function describe(Page $page): ?string
-    {
-        return self::excerpt($page->contentHtml());
+        return $page instanceof CollectionEntry ? $page->excerpt() : self::excerpt($page->contentHtml());
     }
 
     /**
@@ -123,7 +96,7 @@ class PageSeo
      * The first image of the page, in block order: an image block, the image of a text and image block, or an image
      * inside rich text (library images keep their URL there).
      */
-    public function firstImageSrc(Page $page): ?string
+    public function firstImageSrc(Page|CollectionEntry $page): ?string
     {
         foreach ($page->content ?? [] as $block) {
             $data = $block['data'];
@@ -142,6 +115,18 @@ class PageSeo
         }
 
         return null;
+    }
+
+    /**
+     * The homepage's address is "/" (its own slug redirects there).
+     */
+    private function path(Page|CollectionEntry $page): string
+    {
+        return match (true) {
+            $page instanceof CollectionEntry => $page->path(),
+            Homepage::current()->is($page) => '/',
+            default => $page->slug,
+        };
     }
 
     private function robots(bool $noindex, bool $nofollow): string

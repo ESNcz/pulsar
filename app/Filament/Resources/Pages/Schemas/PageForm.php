@@ -31,9 +31,7 @@ class PageForm
                 Section::make('Content')
                     ->schema([
                         self::titleField(),
-                        Toggle::make('show_title')
-                            ->label('Show the title on the page')
-                            ->default(true)
+                        self::showTitleToggle()
                             ->helperText('Off: the page starts with its first block; the title stays for search results, the browser tab and screen readers. The homepage never shows it.'),
                         PageBlocks::field(),
                     ])
@@ -51,7 +49,7 @@ class PageForm
             ->columns(['lg' => 3]);
     }
 
-    private static function titleField(): TextInput
+    public static function titleField(): TextInput
     {
         return TextInput::make('title')
             ->required()
@@ -63,6 +61,14 @@ class PageForm
                     $set('slug', Str::slug((string) $state));
                 }
             });
+    }
+
+    public static function showTitleToggle(): Toggle
+    {
+        return Toggle::make('show_title')
+            ->label('Show the title on the page')
+            ->default(true)
+            ->helperText('Off: the title stays for lists, search results, the browser tab and screen readers.');
     }
 
     /**
@@ -141,7 +147,7 @@ class PageForm
             ->hintIcon(Heroicon::InformationCircle, tooltip: 'The page address. Filled from the title; changing it later breaks links shared before.');
     }
 
-    private static function seoSection(): Section
+    public static function seoSection(): Section
     {
         return Section::make('SEO')
             ->description('Optional. Empty fields use the page content or the site defaults (Settings → SEO).')

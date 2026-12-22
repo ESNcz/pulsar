@@ -28,9 +28,9 @@ class ErrorPagesTest extends TestCase
     public function test_every_client_error_uses_the_one_4xx_page(): void
     {
         $this->withoutVite();
-        Route::get('/session/expired', fn () => abort(419));
+        Route::get('/session/expired/now', fn () => abort(419));
 
-        $this->get('/session/expired')->assertStatus(419)->assertSee(['Page expired', 'Error 419'])->assertSee('data-site-header', false);
+        $this->get('/session/expired/now')->assertStatus(419)->assertSee(['Page expired', 'Error 419'])->assertSee('data-site-header', false);
     }
 
     public function test_a_404_still_renders_when_the_database_is_down(): void

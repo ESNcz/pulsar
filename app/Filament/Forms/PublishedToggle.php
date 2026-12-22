@@ -7,7 +7,7 @@ use Filament\Forms\Components\Toggle;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The "status" column (draft/published) as an on/off switch – pages and partners (App\Models\Concerns\HasPublishStatus).
+ * The "status" column (draft/published) as an on/off switch – pages and collection entries (App\Models\Concerns\HasPublishStatus).
  */
 class PublishedToggle
 {

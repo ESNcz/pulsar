@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Draft or published (the "status" column): drafts are hidden from visitors; a logged-in admin sees them as a
- * preview (App\Http\Controllers\Concerns\ShowsDrafts). Used by pages and partners.
+ * preview (App\Http\Controllers\Concerns\ShowsDrafts). Used by pages and collection entries.
  *
  * @property PageStatus $status
  */

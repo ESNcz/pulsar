@@ -113,7 +113,8 @@ In this order:
   categories, logos or cards layout) with items per page and page numbers / "Load more" / first page only. Sources
   are classes in code (`App\Support\Collections`), so News etc. can follow; rendering is Phase 3
 
-Not planned for now: content types defined in the admin (types stay in code), gallery, button and embed blocks.
+Not planned for now: gallery and embed blocks. (Content types defined in the admin and a Buttons block were also left
+out here; both came in Phase 3, "Collections made in the admin".)
 
 ## Phase 3 – Frontend
 - Tailwind 4 with Blade components; small plain JavaScript where needed (Livewire + Alpine only if a part needs it)
@@ -131,7 +132,68 @@ Not planned for now: content types defined in the admin (types stay in code), ga
   (e.g. ESN Czech Republic) and ESNcard.org, social links (Facebook, Instagram, …)
 - [x] Blocks: rich text, image, text and image, collection (Partners as logos or cards; page numbers or "Load more" that
   also updates `?page=` – no infinite scroll, so the footer stays reachable)
+- [x] Collections made in the admin (spec below)
 - Sitemap, redirects from old Satellite URLs
+
+### Collections made in the admin (done)
+Editors create their own collections (Partners, Board, Projects, News, …) instead of each type being written in code.
+Every entry is built from the same blocks as a page. This replaces the Partner models, admin and views and the
+`CollectionSource` classes. How it works: `docs/content.md`.
+
+**Collection** (table `collections`)
+- Name ("Partners"), URL prefix ("partners"), order of entries (by hand, by date with the newest first, or alphabetically)
+- Prefix: one lowercase segment, unique among collections, not in `Page::RESERVED_SLUGS`; locked once the collection
+  has entries, so links do not break
+- A page may have the same address as a prefix: the page `/partners` is the overview (with a Collection block), the
+  entries are at `/partners/{slug}`. Without such a page `/partners` is a 404; there is no automatic overview
+- Can only be deleted when empty
+
+**Entry** (table `collection_entries`)
+- Title (required: needed for the address, the admin list and SEO) with the "Show the title on the page" switch
+- Slug (unique within the collection), status (draft / published, same preview as pages), sort
+- Optional: image (media library), summary (plain text for cards and the meta description; empty = start of the first
+  rich text), tags, date (only in collections ordered by date; does not schedule publishing)
+- Content (the page blocks) and SEO (same fields and fallbacks as pages; the entry's image comes before images in the
+  content)
+- Entries are not in the Pages list and not in the navigation's page choice
+
+**Tags** (table `collection_tags`, pivot `collection_entry_tag`)
+- Belong to one collection; name and order; ESN colour by order, as partner categories now
+
+**Blocks**
+- New Buttons block: rows of label + URL + type (solid, outline, text link). Replaces the partners' links; also available on pages
+- Collection block: collection, tags (empty = all), template, items per page (a number; multiples of 12 fill whole
+  rows at every screen size) and paging as now
+- Templates (in code, the same for every collection) differ only in how image, title, tags and summary are shown:
+  - Logos: image and title
+  - Cards: image, title, two lines of the summary, "More"
+  - List: one entry per row with image, title, tags, date and summary
+- The entry's own page has one layout for all collections: image, title, tags and date on top, then its blocks
+
+**Admin**
+- "Collections" menu group: one item per collection (its entries) by name, and "Manage collections" for names, prefixes and tags
+- Shares the page form's parts (blocks, status, SEO, sticky action bar); changes go to the activity log
+
+**Moving the existing partners** (migration, tested on MariaDB and PostgreSQL)
+- Runs only when there are partners, partner categories or Collection blocks listing them; a fresh install starts
+  without collections
+- Creates "Partners" with the prefix `partners`, ordered by hand. Name → title, logo → image, categories → tags,
+  description → Rich text block, links → Buttons block; slug, status and order stay, so `/partners/{slug}` keeps working
+- Collection blocks in pages are changed to the new collection and tags
+- The old tables stay for one release as a safety net and are dropped in the next; rolling back restores the blocks
+
+**Order of work**
+- [x] Tables, models, entry pages for visitors
+- [x] Admin: collections, tags, entries; Buttons block
+- [x] Collection block with templates
+- [x] Partners migration, then remove the old partner code
+- [x] Tests, `docs/content.md`, `docs/design-system.md`
+
+**Next release**
+- [ ] Drop the old partner tables (`partners`, `partner_categories`, `partner_partner_category`)
+
+**Not included:** events (start and end time, upcoming / past), custom fields per collection, scheduled publishing,
+templates made in the admin, redirects when an address changes.
 
 ## Phase 4 – Release v1.0.0
 - [ ] Licence (`composer.json` still says `proprietary` while the repo is public)

@@ -1,6 +1,6 @@
 # Content: pages, navigation, collections and SEO
 
-How editors build pages, menus and partners in `/admin` and where each page's meta tags come from.
+How editors build pages, menus and collections in `/admin` and where each page's meta tags come from.
 
 ## Pages (`/admin/pages`)
 
@@ -11,8 +11,8 @@ How editors build pages, menus and partners in `/admin` and where each page's me
   title stays for search results, the browser tab and screen readers. The homepage never shows it.
 - **Published** switch (right column, with the URL): off = draft, hidden from visitors (a 404). A logged-in admin
   can open a draft at its address: **Preview** (in the edit page's "More" menu and in the pages list; "View page" once
-  published) shows it with a "Draft preview" bar and an "Edit" link, never indexed (`noindex`) or cached. Pages and partners
-  share this (`HasPublishStatus`, `ShowsDrafts`, the `<x-site.page>` frame).
+  published) shows it with a "Draft preview" bar and an "Edit" link, never indexed (`noindex`) or cached. Pages and
+  collection entries share this (`HasPublishStatus`, `ShowsDrafts`, the `<x-site.page>` frame).
 - **Blocks** (like a Strapi 5 dynamic zone): a new page starts empty. "Add a block" opens a modal with the block
   types in collapsible categories, as cards (icon, name, description); picking one adds it at the end.
   Each block is a collapsible card labelled with its type and the start of its text ("Rich text · Welcome to …"),
@@ -68,53 +68,75 @@ to an **external URL**, can open in a new tab, and sits at the top level or unde
   new tab, children) – the Phase 3 frontend renders it; `Homepage::current()` holds the start page
   (setting `site.homepage_id`).
 
-## Collections
+## Collections (`/admin/collections`)
 
-Content types listed on pages with the **Collection** block, grouped under **Collections** in the admin menu. Today:
-Partners; later e.g. News.
+A collection is a list of similar things with their own pages: Partners, Board, Projects, News … Editors make them in
+the admin; no code is needed for a new one. A new site starts without any.
 
-**Collection block** (picker category "Collections"): **Show** (the source, e.g. Partners), the source's own options,
-**Items per page** (1–100) and **More items** – page numbers, a "Load more" button, or the first page only. Stored as
-`{source, <source key>: {…options}, per_page, paging}`; the options sit under the source's key, so switching the source
-back keeps them. The block's title summarises it ("Collection · Partners: ESNcard discounts") and the form shows how
-many items match.
+The **Collections** menu group has one item per collection (its entries), by name, and **Manage collections** for the collections
+themselves:
+
+- **Name** and **URL prefix** (filled from the name): entries are at `/{prefix}/{slug}`. The prefix follows the same
+  rules as page URLs, is used by one collection only, and is locked while the collection has entries, so links to them
+  keep working. A page may have the same address: the page `/partners` with a Collection block is the overview of the
+  entries at `/partners/…`. Without such a page `/partners` is a 404.
+- **Order of entries**: by hand ("Change order" above the list, then drag and drop; new ones
+  at the end), by date (newest first) or
+  alphabetically by title.
+- **Tags**: belong to this collection; drag to order. On the website each tag has an ESN colour by its place in the
+  order (green, cyan, magenta, orange, dark blue, then again). Deleting a tag keeps its entries.
+- Only an empty collection can be deleted. Collection blocks that listed it then show nothing.
+
+### Entries
+
+An entry is built like a page: title, "Show the title on the page", **Published** switch with preview, blocks and SEO.
+Its URL has to be free within its collection only. On top of that, all optional:
+
+- **Summary** – plain text of any length: in full at the top of the entry's page, its start in lists and search results.
+  Empty: they use the start of the text.
+- **Image** – a logo, portrait or photo from the media library (deleting the file leaves the entry without one). The "⋮"
+  menu next to "Image" has **Replace** and **Remove** (the file stays in the library); both apply on Save. (Curator
+  hides its own button once a single-file field is filled; for other media fields with a visible label, e.g. the SEO
+  share image, `AppServiceProvider` adds a "Replace" link at the top right of the field.)
+- **Tags** – any number; "+" adds a new one to the collection.
+- **Date** – only in collections ordered by date, where it is required and shown on the website. It does not schedule
+  publishing.
+
+The entry's page (`CollectionEntryController`, view `entries/show`) is the same for every collection: title, then the
+image next to date, tags and summary, then the blocks. Entries are not in the pages list or the navigation's page choice.
+
+### Buttons block
+
+**Links → Buttons**: rows of label and link (a web address, `mailto:`, `tel:` or `/page`) and **type** – Solid (the
+main action, with an arrow), Outline or Text link. Other sites open in a new tab. For pages and entries.
+
+### Collection block
+
+**Show** (the collection), **Tags** (only entries with one of these; empty = all), **Template**, **Items per page**
+(1–100; multiples of 12 fill whole rows on every screen size) and **More items** – page numbers, a "Load more" button, or the
+first page only. Stored as `{collection, tags, template, per_page, paging}`. The block's title summarises it
+("Collection · Partners: ESNcard discounts") and the form shows how many published entries match.
+
+| Template | Shows |
+|---|---|
+| Logos | image and title, up to 6 in a row |
+| Cards | image, title, two lines of text, "More" (after the event cards of the design, style 3), up to 4 in a row |
+| List | one entry per row: image, date, title, tags, text |
+
+Every item links to the entry's page. Images sit on white, in boxes of the same height, as many are logos. To add a
+template: a view in `resources/views/collections/` and its name in `CollectionBlock::TEMPLATES`.
 
 On the website the first collection of a page reads `?page=`, the next `?page2=`, … Page numbers link to each page;
 "Load more" is a link to `?page=N+1` that JavaScript (`resources/js/site/collections.js`) loads in place – the address
 changes with it, and `?page=N` shows the first N pages at once, so a reload or a shared link keeps what was loaded (no
 infinite scroll, so the footer stays reachable). A page number past the last one is a 404.
 
-A source is a class implementing `App\Support\Collections\CollectionSource` (key, label, options form, query,
-summary), registered in `Collections::SOURCES`; each source has its own card design in the frontend.
+### Partners from before collections
 
-### Partners (`/admin/partners`, source `partners`)
-
-Block options: **Categories** (only partners in these; empty = all) and **Layout** – Logos (logo and name) or Cards (logo,
-name, two lines of the description, "More"; after the event cards of the design, style 3). Every item links to the partner's page; logos sit
-on white, in boxes of the same height. Partners are listed in their manual order.
-
-- **Name**, **description** (short rich text: bold, italic, links, lists) and **links** (label + URL rows, e.g.
-  "Website", "Discount"; drag to reorder).
-- **Logo** (right column): picked from or uploaded to the media library (`partners.logo_id`; deleting the file
-  leaves the partner without a logo). The "⋮" menu next to "Logo" has **Replace** (opens the media
-  library again) and **Remove** (leaves the partner without a logo; the file stays in the library); both apply on Save.
-  (Curator hides its own button once a single-file field is filled; for other media fields with a visible label, e.g. the
-  SEO share image, `AppServiceProvider` adds a "Replace" link at the top right of the field.)
-- **Published** switch (right column, "Status"): like pages – a draft is hidden from visitors (not in Collection
-  blocks, its page a 404) and previewed by logged-in admins. New partners start as drafts; partners from before
-  the switch were published.
-- **Categories** (right column): optional, any number (`partner_partner_category` table); "+" next to the field
-  adds a new one.
-- **Order**: "Reorder" above the list, then drag and drop (`partners.sort`). New partners go to the end.
-- **Categories** (`/admin/partners/categories`, the "Categories" button on the partners list; not in the menu): name only, edited in a modal,
-  ordered by drag and drop. Deleting a category keeps its partners; they are only removed from it.
-  On the website each category has an ESN colour by its place in the order (green, cyan, magenta, orange, dark blue,
-  then again) – the badges on the partner's page.
-- **Partner's page** (`/partners/{slug}`, `PartnerController`; the same frame as pages, `<x-site.page>`): name, logo on the left, categories and the links as
-  buttons on the right, the whole description below (after the event page of the design, style 3). SEO: "Name |
-  organisation", the start of the description, the logo as share image. **URL** in the form is filled from the name
-  when creating (existing partners got one from their name; a taken one gets "-2"). "View page" in the edit page's
-  "More" menu opens it.
+Until 0.4.x partners had their own admin. The update turns them into a "Partners" collection: the logo becomes the image,
+categories become tags, the description a Rich text block and the links a Buttons block. Addresses, order and status stay.
+Collection blocks that listed partners list the new collection.
+The old tables (`partners`, `partner_categories`, `partner_partner_category`) are kept unused for one release.
 
 ## SEO
 
