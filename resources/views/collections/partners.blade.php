@@ -39,7 +39,7 @@
                             <span class="text-center font-display text-h4 font-semibold text-muted" aria-hidden="true">{{ $partner->name }}</span>
                         @endif
                     </div>
-                    <div class="flex flex-1 flex-col gap-2 p-5">
+                    <div class="flex flex-1 flex-col gap-2 bg-surface-muted p-5">
                         <h3 class="font-display text-h5 font-semibold text-black">
                             <a href="{{ $partner->url() }}" class="after:absolute after:inset-0 focus-visible:outline-none">{{ $partner->name }}</a>
                         </h3>
