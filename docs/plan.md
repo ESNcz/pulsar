@@ -170,7 +170,7 @@ Every entry is built from the same blocks as a page. This replaces the Partner m
   - Logos: image and title
   - Cards: image, title, two lines of the summary, "More"
   - List: one entry per row with image, title, tags, date and summary
-- The entry's own page has one layout for all collections: image, title, tags and date on top, then its blocks
+- The entry's own page has a top in the collection's page layout (standard, logo banner or article), then its blocks
 
 **Admin**
 - "Collections" menu group: one item per collection (its entries) by name, and "Manage collections" for names, prefixes and tags
@@ -193,6 +193,8 @@ Every entry is built from the same blocks as a page. This replaces the Partner m
 
 **Next release**
 - [x] Drop the old partner tables (`partners`, `partner_categories`, `partner_partner_category`)
+
+- [x] Page layout per collection (added after the first release)
 
 **Not included:** events (start and end time, upcoming / past), custom fields per collection, scheduled publishing,
 templates made in the admin, redirects when an address changes.

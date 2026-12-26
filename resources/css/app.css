@@ -156,6 +156,18 @@
     @apply text-eyebrow font-bold uppercase;
   }
 
+  /* Entries with a centred top (logo banner, article): text, narrow images and buttons in one centred column */
+  .blocks-centred {
+    & .site-container > .prose-site,
+    & .site-container > figure {
+      @apply mx-auto;
+    }
+    & .site-buttons {
+      /* the text column (max-w-3xl) plus the container's side padding */
+      @apply max-w-[52rem];
+    }
+  }
+
   /* Rich text from the editor (rich text, text and image blocks) */
   .prose-site {
     @apply max-w-3xl text-body text-black;

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Collections;
 
 use App\Enums\CollectionOrder;
+use App\Enums\EntryLayout;
 use App\Filament\Resources\CollectionEntries\CollectionEntryResource;
 use App\Filament\Resources\Collections\Pages\CreateCollection;
 use App\Filament\Resources\Collections\Pages\EditCollection;
@@ -13,6 +14,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
@@ -121,6 +123,12 @@ class CollectionResource extends Resource
                             ->inline()
                             ->required()
                             ->helperText('By date (e.g. News): every entry has a date, shown on the website.'),
+                        Radio::make('layout')
+                            ->label('Page layout')
+                            ->options(EntryLayout::class)
+                            ->default(EntryLayout::Standard)
+                            ->required()
+                            ->helperText('How the top of every entry\'s page looks. The blocks of the entry follow below it.'),
                     ])
                     ->columnSpan(['lg' => 2]),
                 Section::make('Tags')

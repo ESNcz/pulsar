@@ -94,7 +94,8 @@ either, or people who have it installed would see other headings than visitors.
 | `<x-site.badge>` | Category / tag label in an ESN colour (text colour follows the contrast rule). |
 | `<x-site.card>` | Image, badge, title, meta, text, "Read more"; the whole card is the link. Used by the styleguide; the Collection block has its own templates (`resources/views/collections`). |
 | `<x-site.blocks>` | The blocks of a page or a collection entry, top to bottom. |
-| `<x-site.tags>` | An entry's tags as badges. |
+| `<x-site.page-title>` | The page title as `<h1>` with the dark blue bar. |
+| `<x-site.tags>` | An entry's tags as badges; `on-dark`: white outlines on dark blue. |
 | `.prose-site` | Styles for rich text from the editor (headings, lists with nesting, links, quotes, tables, images). |
 
 ## Navigation (header)

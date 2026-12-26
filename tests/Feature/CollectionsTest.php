@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Auth\EnvAdmin;
+use App\Enums\EntryLayout;
 use App\Enums\PageStatus;
 use App\Filament\Blocks\CollectionBlock;
 use App\Filament\Resources\CollectionEntries\Pages\CreateEntry;
@@ -42,13 +43,14 @@ class CollectionsTest extends TestCase
     public function test_a_collection_is_created_with_tags_and_gets_its_own_menu_item(): void
     {
         Livewire::test(CreateCollection::class)
-            ->fillForm(['name' => 'Partners', 'prefix' => 'partners', 'tags' => [['name' => 'Discounts'], ['name' => 'Sponsors']]])
+            ->fillForm(['name' => 'Partners', 'prefix' => 'partners', 'layout' => 'logo_banner', 'tags' => [['name' => 'Discounts'], ['name' => 'Sponsors']]])
             ->call('create')
             ->assertHasNoFormErrors();
 
         $partners = ContentCollection::query()->sole();
         $news = $this->collection('News', 'date');
         $this->assertSame(['Discounts', 'Sponsors'], $partners->tags->pluck('name')->all());
+        $this->assertSame([EntryLayout::LogoBanner, EntryLayout::Standard], [$partners->layout, $news->refresh()->layout]);
 
         $this->get("/admin/collections/{$partners->id}/entries")->assertOk()->assertSee('Tags and settings');
 
