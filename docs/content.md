@@ -31,6 +31,9 @@ How editors build pages, menus and collections in `/admin` and where each page's
   The page's description (SEO) uses the text of all text blocks; its share image is the first image in block order.
   New block types: a class with `make(): Block` and `NAME`, `LABEL`, `DESCRIPTION`, `ICON` constants in `app/Filament/Blocks/`, listed under its
   category in `PageBlocks::blocks()`; its name is stored as the block `type` in `pages.content`.
+- **Deleted images**: deleting a file in the media library removes it from the server for good. Pages keep working: an
+  Image block disappears with its caption, a Text and image block or an entry stays without the image, and an image
+  inside rich text is left out (`PageBlocks::isDeletedImage()`; the text only stores the file's address).
 - **Navigation** (collapsed unless the page is in a menu) – see below.
 - **SEO** (collapsed, optional) – see below.
 - **On the website** (`PageController`): published pages at `/{slug}`, the homepage at `/` (its own `/{slug}`

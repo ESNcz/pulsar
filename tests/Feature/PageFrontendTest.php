@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Support\Navigation\Homepage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PageFrontendTest extends TestCase
@@ -147,6 +148,32 @@ class PageFrontendTest extends TestCase
         $entry->update(['summary' => str_repeat("Cheap trips\n", 50).'The very end']);
         $this->get('/cards')->assertSee('Cheap trips Cheap trips')->assertDontSee('The very end');
         $this->get('/partners/time-travels')->assertSee('The very end')->assertSee('<meta name="description" content="Cheap trips Cheap trips', false);
+    }
+
+    public function test_images_deleted_from_the_library_leave_the_text(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('media/team.webp', 'image');
+        Storage::disk('public')->put('media/old photo.webp', 'image');
+        $media = $this->media();
+        $this->page('Trips', 'trips', [['type' => 'rich_text', 'data' => ['body' => '<p>Our trips</p>'
+            .'<p><a href="/team"><img src="/storage/media/team.webp"></a></p>'
+            .'<p><img src="/storage/media/old%20photo.webp"></p>'
+            .'<p><img src="https://elsewhere.example/storage/media/gone.webp"></p>']]]);
+
+        $this->get('/trips')
+            ->assertSee(['src="/storage/media/team.webp"', 'old%20photo.webp', 'https://elsewhere.example/storage/media/gone.webp'], false)
+            ->assertSee('<meta property="og:image" content="https://esn.test/storage/media/team.webp">', false);
+
+        $media->delete();
+
+        $this->get('/trips')
+            ->assertOk()
+            ->assertSee('Our trips')
+            ->assertDontSee('team.webp', false)
+            ->assertDontSee('href="/team"', false)
+            ->assertSee(['src="/storage/media/old%20photo.webp"', 'src="https://elsewhere.example/storage/media/gone.webp"'], false)
+            ->assertSee('<meta property="og:image" content="https://esn.test/storage/media/old%20photo.webp">', false);
     }
 
     public function test_buttons_have_the_look_of_their_type(): void

@@ -13,6 +13,7 @@ use App\Models\Page;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -59,12 +60,65 @@ class PageBlocks
     }
 
     /**
+     * An image in rich text whose file was deleted from the media library: the text only has the file's address
+     * (/storage/…). Images from other sites are never missing here.
+     */
+    public static function isDeletedImage(string $src): bool
+    {
+        $path = self::storagePath($src);
+
+        return $path !== null && ! rescue(fn (): bool => Storage::disk('public')->exists($path), false, report: false);
+    }
+
+    /**
+     * The path on the public disk of a file on this site ("/storage/photo.webp" → "photo.webp"), null for other addresses.
+     */
+    public static function storagePath(string $src): ?string
+    {
+        $url = parse_url($src);
+
+        if (! is_array($url) || ! in_array($url['host'] ?? null, [null, request()->getHost(), parse_url((string) config('app.url'), PHP_URL_HOST)], true)) {
+            return null;
+        }
+
+        $path = rawurldecode($url['path'] ?? '');
+
+        return str_starts_with($path, '/storage/') ? Str::after($path, '/storage/') : null;
+    }
+
+    /**
+     * The addresses of all images in rich text, in order.
+     *
+     * @return list<string>
+     */
+    public static function imageSources(string $html): array
+    {
+        preg_match_all('/<img\b[^>]*\bsrc="([^"]+)"/i', $html, $matches);
+
+        return array_map(fn (string $src): string => html_entity_decode($src), $matches[1]);
+    }
+
+    /**
+     * Without images whose file was deleted, and without links that had nothing but such an image in them.
+     */
+    private static function withoutDeletedImages(string $html): string
+    {
+        $kept = (string) preg_replace_callback(
+            '/<img\b[^>]*\bsrc="([^"]*)"[^>]*>/i',
+            fn (array $image): string => self::isDeletedImage(html_entity_decode($image[1])) ? '' : $image[0],
+            $html,
+        );
+
+        return $kept === $html ? $html : (string) preg_replace('~<a\b[^>]*>\s*</a>~i', '', $kept);
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      * @return array{type: string, data: array<string, mixed>}|null
      */
     private function richText(array $data): ?array
     {
-        $body = self::html(is_string($data['body'] ?? null) ? $data['body'] : null);
+        $body = self::withoutDeletedImages(self::html(is_string($data['body'] ?? null) ? $data['body'] : null));
 
         return trim(strip_tags($body, '<img><table>')) === '' ? null : ['type' => RichTextBlock::NAME, 'data' => ['body' => $body]];
     }

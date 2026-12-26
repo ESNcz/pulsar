@@ -107,7 +107,7 @@ class PageSeo
 
     /**
      * The first image of the page, in block order: an image block, the image of a text and image block, or an image
-     * inside rich text (library images keep their URL there).
+     * inside rich text (library images keep their URL there). Deleted images are skipped.
      */
     public function firstImageSrc(Page|CollectionEntry $page): ?string
     {
@@ -116,9 +116,7 @@ class PageSeo
 
             $src = match ($block['type']) {
                 ImageBlock::NAME, TextImageBlock::NAME => ImageBlock::media($data['image_id'] ?? null)?->url,
-                RichTextBlock::NAME => preg_match('/<img\b[^>]*\bsrc="([^"]+)"/i', (string) ($data['body'] ?? ''), $match)
-                    ? html_entity_decode($match[1])
-                    : null,
+                RichTextBlock::NAME => $this->firstImageIn((string) ($data['body'] ?? '')),
                 default => null,
             };
 
@@ -128,6 +126,11 @@ class PageSeo
         }
 
         return null;
+    }
+
+    private function firstImageIn(string $html): ?string
+    {
+        return collect(PageBlocks::imageSources($html))->first(fn (string $src): bool => ! PageBlocks::isDeletedImage($src));
     }
 
     /**
