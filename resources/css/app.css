@@ -11,7 +11,7 @@
 @theme {
   /* Fonts (vite.config.js self-hosts them) */
   --font-sans: 'Lato', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
-  --font-display: 'Kelson Sans', 'Oswald', 'Arial Narrow', ui-sans-serif, sans-serif;
+  --font-display: 'Oswald', 'Arial Narrow', ui-sans-serif, sans-serif;
 
   /* ESN colours (fills, illustrations, accents) */
   --color-esn-cyan: #00aeef;

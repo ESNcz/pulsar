@@ -119,7 +119,7 @@ out here; both came in Phase 3, "Collections made in the admin".)
 ## Phase 3 – Frontend
 - Tailwind 4 with Blade components; small plain JavaScript where needed (Livewire + Alpine only if a part needs it)
 - [x] Design system and UI kit (`docs/design-system.md`, preview at `/styleguide` for admins): ESN colours (text
-  only in black, white and dark blue), Kelson Sans / Lato (self-hosted), header with dropdowns and mobile menu, footer from the
+  only in black, white and dark blue), Oswald / Lato (self-hosted), header with dropdowns and mobile menu, footer from the
   organisation data
 - [x] Error pages: 4xx inside the site frame, 5xx standalone (work without database or built assets, also shown during updates)
 - The ESN website look (ESN visual identity), one theme, same colours everywhere, section logo from the organisation data

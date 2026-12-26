@@ -21,7 +21,7 @@ From the manual:
   legible. That is why the header and the footer are light: section logos are full colour with black text.
 - The ESN star is not used as decoration (no stars in headings, bullets or patterns) and only one logo per view
   area – the header's. The colour stripe stands in as the brand accent.
-- Fonts: Kelson Sans for headings, Lato for text. British English in copy.
+- Fonts: Oswald for headings (replaces Kelson Sans, as the manual allows), Lato for text. British English in copy.
 
 ## Colours
 
@@ -65,10 +65,11 @@ arbitrary pixel values.
 | `text-caption` | 12 / 16px (0.75 / 1rem) | same | Lato – footer bottom line |
 | `text-eyebrow` | 12 / 16px, bold, uppercase, tracked | same | Lato – labels above headings, badges, footer column titles |
 
-`font-display` is `Kelson Sans → Oswald → Arial Narrow`. Lato (400/700/900, italic) and Oswald (500–700) are
+`font-display` is `Oswald → Arial Narrow`. Lato (400/700/900, italic) and Oswald (500–700) are
 downloaded at build time and served by the site (`vite.config.js`, `@fonts`), with `latin-ext` for Czech; no font CDN
-at runtime. Kelson Sans is in the ESN Brand Package but not on a font service; once its files are bundled (local font
-in `vite.config.js`) it replaces Oswald with no other change.
+at runtime. Both are under the SIL Open Font License, so they may be shipped with Pulsar. Kelson Sans, the manual's first
+choice, is not used: its licence does not clearly allow shipping it in a public repository. It is not named in the CSS
+either, or people who have it installed would see other headings than visitors.
 
 ## Layout, shape, depth
 
