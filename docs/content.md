@@ -32,7 +32,7 @@ How editors build pages, menus and collections in `/admin` and where each page's
   New block types: a class with `make(): Block` and `NAME`, `LABEL`, `DESCRIPTION`, `ICON` constants in `app/Filament/Blocks/`, listed under its
   category in `PageBlocks::blocks()`; its name is stored as the block `type` in `pages.content`.
 - **Deleted images**: deleting a file in the media library removes it from the server for good. The delete window lists
-  the pages, entries and settings that use it (`App\Support\MediaUsage`), drafts included. Pages keep working: an
+  the pages, entries and settings that use it, drafts included, with links to edit them (`App\Support\MediaUsage`). Pages keep working: an
   Image block disappears with its caption, a Text and image block or an entry stays without the image, and an image
   inside rich text is left out (`PageBlocks::isDeletedImage()`; the text only stores the file's address).
 - **Renamed or replaced images**: changing a file's name in the media library changes its address; the addresses in rich

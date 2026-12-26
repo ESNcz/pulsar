@@ -50,10 +50,9 @@ class MediaUsageTest extends TestCase
         app(SiteSettings::class)->putGroup('seo', ['image_id' => $photo->id]);
 
         $this->assertSame([
-            'A image (page)', 'B beside text (page)', 'C rich text (page)', 'D crop (page)', 'E share image (page)',
-            'Logo (Partners)', 'Settings → SEO (share image)',
-        ], app(MediaUsage::class)->places(collect([$photo])));
-        $this->assertStringContainsString('E share image (page) and 2 more.', (string) app(MediaUsage::class)->warning(collect([$photo])));
+            'A image' => 'Page', 'B beside text' => 'Page', 'C rich text' => 'Page', 'D crop' => 'Page', 'E share image' => 'Page',
+            'Logo' => 'Partners', 'Settings → SEO' => 'Share image',
+        ], array_column(app(MediaUsage::class)->places(collect([$photo])), 'type', 'title'));
     }
 
     public function test_rich_text_follows_a_renamed_or_replaced_file(): void
@@ -96,22 +95,26 @@ class MediaUsageTest extends TestCase
         $folder = MediaFolder::query()->create(['name' => 'Events']);
         $used = $this->media('used');
         $unused = $this->media('unused');
-        $this->page('Trips', [['type' => 'image', 'data' => ['image_id' => $used->id]]]);
+        $this->page('Trips & <b>fun</b>', [['type' => 'image', 'data' => ['image_id' => $used->id]]]);
+        $partners = ContentCollection::query()->create(['name' => 'Partners', 'prefix' => 'partners']);
+        $entry = $partners->entries()->create(['title' => 'Acme', 'image_id' => $used->id]);
+        $links = ['href="'.url('/admin/pages/'.Page::query()->sole()->id.'/edit').'"', 'Trips &amp; &lt;b&gt;fun&lt;/b&gt;</a>',
+            'href="'.url("/admin/collections/{$partners->id}/entries/{$entry->id}/edit").'"', 'Acme</a>'];
 
-        Livewire::test(EditMedia::class, ['record' => $used->id])->mountAction('delete')->assertMountedActionModalSee('Used on: Trips (page).');
+        Livewire::test(EditMedia::class, ['record' => $used->id])->mountAction('delete')->assertMountedActionModalSee($links, escape: false);
         Livewire::test(EditMedia::class, ['record' => $unused->id])->mountAction('delete')->assertMountedActionModalSee('Not used on the website.');
         Livewire::test(ListMedia::class)
             ->selectTableRecords([$used->id, $unused->id])
             ->mountAction(TestAction::make('delete')->table()->bulk())
-            ->assertMountedActionModalSee('Used on: Trips (page).');
+            ->assertMountedActionModalSee($links, escape: false);
         Livewire::test(CuratorPanel::class, ['settings' => []])
             ->mountAction('destroyItem', ['item' => ['id' => $used->id]])
-            ->assertMountedActionModalSee('Used on: Trips (page).');
+            ->assertMountedActionModalSee($links, escape: false);
 
         $used->update(['folder' => 'Events']);
         Livewire::test(ListMedia::class)
             ->mountAction('deleteFolder', ['folder' => $folder->id])
-            ->assertMountedActionModalSee('Used on: Trips (page).');
+            ->assertMountedActionModalSee($links, escape: false);
     }
 
     /**
