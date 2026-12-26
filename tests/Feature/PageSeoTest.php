@@ -30,6 +30,7 @@ class PageSeoTest extends TestCase
 
     public function test_values_are_derived_from_the_page_then_the_site(): void
     {
+        Storage::disk('public')->put('media/party.webp', 'image');
         $long = str_repeat('Lorem ipsum dolor sit amet. ', 10);
         $page = $this->page("<h2>Welcome</h2><p>{$long}</p><img src=\"/storage/media/party.webp\" alt=\"\">");
 
