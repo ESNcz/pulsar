@@ -22,7 +22,7 @@ return [
     'default_directory' => null,
     'default_visibility' => 'public',
     'features' => [
-        'curations' => true,
+        'curations' => false, // hand-made crops: the website shows only the original images (docs/plan.md, "Photos in fixed shapes")
         'file_swap' => true,
         'directory_restriction' => false,
         'preserve_file_names' => false, // not read by Curator 5 – see AppServiceProvider
