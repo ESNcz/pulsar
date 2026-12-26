@@ -3,11 +3,16 @@
 namespace App\Support;
 
 use App\Filament\Blocks\RichTextBlock;
+use App\Filament\Pages\SeoSettings;
+use App\Filament\Resources\CollectionEntries\CollectionEntryResource;
+use App\Filament\Resources\Pages\PageResource;
 use App\Models\CollectionEntry;
 use App\Models\Media;
 use App\Models\Page;
 use App\Support\Pages\PageBlocks;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\HtmlString;
 
 /**
  * Where files of the media library are used: pages and collection entries (blocks, images inside rich text, an
@@ -15,32 +20,25 @@ use Illuminate\Support\Collection;
  */
 class MediaUsage
 {
-    private const int LISTED = 5;
-
     public function __construct(private readonly SiteSettings $settings) {}
 
     /**
-     * What to say in a delete window, or null when none of the files is used.
+     * What to say in a delete window: the places with links to edit them, or that there are none.
      *
      * @param  Collection<int, Media>  $media
      */
-    public function warning(Collection $media): ?string
+    public function warning(Collection $media): Htmlable
     {
         $places = $this->places($media);
 
-        if ($places === []) {
-            return null;
-        }
-
-        $more = count($places) - self::LISTED;
-
-        return 'Used on: '.implode(', ', array_slice($places, 0, self::LISTED)).($more > 0 ? " and {$more} more" : '')
-            .'. '.($media->count() > 1 ? 'They will disappear from there and cannot be restored.' : 'It will disappear from there and cannot be restored.');
+        return new HtmlString($places === []
+            ? 'Not used on the website. Deleted files cannot be restored.'
+            : view('filament.media.usage', ['places' => $places, 'isMany' => $media->count() > 1])->render());
     }
 
     /**
      * @param  Collection<int, Media>  $media
-     * @return list<string> e.g. "Homepage (page)", "Timetravels (Partners)"
+     * @return list<array{title: string, type: string, url: string}> url: where the place is edited
      */
     public function places(Collection $media): array
     {
@@ -54,7 +52,7 @@ class MediaUsage
 
         foreach (Page::query()->select(['id', 'title', 'content', 'seo'])->orderBy('title')->lazy() as $page) {
             if ($this->isUsedIn($page, $ids, $paths)) {
-                $places[] = "{$page->title} (page)";
+                $places[] = ['title' => $page->title, 'type' => 'Page', 'url' => PageResource::getUrl('edit', ['record' => $page])];
             }
         }
 
@@ -66,12 +64,16 @@ class MediaUsage
 
         foreach ($entries as $entry) {
             if (in_array($entry->image_id, $ids, true) || $this->isUsedIn($entry, $ids, $paths)) {
-                $places[] = "{$entry->title} ({$entry->collection->name})";
+                $places[] = [
+                    'title' => $entry->title,
+                    'type' => $entry->collection->name,
+                    'url' => CollectionEntryResource::getUrl('edit', ['collection' => $entry->collection_id, 'record' => $entry]),
+                ];
             }
         }
 
         if (in_array(PageBlocks::mediaId($this->settings->get('seo.image_id')), $ids, true)) {
-            $places[] = 'Settings → SEO (share image)';
+            $places[] = ['title' => 'Settings → SEO', 'type' => 'Share image', 'url' => SeoSettings::getUrl()];
         }
 
         return $places;

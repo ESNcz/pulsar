@@ -31,6 +31,7 @@ use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
@@ -98,11 +99,10 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // Every place a file can be deleted: its edit page, several at once in the library, the media picker.
-        Curator::configureDeleteActionsUsing(fn (Action $action): Action => $action->modalDescription(function (Action $action): string {
+        Curator::configureDeleteActionsUsing(fn (Action $action): Action => $action->modalDescription(function (Action $action): Htmlable {
             $media = $action instanceof BulkAction ? $action->getSelectedRecords() : collect([$action->getRecord()]);
 
-            return app(MediaUsage::class)->warning(collect($media->all())->whereInstanceOf(Media::class)->values())
-                ?? 'Not used on the website. Deleted files cannot be restored.';
+            return app(MediaUsage::class)->warning(collect($media->all())->whereInstanceOf(Media::class)->values());
         }));
 
         Media::saved(function (Media $media): void {

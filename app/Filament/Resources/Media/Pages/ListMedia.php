@@ -17,6 +17,7 @@ use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rules\Unique;
@@ -150,7 +151,7 @@ class ListMedia extends CuratorListMedia
                     ])
                     ->descriptions([
                         'keep' => 'Only the folder disappears. Pages using the files keep working.',
-                        'delete' => $this->folderUsage($arguments['folder'] ?? null) ?? 'Not used on the website. Deleted files cannot be restored.',
+                        'delete' => $this->folderUsage($arguments['folder'] ?? null),
                     ])
                     ->default('keep')
                     ->required(),
@@ -184,11 +185,11 @@ class ListMedia extends CuratorListMedia
             ->send();
     }
 
-    private function folderUsage(mixed $folderId): ?string
+    private function folderUsage(mixed $folderId): Htmlable
     {
         $name = MediaFolder::query()->whereKey($folderId)->value('name');
 
-        return $name === null ? null : app(MediaUsage::class)->warning(Media::query()->where('folder', $name)->get()->toBase());
+        return app(MediaUsage::class)->warning($name === null ? collect() : Media::query()->where('folder', $name)->get()->toBase());
     }
 
     private function filesInFolder(mixed $folderId): int
