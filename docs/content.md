@@ -89,6 +89,11 @@ themselves:
 - **Order of entries**: by hand ("Change order" above the list, then drag and drop; new ones
   at the end), by date (newest first) or
   alphabetically by title.
+- **Page layout** (`App\Enums\EntryLayout`): the top of every entry's page; the entry's blocks follow it.
+  - **Standard**: title, then the image next to date, tags and summary.
+  - **Logo banner** (partners): a dark blue band with the image on white, title, date and tags. No summary.
+  - **Article** (news): a large centred title with the date below ("Thursday, 8 October 2020"). No image, tags or summary;
+    they are for lists, search results and sharing.
 - **Tags**: belong to this collection; drag to order. On the website each tag has an ESN colour by its place in the
   order (green, cyan, magenta, orange, dark blue, then again). Deleting a tag keeps its entries.
 - Only an empty collection can be deleted. Collection blocks that listed it then show nothing.
@@ -98,7 +103,7 @@ themselves:
 An entry is built like a page: title, "Show the title on the page", **Published** switch with preview, blocks and SEO.
 Its URL has to be free within its collection only. On top of that, all optional:
 
-- **Summary** – plain text of any length: in full at the top of the entry's page, its start in lists and search results.
+- **Summary** – plain text of any length: in full at the top of the entry's page (Standard layout only), its start in lists and search results.
   Empty: they use the start of the text.
 - **Image** – a logo, portrait or photo from the media library (deleting the file leaves the entry without one). The "⋮"
   menu next to "Image" has **Replace** and **Remove** (the file stays in the library); both apply on Save. (Curator
@@ -108,8 +113,8 @@ Its URL has to be free within its collection only. On top of that, all optional:
 - **Date** – only in collections ordered by date, where it is required and shown on the website. It does not schedule
   publishing.
 
-The entry's page (`CollectionEntryController`, view `entries/show`) is the same for every collection: title, then the
-image next to date, tags and summary, then the blocks. Entries are not in the pages list or the navigation's page choice.
+The entry's page (`CollectionEntryController`, view `entries/show`) has the collection's page layout on top
+(`entries/tops/*`), then the blocks. Entries are not in the pages list or the navigation's page choice.
 
 ### Buttons block
 

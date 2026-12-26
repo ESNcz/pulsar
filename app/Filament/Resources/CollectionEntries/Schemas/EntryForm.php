@@ -41,7 +41,10 @@ class EntryForm
                         Textarea::make('summary')
                             ->rows(2)
                             ->autosize()
-                            ->helperText('Optional: shown in full at the top of the page; lists and search results show its start. Empty: they show the start of the text.'),
+                            ->helperText(fn (CreateEntry|EditEntry $livewire): string => ($livewire->getCollection()->layout->showsSummary()
+                                ? 'Optional: shown in full at the top of the page; lists and search results show its start.'
+                                : 'Optional: for lists and search results, which show its start; not on the entry\'s page.')
+                                .' Empty: they show the start of the text.'),
                         PageBlocks::field(),
                     ])
                     ->columnSpan(['lg' => 2]),
@@ -64,7 +67,9 @@ class EntryForm
                                 ->relationship('image', 'id')
                                 ->hiddenLabel()
                                 ->acceptedFileTypes(['image/*'])
-                                ->helperText('A logo, portrait or photo from the media library, for lists and the top of the page.'),
+                                ->helperText(fn (CreateEntry|EditEntry $livewire): string => $livewire->getCollection()->layout->showsImage()
+                                    ? 'A logo, portrait or photo from the media library, for lists and the top of the page.'
+                                    : 'A photo from the media library, for lists and sharing. To show it on the page too, add an Image block.'),
                         ]),
                     Section::make('Tags')
                         ->schema([self::tagsField()]),

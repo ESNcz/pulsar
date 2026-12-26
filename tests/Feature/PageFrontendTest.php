@@ -233,6 +233,38 @@ class PageFrontendTest extends TestCase
         $this->get('/partners/time-travels')->assertSee('1 December 2026');
     }
 
+    public function test_the_collection_chooses_the_layout_of_its_entries(): void
+    {
+        $news = ContentCollection::query()->create(['name' => 'News', 'prefix' => 'news', 'order_by' => 'date']);
+        $entry = $news->entries()->create(['title' => 'Welcome week', 'status' => PageStatus::Published, 'image_id' => $this->media()->id,
+            'date' => '2020-10-08', 'summary' => 'In short', 'content' => [['type' => 'rich_text', 'data' => ['body' => '<p>Programme</p>']]]]);
+        $entry->tags()->attach($news->tags()->create(['name' => 'Students']));
+        $page = fn (string $layout): string => tap($news)->update(['layout' => $layout])
+            ? (string) str((string) $this->get('/news/welcome-week')->assertOk()->assertSee('Programme')->getContent())->between('<article', '</article>')
+            : '';
+
+        $standard = $page('standard');
+        foreach (['<h1', '8 October 2020', 'media/team.webp', 'Students', 'In short'] as $part) {
+            $this->assertStringContainsString($part, $standard);
+        }
+
+        $banner = $page('logo_banner');
+        foreach (['bg-esn-dark-blue', '<h1', '8 October 2020', 'media/team.webp', 'Students'] as $part) {
+            $this->assertStringContainsString($part, $banner);
+        }
+        $this->assertStringNotContainsString('In short', $banner);
+
+        $article = $page('article');
+        $this->assertStringContainsString('Thursday, 8 October 2020', $article);
+        foreach (['media/team.webp', 'Students', 'In short'] as $part) {
+            $this->assertStringNotContainsString($part, $article);
+        }
+
+        foreach ([$standard, $banner, $article] as $html) {
+            $this->assertSame(1, substr_count($html, '<h1'));
+        }
+    }
+
     public function test_draft_entries_are_hidden_from_visitors_and_previewed_by_admins(): void
     {
         $partners = $this->partnersCollection();

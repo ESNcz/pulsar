@@ -2,9 +2,9 @@
     Frame of a content page for visitors (pages, collection entries): SEO tags, the "Draft preview" bar for a logged-in admin,
     the title as <h1> with the dark-blue bar, then the content (slot).
     Props: seo (App\Support\Seo\PageSeo), title, preview (a draft), editUrl (admin only), hideTitle (homepage: the
-    title only for screen readers).
+    title only for screen readers). Without a title the slot brings its own <h1> (collection entries).
 --}}
-@props(['seo', 'title', 'preview' => false, 'editUrl' => null, 'hideTitle' => false])
+@props(['seo', 'title' => null, 'preview' => false, 'editUrl' => null, 'hideTitle' => false])
 
 <x-site.layout>
     <x-slot:head>
@@ -23,10 +23,9 @@
     @endif
 
     <article {{ $attributes }}>
-        <header @class(['sr-only' => $hideTitle, 'site-container pt-12 md:pt-16' => ! $hideTitle])>
-            <h1 class="max-w-3xl font-display text-h1 font-semibold">{{ $title }}</h1>
-            <span class="mt-4 block h-1 w-12 rounded-full bg-esn-dark-blue" aria-hidden="true"></span>
-        </header>
+        @if ($title !== null)
+            <x-site.page-title :title="$title" :hidden="$hideTitle" />
+        @endif
 
         {{ $slot }}
     </article>

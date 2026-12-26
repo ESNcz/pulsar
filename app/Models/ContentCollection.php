@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CollectionOrder;
+use App\Enums\EntryLayout;
 use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $name
  * @property string $prefix
  * @property CollectionOrder $order_by
+ * @property EntryLayout $layout how the top of its entries' pages looks
  */
 class ContentCollection extends Model
 {
@@ -23,16 +25,18 @@ class ContentCollection extends Model
 
     protected $table = 'collections';
 
-    protected $fillable = ['name', 'prefix', 'order_by'];
+    protected $fillable = ['name', 'prefix', 'order_by', 'layout'];
 
     protected $attributes = [
         'order_by' => 'manual',
+        'layout' => 'standard',
     ];
 
     protected function casts(): array
     {
         return [
             'order_by' => CollectionOrder::class,
+            'layout' => EntryLayout::class,
         ];
     }
 
