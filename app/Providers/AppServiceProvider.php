@@ -10,6 +10,7 @@ use App\Setup\ApplicationKey;
 use App\Support\Esn\EsnAccounts;
 use App\Support\Esn\EsnData;
 use App\Support\ImageOptimizer;
+use App\Support\MediaUsage;
 use App\Support\Organisation;
 use App\Support\SiteLayout;
 use App\Support\SiteSettings;
@@ -21,6 +22,7 @@ use Awcodes\Curator\Enums\MimeType;
 use Awcodes\Curator\Facades\Curator;
 use Awcodes\Curator\Models\Media as CuratorMedia;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Support\Facades\FilamentView;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\View\TablesRenderHook;
@@ -93,6 +95,14 @@ class AppServiceProvider extends ServiceProvider
         if (ImageOptimizer::canReadHeic()) {
             Curator::acceptedFileTypes([...MimeType::defaults(), ...ImageOptimizer::HEIC_MIME_TYPES]);
         }
+
+        // Every place a file can be deleted: its edit page, several at once in the library, the media picker.
+        Curator::configureDeleteActionsUsing(fn (Action $action): Action => $action->modalDescription(function (Action $action): string {
+            $media = $action instanceof BulkAction ? $action->getSelectedRecords() : collect([$action->getRecord()]);
+
+            return app(MediaUsage::class)->warning(collect($media->all())->whereInstanceOf(Media::class)->values())
+                ?? 'Not used on the website. Deleted files cannot be restored.';
+        }));
 
         Media::saved(fn (Media $media) => app(ImageOptimizer::class)->optimize($media));
 

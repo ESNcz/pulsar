@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Media\Pages;
 
 use App\Models\Media;
 use App\Models\MediaFolder;
+use App\Support\MediaUsage;
 use Awcodes\Curator\Actions\MultiUploadAction;
 use Awcodes\Curator\Resources\Media\Pages\ListMedia as CuratorListMedia;
 use Filament\Actions\Action;
@@ -149,7 +150,7 @@ class ListMedia extends CuratorListMedia
                     ])
                     ->descriptions([
                         'keep' => 'Only the folder disappears. Pages using the files keep working.',
-                        'delete' => 'The files are removed for good. Pages using them will show missing images.',
+                        'delete' => $this->folderUsage($arguments['folder'] ?? null) ?? 'Not used on the website. Deleted files cannot be restored.',
                     ])
                     ->default('keep')
                     ->required(),
@@ -181,6 +182,13 @@ class ListMedia extends CuratorListMedia
             ->success()
             ->title($moved.' '.str('file')->plural($moved).' moved to '.($folder->name ?? 'Media Library'))
             ->send();
+    }
+
+    private function folderUsage(mixed $folderId): ?string
+    {
+        $name = MediaFolder::query()->whereKey($folderId)->value('name');
+
+        return $name === null ? null : app(MediaUsage::class)->warning(Media::query()->where('folder', $name)->get()->toBase());
     }
 
     private function filesInFolder(mixed $folderId): int
