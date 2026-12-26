@@ -136,7 +136,7 @@ infinite scroll, so the footer stays reachable). A page number past the last one
 Until 0.4.x partners had their own admin. The update turns them into a "Partners" collection: the logo becomes the image,
 categories become tags, the description a Rich text block and the links a Buttons block. Addresses, order and status stay.
 Collection blocks that listed partners list the new collection.
-The old tables (`partners`, `partner_categories`, `partner_partner_category`) are kept unused for one release.
+0.4.2 kept the old tables unused; the release after it drops them, so the original partners are then only in backups.
 
 ## SEO
 

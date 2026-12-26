@@ -182,7 +182,7 @@ Every entry is built from the same blocks as a page. This replaces the Partner m
 - Creates "Partners" with the prefix `partners`, ordered by hand. Name → title, logo → image, categories → tags,
   description → Rich text block, links → Buttons block; slug, status and order stay, so `/partners/{slug}` keeps working
 - Collection blocks in pages are changed to the new collection and tags
-- The old tables stay for one release as a safety net and are dropped in the next; rolling back restores the blocks
+- The old tables stayed for one release (0.4.2) as a safety net and were dropped in the next
 
 **Order of work**
 - [x] Tables, models, entry pages for visitors
@@ -192,7 +192,7 @@ Every entry is built from the same blocks as a page. This replaces the Partner m
 - [x] Tests, `docs/content.md`, `docs/design-system.md`
 
 **Next release**
-- [ ] Drop the old partner tables (`partners`, `partner_categories`, `partner_partner_category`)
+- [x] Drop the old partner tables (`partners`, `partner_categories`, `partner_partner_category`)
 
 **Not included:** events (start and end time, upcoming / past), custom fields per collection, scheduled publishing,
 templates made in the admin, redirects when an address changes.
