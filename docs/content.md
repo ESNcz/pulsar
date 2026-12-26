@@ -161,4 +161,9 @@ on – change it in `.env` when the domain changes. Fixed values: `og:type` is `
 The tags are rendered by `resources/views/seo/meta.blade.php` from `App\Support\Seo\PageSeo::for($page)`; the visitor
 frontend (Phase 3) includes it in `<head>`.
 
+**Sitemap** – `/sitemap.xml` lists all published pages and collection entries with the date of their last change, for
+search engines; nothing to set up. Drafts and anything set to noindex are left out (site-wide noindex: the list is
+empty). `/robots.txt` names the sitemap's address (`APP_URL`). Both come from `SitemapController`, so there is no
+`public/robots.txt` file.
+
 Settings are stored in the `settings` table (`seo.<key>`), read through `App\Support\SiteSettings`.

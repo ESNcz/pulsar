@@ -59,10 +59,10 @@ class PageSeo
             'description' => $page->seoValue('description') ?? $this->describe($page) ?? ($site['description'] ?? null),
             'keywords' => $page->seoValue('keywords') ?? ($site['keywords'] ?? null),
             'robots' => $this->robots(
-                noindex: (bool) $page->seoValue('noindex') || (bool) ($site['noindex'] ?? false),
+                noindex: $this->isNoindex($page),
                 nofollow: (bool) $page->seoValue('nofollow') || (bool) ($site['nofollow'] ?? false),
             ),
-            'canonical' => $this->absolute($this->path($page)),
+            'canonical' => $this->canonical($page),
             'image' => $image ?? $logo,
             'site_name' => $this->organisation->name(),
             'og_type' => 'website',
@@ -71,6 +71,19 @@ class PageSeo
             'twitter_site' => $this->organisation->twitterHandle(),
             'theme_color' => self::THEME_COLOR,
         ];
+    }
+
+    /**
+     * Kept out of search results, by the page itself or for the whole site (Settings → SEO).
+     */
+    public function isNoindex(Page|CollectionEntry $page): bool
+    {
+        return (bool) $page->seoValue('noindex') || (bool) ($this->settings->group('seo')['noindex'] ?? false);
+    }
+
+    public function canonical(Page|CollectionEntry $page): string
+    {
+        return $this->absolute($this->path($page));
     }
 
     /**
@@ -149,7 +162,7 @@ class PageSeo
     /**
      * Absolute URL on APP_URL (set by the installer to the address the site was set up on).
      */
-    private function absolute(string $path): string
+    public function absolute(string $path): string
     {
         $base = rtrim((string) config('app.url'), '/');
 

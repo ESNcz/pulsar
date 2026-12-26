@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CollectionEntryController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StyleguideController;
 use App\Http\Middleware\AdminOrLocal;
 use App\Http\Middleware\RedirectIfNotInstalled;
@@ -17,6 +18,8 @@ Route::middleware(AdminOrLocal::class)->group(function (): void {
 // Visitor pages (docs/content.md). Slugs: lowercase letters, numbers and dashes, never a reserved one.
 Route::middleware(RedirectIfNotInstalled::class)->group(function (): void {
     Route::get('/', [PageController::class, 'home'])->name('home');
+    Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
+    Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
     Route::get('/{slug}', [PageController::class, 'show'])
         ->where('slug', '(?!(?:'.implode('|', Page::RESERVED_SLUGS).')$)[a-z0-9]+(?:-[a-z0-9]+)*')
         ->name('page');

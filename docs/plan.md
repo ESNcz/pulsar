@@ -133,7 +133,9 @@ out here; both came in Phase 3, "Collections made in the admin".)
 - [x] Blocks: rich text, image, text and image, collection (Partners as logos or cards; page numbers or "Load more" that
   also updates `?page=` – no infinite scroll, so the footer stays reachable)
 - [x] Collections made in the admin (spec below)
-- Sitemap, redirects from old Satellite URLs
+- [x] Sitemap (`/sitemap.xml`, named in `/robots.txt`)
+- Optional, not planned now: redirects from old Satellite URLs. Pulsar fully replaces Satellite, so old addresses may
+  show "page not found"
 
 ### Collections made in the admin (done)
 Editors create their own collections (Partners, Board, Projects, News, …) instead of each type being written in code.
