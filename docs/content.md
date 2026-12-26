@@ -63,9 +63,9 @@ to an **external URL**, can open in a new tab, and sits at the top level or unde
 - **Draft pages** are hidden from visitors; the links under a draft take its place (nothing to rearrange when it is
   published later).
 - Deleting a link, or a page with a link, moves the links under it up a level.
-- The **footer** is not edited here – it is built from the organisation data (Phase 3, see `docs/plan.md`).
+- The **footer** is not edited here – it is built from the organisation data (Settings → Organisation).
 - Code: `App\Support\Navigation\MenuTree::build()` returns the navigation for visitors (`MenuItem`: label, url,
-  new tab, children) – the Phase 3 frontend renders it; `Homepage::current()` holds the start page
+  new tab, children), rendered in the site header; `Homepage::current()` holds the start page
   (setting `site.homepage_id`).
 
 ## Collections (`/admin/collections`)
@@ -158,8 +158,8 @@ Absolute URLs (canonical, share images) use `APP_URL`, which the installer sets 
 on – change it in `.env` when the domain changes. Fixed values: `og:type` is `website` (`article` is for dated posts, not pages); `twitter:card` is
 `summary_large_image` with a real image and `summary` with the logo; `theme-color` is ESN dark blue `#2E3192`.
 
-The tags are rendered by `resources/views/seo/meta.blade.php` from `App\Support\Seo\PageSeo::for($page)`; the visitor
-frontend (Phase 3) includes it in `<head>`.
+The tags are rendered by `resources/views/seo/meta.blade.php` from `App\Support\Seo\PageSeo::for($page)`; every
+page of the website includes it in `<head>`.
 
 **Sitemap** – `/sitemap.xml` lists all published pages and collection entries with the date of their last change, for
 search engines; nothing to set up. Drafts and anything set to noindex are left out (site-wide noindex: the list is

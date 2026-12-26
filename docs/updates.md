@@ -2,7 +2,10 @@
 
 ## Releasing
 A release is a git tag `vX.Y.Z` ([semver](https://semver.org): `fix` → patch, new features → minor, breaking → major;
-minor while < 1.0). Pushing the tag is all it takes:
+minor while < 1.0).
+
+Before tagging, run `composer audit`: the package contains the libraries from `composer.lock`, so update any with a
+known security problem first (`composer update <package> --with-dependencies`). Then pushing the tag is all it takes:
 
 ```bash
 git tag v0.1.0
