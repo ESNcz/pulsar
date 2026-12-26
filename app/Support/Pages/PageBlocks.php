@@ -279,7 +279,7 @@ class PageBlocks
         return $ids->isEmpty() ? collect() : Media::query()->whereKey($ids)->get()->keyBy('id');
     }
 
-    private static function mediaId(mixed $id): ?int
+    public static function mediaId(mixed $id): ?int
     {
         $id = is_array($id) ? array_values($id)[0] ?? null : $id;
 
