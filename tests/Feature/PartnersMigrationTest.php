@@ -17,6 +17,16 @@ class PartnersMigrationTest extends TestCase
 
     private const string MIGRATION = 'migrations/2026_12_22_100001_move_partners_to_a_collection.php';
 
+    private const string DROP_MIGRATION = 'migrations/2026_12_26_100000_drop_the_old_partner_tables.php';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The old tables as they were before the move; a later migration drops them.
+        (require database_path(self::DROP_MIGRATION))->down();
+    }
+
     public function test_partners_keep_their_address_text_links_and_place_on_pages(): void
     {
         $this->withoutVite();
