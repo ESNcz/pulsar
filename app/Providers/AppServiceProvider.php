@@ -11,6 +11,7 @@ use App\Support\Esn\EsnAccounts;
 use App\Support\Esn\EsnData;
 use App\Support\ImageOptimizer;
 use App\Support\MediaUsage;
+use App\Support\MovedMedia;
 use App\Support\Organisation;
 use App\Support\SiteLayout;
 use App\Support\SiteSettings;
@@ -104,7 +105,12 @@ class AppServiceProvider extends ServiceProvider
                 ?? 'Not used on the website. Deleted files cannot be restored.';
         }));
 
-        Media::saved(fn (Media $media) => app(ImageOptimizer::class)->optimize($media));
+        Media::saved(function (Media $media): void {
+            $before = MovedMedia::savedPaths($media);
+
+            app(ImageOptimizer::class)->optimize($media);
+            app(MovedMedia::class)->follow($media, $before);
+        });
 
         // Media picker whose search also matches folder names.
         Livewire::component('curator-panel', CuratorPanel::class);

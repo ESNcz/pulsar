@@ -15,7 +15,9 @@ use App\Support\SiteSettings;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -52,6 +54,41 @@ class MediaUsageTest extends TestCase
             'Logo (Partners)', 'Settings → SEO (share image)',
         ], app(MediaUsage::class)->places(collect([$photo])));
         $this->assertStringContainsString('E share image (page) and 2 more.', (string) app(MediaUsage::class)->warning(collect([$photo])));
+    }
+
+    public function test_rich_text_follows_a_renamed_or_replaced_file(): void
+    {
+        $upload = UploadedFile::fake()->image('photo.webp', 100, 100);
+        $image = (string) file_get_contents($upload->getPathname());
+        Storage::disk('public')->put('media/photo.webp', $image);
+        Storage::disk('public')->put('media/photo/square.webp', $image);
+        $photo = $this->media('photo');
+        Media::withoutEvents(fn () => $photo->update(['curations' => [['curation' => ['path' => 'media/photo/square.webp', 'disk' => 'public', 'directory' => 'photo']]]]));
+        $body = '<p>Trip</p><img alt="a" src="/storage/media/photo.webp"><img src="/storage/media/photo/square.webp"><img src="/storage/media/photo-2.webp">';
+        $this->page('Trips', [['type' => 'rich_text', 'data' => ['body' => $body]]]);
+        $news = ContentCollection::query()->create(['name' => 'News', 'prefix' => 'news']);
+        $entry = $news->entries()->create(['title' => 'Trip', 'content' => [['type' => 'rich_text', 'data' => ['body' => $body]]]]);
+        $this->travel(1)->hours();
+
+        Livewire::test(EditMedia::class, ['record' => $photo->id])
+            ->fillForm(['name' => 'welcome-week'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        Storage::disk('public')->assertExists(['media/welcome-week.webp', 'media/welcome-week/square.webp']);
+        $renamed = '<p>Trip</p><img alt="a" src="/storage/media/welcome-week.webp"><img src="/storage/media/welcome-week/square.webp"><img src="/storage/media/photo-2.webp">';
+        $page = Page::query()->sole();
+        $this->assertSame($renamed, $page->content[0]['data']['body']);
+        $this->assertSame($renamed, $entry->refresh()->content[0]['data']['body']);
+        $this->assertTrue($page->updated_at->lt(now()->subMinutes(30)));
+
+        // Replaced by a file of another type: same name, new extension.
+        Storage::disk('public')->put('media/new.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+        $replaced = Media::query()->findOrFail($photo->id);
+        $replaced->file = ['disk' => 'public', 'directory' => 'media', 'visibility' => 'public', 'name' => 'new', 'path' => 'media/new.svg', 'ext' => 'svg', 'type' => 'image/svg+xml', 'size' => 40, 'width' => null, 'height' => null];
+        $replaced->save();
+
+        $this->assertStringContainsString('src="/storage/media/welcome-week.svg"', $page->refresh()->content[0]['data']['body']);
     }
 
     public function test_every_delete_window_says_where_the_file_is_used(): void
