@@ -197,6 +197,17 @@ Every entry is built from the same blocks as a page. This replaces the Partner m
 **Not included:** events (start and end time, upcoming / past), custom fields per collection, scheduled publishing,
 templates made in the admin, redirects when an address changes.
 
+### Photos in fixed shapes (planned)
+Photos are cut to the shape of the place they are shown in. The media library's own crops (its "Curation" tab) are
+switched off: they need one crop per shape and photo, and the website never used them.
+- [ ] **Focus point**: the editor clicks the important spot of a photo once (e.g. a face) in the media library, and it
+  stays visible in every shape; without one, the middle is kept
+- [ ] Board portraits: square photos in a collection's list, cut around the focus point
+- [ ] Homepage banner: a block with a wide photo, title, text and buttons, cut around the focus point
+- [ ] Later with the same focus point: photos on event and news cards, and the share image (1200×630, a file made by the app)
+- [ ] Smaller versions of images for cards and lists, made by the app (now they load the full image, up to 1 MB each)
+- Partner logos and images inside page text are never cut
+
 ## Phase 4 – Release v1.0.0
 - [ ] Licence (`composer.json` still says `proprietary` while the repo is public)
 - [ ] `SECURITY.md` (how to report a vulnerability privately)

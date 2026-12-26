@@ -116,6 +116,8 @@ class MediaLibraryTest extends TestCase
             ->assertActionVisible('cancel')
             ->assertActionVisible('delete')
             ->assertActionVisible('preview')
+            // Curator's crops are switched off: the website does not use them.
+            ->assertDontSee('Curation')
             ->callAction('delete')
             ->assertRedirect();
 
