@@ -24,14 +24,14 @@
             #f47b20 60% 80%, #2e3192 80% 100%); }
         .container { width: 100%; max-width: 76rem; margin: 0 auto; padding: 0 1.25rem; }
         header .container { height: 5.5rem; display: flex; align-items: center; }
-        .name { font: 600 1.75rem/2.25rem 'Kelson Sans', 'Oswald', 'Arial Narrow', sans-serif; color: #000; text-decoration: none; }
+        .name { font: 600 1.75rem/2.25rem 'Oswald', 'Arial Narrow', sans-serif; color: #000; text-decoration: none; }
         main { flex: 1; }
         .content { max-width: 42rem; padding: 5rem 0 7rem; }
-        .code { margin: 0; font: 700 3.5rem/4rem 'Kelson Sans', 'Oswald', 'Arial Narrow', sans-serif; color: #2e3192; }
+        .code { margin: 0; font: 700 3.5rem/4rem 'Oswald', 'Arial Narrow', sans-serif; color: #2e3192; }
         .code-stripe { display: block; width: 6rem; margin-top: 0.5rem; border-radius: 9999px; }
         .eyebrow { margin: 1rem 0 0; font-size: 0.75rem; line-height: 1rem; font-weight: 700; letter-spacing: 0.1em;
             text-transform: uppercase; color: #4a5060; }
-        h1 { margin: 0.5rem 0 0; font: 600 3rem/3.5rem 'Kelson Sans', 'Oswald', 'Arial Narrow', sans-serif; }
+        h1 { margin: 0.5rem 0 0; font: 600 3rem/3.5rem 'Oswald', 'Arial Narrow', sans-serif; }
         .lead { margin: 1rem 0 0; font-size: 1.25rem; line-height: 2rem; color: #4a5060; }
         .actions { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 1rem; }
         .button { display: inline-flex; align-items: center; height: 3rem; padding: 0 1.5rem; border-radius: 0.25rem;

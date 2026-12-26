@@ -65,7 +65,7 @@
             <x-site.section-heading eyebrow="Design system" title="Typography" color="magenta" />
             <div class="grid gap-10 lg:grid-cols-[1fr_2fr]">
                 <div class="space-y-3 text-muted">
-                    <p><strong class="text-black">Headings:</strong> Kelson Sans (ESN display font). Until its files are added, Oswald – the manual's approved replacement.</p>
+                    <p><strong class="text-black">Headings:</strong> Oswald, the ESN manual's approved replacement for Kelson Sans.</p>
                     <p><strong class="text-black">Text:</strong> Lato (ESN content font), 16px on a 24px line, at most ~75 characters per line.</p>
                     <p><strong class="text-black">Sizes:</strong> 1rem = 16px; every size and line height is a multiple of 0.25rem (4px). Headings drop one or two steps on phones.</p>
                     <p>Both are self-hosted at build time, with Czech characters (latin-ext).</p>
