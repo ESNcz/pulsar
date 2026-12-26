@@ -35,6 +35,8 @@ How editors build pages, menus and collections in `/admin` and where each page's
   the pages, entries and settings that use it (`App\Support\MediaUsage`), drafts included. Pages keep working: an
   Image block disappears with its caption, a Text and image block or an entry stays without the image, and an image
   inside rich text is left out (`PageBlocks::isDeletedImage()`; the text only stores the file's address).
+- **Renamed or replaced images**: changing a file's name in the media library changes its address; the addresses in rich
+  text are updated with it (`App\Support\MovedMedia`). Links to the old address from other websites stop working.
 - **Navigation** (collapsed unless the page is in a menu) – see below.
 - **SEO** (collapsed, optional) – see below.
 - **On the website** (`PageController`): published pages at `/{slug}`, the homepage at `/` (its own `/{slug}`
