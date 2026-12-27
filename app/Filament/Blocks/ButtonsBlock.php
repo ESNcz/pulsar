@@ -36,44 +36,36 @@ class ButtonsBlock
             ->label(fn (?array $state): string => self::LABEL.(filled($labels = self::labels($state)) ? ' · '.$labels : ''))
             ->icon(self::ICON)
             ->schema([
-                self::repeater(),
+                Repeater::make('buttons')
+                    ->hiddenLabel()
+                    ->table([
+                        TableColumn::make('Label')->markAsRequired(),
+                        TableColumn::make('Link')->markAsRequired(),
+                        TableColumn::make('Type')->markAsRequired()->width('10rem'),
+                    ])
+                    ->schema([
+                        TextInput::make('label')
+                            ->required()
+                            ->maxLength(100)
+                            ->placeholder('Website'),
+                        TextInput::make('url')
+                            ->label('Link')
+                            ->required()
+                            ->maxLength(2048)
+                            ->regex(ImageBlock::LINK_PATTERN)
+                            ->validationMessages(['regex' => 'Start with https://, mailto:, tel: or / (a page of this site).'])
+                            ->placeholder('https://… or /page'),
+                        Select::make('type')
+                            ->options(self::TYPES)
+                            ->default('solid')
+                            ->selectablePlaceholder(false)
+                            ->required(),
+                    ])
+                    ->minItems(1)
+                    ->defaultItems(1)
+                    ->addActionLabel('Add a button')
+                    ->helperText('Solid stands out the most: use it for the main action, Outline or Text link for the others.'),
             ]);
-    }
-
-    /**
-     * Rows of label, link and type; also in the banner.
-     */
-    public static function repeater(): Repeater
-    {
-        return Repeater::make('buttons')
-            ->hiddenLabel()
-            ->table([
-                TableColumn::make('Label')->markAsRequired(),
-                TableColumn::make('Link')->markAsRequired(),
-                TableColumn::make('Type')->markAsRequired()->width('10rem'),
-            ])
-            ->schema([
-                TextInput::make('label')
-                    ->required()
-                    ->maxLength(100)
-                    ->placeholder('Website'),
-                TextInput::make('url')
-                    ->label('Link')
-                    ->required()
-                    ->maxLength(2048)
-                    ->regex(ImageBlock::LINK_PATTERN)
-                    ->validationMessages(['regex' => 'Start with https://, mailto:, tel: or / (a page of this site).'])
-                    ->placeholder('https://… or /page'),
-                Select::make('type')
-                    ->options(self::TYPES)
-                    ->default('solid')
-                    ->selectablePlaceholder(false)
-                    ->required(),
-            ])
-            ->minItems(1)
-            ->defaultItems(1)
-            ->addActionLabel('Add a button')
-            ->helperText('Solid stands out the most: use it for the main action, Outline or Text link for the others.');
     }
 
     /**

@@ -90,7 +90,7 @@ class MediaUsage
         }
 
         foreach ($page->content ?? [] as $block) {
-            if (in_array(PageBlocks::mediaId($block['data']['image_id'] ?? null), $ids, true)) {
+            if (array_intersect(PageBlocks::mediaIds($block['data']), $ids) !== []) {
                 return true;
             }
 

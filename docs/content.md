@@ -28,10 +28,14 @@ How editors build pages, menus and collections in `/admin` and where each page's
   **Media → Image**: one image from the media library with optional caption and link (`https://`, `mailto:`, `tel:`
   or a path of this site such as `/events`), at text width or full width – `{image_id, caption, link,
   width: content|full}`.
-  **Media → Banner**: a dark blue band over the whole width with title, text, up to three buttons and a photo on the
-  right, cut around its focus point; its left edge fades into the blue. Below 1024px the photo is under the text. As the
-  first block of the homepage (or of a page that hides its title) it touches the site header and its title is the
-  page's `<h1>` – `{title, text, buttons, image_id}`.
+  **Media → Banner**: one to eight slides, each a dark blue band over the whole width with title, text and a photo on the
+  right, cut around its focus point; its left edge fades into the blue. Below 1024px the photo is under the text. The
+  slide as a whole links to a page or website. As the first block of the homepage (or of a page that hides its title) the
+  banner touches the site header and the first title is the page's `<h1>`.
+  One slide is a still banner. Several move on every few seconds (3–30, 7 by default) and start again after the last;
+  dots choose a slide, phones swipe. It waits while the mouse or keyboard focus is on it, has a pause button, and starts
+  paused for visitors who ask for less motion. Without JavaScript the slides can still be swiped
+  (`resources/js/site/slideshow.js`) – `{slides: [{title, text, link, image_id}], seconds}`.
   Images are stored by media id. Their alternative text (for people who cannot see them) is set once, in the media
   library; blocks have no field for it, but remind the editor when the chosen image has none.
   The page's description (SEO) uses the text of all text blocks; its share image is the first image in block order.
