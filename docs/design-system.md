@@ -88,7 +88,7 @@ either, or people who have it installed would see other headings than visitors.
 | `<x-site.header>` | Stripe, logo (home link), navigation. |
 | `<x-site.footer>` | Generated from the organisation data. |
 | `<x-site.logo>` | Organisation logo, or its name in the display font when there is no logo. |
-| `<x-site.hero>` | Colour panel with title, text, actions; optional photo fading into the panel, cut around `image-position`. `color` picks the panel. Used by the Banner block. |
+| `<x-site.hero>` | Colour panel with title, text, actions; optional photo fading into the panel, cut around `image-position`. `color` picks the panel. `href` makes all of it one link. Used by the Banner block. |
 | `<x-site.section-heading>` | Eyebrow, title and a short colour bar; one ESN colour per section. |
 | `<x-site.button>` | One size: 48px tall, 16px bold. `variant`: `solid` (main action), `outline` (secondary), `text` (e.g. "See all"); `tone`: `default` or `inverse` (on dark blue or dark photos); `arrow`, `disabled`. |
 | `<x-site.badge>` | Category / tag label in an ESN colour (text colour follows the contrast rule). |

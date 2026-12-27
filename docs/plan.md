@@ -206,7 +206,7 @@ switched off: they need one crop per shape and photo, and the website never used
 - [x] **Focus point**: the editor clicks the important spot of a photo once (e.g. a face) in the media library, and it
   stays visible in every shape; without one, the middle is kept
 - [x] Board portraits: template "Portraits" of the Collection block, square photos cut around the focus point
-- [x] Homepage banner: "Banner", a block with a wide photo, title, text and buttons, cut around the focus point
+- [x] Homepage banner: "Banner", a block with a wide photo cut around the focus point, title, text and link; several slides change every few seconds
 - [ ] Later with the same focus point: photos on event and news cards, and the share image (1200×630, a file made by the app)
 - [ ] Smaller versions of images for cards and lists, made by the app (now they load the full image, up to 1 MB each)
 - Partner logos and images inside page text are never cut

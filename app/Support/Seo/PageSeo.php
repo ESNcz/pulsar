@@ -2,10 +2,8 @@
 
 namespace App\Support\Seo;
 
-use App\Filament\Blocks\BannerBlock;
 use App\Filament\Blocks\ImageBlock;
 use App\Filament\Blocks\RichTextBlock;
-use App\Filament\Blocks\TextImageBlock;
 use App\Models\CollectionEntry;
 use App\Models\Media;
 use App\Models\Page;
@@ -116,9 +114,8 @@ class PageSeo
             $data = $block['data'];
 
             $src = match ($block['type']) {
-                ImageBlock::NAME, TextImageBlock::NAME, BannerBlock::NAME => ImageBlock::media($data['image_id'] ?? null)?->url,
                 RichTextBlock::NAME => $this->firstImageIn((string) ($data['body'] ?? '')),
-                default => null,
+                default => collect(PageBlocks::mediaIds($data))->map(fn (int $id): ?string => ImageBlock::media($id)?->url)->first(fn (?string $url): bool => filled($url)),
             };
 
             if (filled($src)) {

@@ -221,11 +221,10 @@ class PageFrontendTest extends TestCase
     {
         $photo = $this->media();
         $photo->update(['focus_point' => '35,20']);
-        $banner = ['type' => 'banner', 'data' => ['title' => 'ESN Czech Republic', 'text' => 'Your Erasmus starts <here>.', 'image_id' => $photo->id, 'buttons' => [
-            ['label' => 'Events', 'url' => '/events', 'type' => 'solid'],
-            ['label' => 'Bad', 'url' => 'javascript:alert(1)', 'type' => 'text'],
+        $banner = ['type' => 'banner', 'data' => ['seconds' => 7, 'slides' => [
+            ['title' => 'ESN Czech Republic', 'text' => 'Your Erasmus starts <here>.', 'link' => null, 'image_id' => $photo->id],
         ]]];
-        $page = $this->page('Home', 'home', [$banner, $banner, ['type' => 'banner', 'data' => ['title' => null]]]);
+        $page = $this->page('Home', 'home', [$banner, $banner, ['type' => 'banner', 'data' => ['slides' => []]]]);
 
         // A page with a visible title keeps it as the heading.
         $html = (string) $this->get('/home')->assertOk()->getContent();
@@ -234,13 +233,41 @@ class PageFrontendTest extends TestCase
         Homepage::current()->set($page);
         $html = (string) $this->get('/')
             ->assertOk()
-            ->assertSee(['object-position: 35% 20%', 'alt="Team photo"', 'href="/events"', 'Your Erasmus starts &lt;here&gt;.'], false)
+            ->assertSee(['object-position: 35% 20%', 'alt="Team photo"', 'Your Erasmus starts &lt;here&gt;.'], false)
             ->assertSee('<meta name="description" content="Your Erasmus starts', false)
-            ->assertDontSee('javascript:alert', false)
+            ->assertDontSee('data-slideshow=', false)
             ->getContent();
         $this->assertSame(1, substr_count($html, '<h1'));
-        $this->assertMatchesRegularExpression('~<h1[^>]*>ESN Czech Republic</h1>~', $html);
+        $this->assertMatchesRegularExpression('~<h1[^>]*>\s*ESN Czech Republic\s*</h1>~', $html);
         $this->assertMatchesRegularExpression('~property="og:image" content="[^"]*media/team\.webp~', $html);
+    }
+
+    public function test_a_banner_with_several_slides_shows_them_as_links(): void
+    {
+        $photo = $this->media();
+        $photo->update(['focus_point' => '35,20']);
+        $page = $this->page('Home', 'home', [['type' => 'banner', 'data' => ['seconds' => 1, 'slides' => [
+            ['title' => 'Welcome week', 'text' => 'Meet everyone', 'link' => '/events', 'image_id' => $photo->id],
+            ['title' => 'ESNcard', 'text' => null, 'link' => 'https://esncard.org', 'image_id' => null],
+            ['title' => 'Unsafe', 'text' => null, 'link' => 'javascript:alert(1)', 'image_id' => null],
+            ['title' => null, 'text' => 'No title'],
+        ]]]]);
+        Homepage::current()->set($page);
+
+        $html = (string) $this->get('/')
+            ->assertOk()
+            ->assertSee(['object-position: 35% 20%', 'data-slideshow="3"', 'aria-label="3 of 3"', '<meta name="description" content="Meet everyone">'], false)
+            ->assertDontSee(['javascript:alert', 'No title'], false)
+            ->getContent();
+
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertMatchesRegularExpression('~<h1[^>]*>\s*<a href="/events"[^>]*>Welcome week</a>~', $html);
+        $this->assertMatchesRegularExpression('~<a href="https://esncard\.org"[^>]*target="_blank"~', $html);
+        $this->assertMatchesRegularExpression('~property="og:image" content="[^"]*media/team\.webp~', $html);
+        $this->assertSame(3, substr_count($html, 'data-slideshow-dot'));
+
+        $page->update(['content' => [['type' => 'banner', 'data' => ['slides' => [['title' => 'Alone']]]]]]);
+        $this->get('/')->assertOk()->assertSee('Alone')->assertDontSee('data-slideshow-dot', false);
     }
 
     public function test_an_entry_has_its_own_page(): void

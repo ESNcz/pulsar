@@ -29,7 +29,7 @@ trait HasBlocks
         return collect($this->content ?? [])
             ->map(fn (array $block): string => match ($block['type']) {
                 RichTextBlock::NAME, TextImageBlock::NAME => (string) ($block['data']['body'] ?? ''),
-                BannerBlock::NAME => '<p>'.e((string) ($block['data']['text'] ?? '')).'</p>',
+                BannerBlock::NAME => collect((array) ($block['data']['slides'] ?? []))->filter(fn (mixed $slide): bool => filled($slide['title'] ?? null))->map(fn (mixed $slide): string => '<p>'.e((string) ($slide['text'] ?? '')).'</p>')->implode("\n"),
                 default => '',
             })
             ->filter()

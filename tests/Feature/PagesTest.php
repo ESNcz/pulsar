@@ -157,18 +157,21 @@ class PagesTest extends TestCase
             ->assertSchemaStateSet(['keywords' => 'erasmus, czech', 'noindex' => true]);
     }
 
-    public function test_a_banner_is_saved_with_only_a_title_and_checks_its_links(): void
+    public function test_a_banner_asks_for_an_interval_only_with_several_slides(): void
     {
-        $save = fn (array $buttons): Testable => Livewire::test(CreatePage::class)
+        $slide = fn (?string $title, ?string $link = null): array => ['title' => $title, 'text' => null, 'link' => $link, 'image_id' => []];
+        $form = fn (array $slides, int $seconds): Testable => Livewire::test(CreatePage::class)
             ->fillForm(['title' => 'Home', 'slug' => 'home', 'content' => [
-                ['type' => 'banner', 'data' => ['title' => 'ESN Czech Republic', 'text' => null, 'image_id' => [], 'buttons' => $buttons]],
-            ]])
-            ->call('create');
+                ['type' => 'banner', 'data' => ['seconds' => $seconds, 'slides' => $slides]],
+            ]]);
 
-        $save([['label' => 'Bad', 'url' => 'javascript:alert(1)', 'type' => 'solid']])->assertHasFormErrors();
-        $save([])->assertHasNoFormErrors();
+        $form([$slide(null)], 7)->call('create')->assertHasFormErrors();
+        $form([$slide('Events', 'javascript:alert(1)')], 7)->call('create')->assertHasFormErrors();
+        $form([$slide('Events'), $slide('Trips')], 1)->assertSee('Seconds per slide')->call('create')->assertHasFormErrors();
+        $form([$slide('Events', '/events')], 7)->assertDontSee('Seconds per slide')->call('create')->assertHasNoFormErrors();
 
-        $this->assertSame('ESN Czech Republic', Page::query()->sole()->content[0]['data']['title']);
+        $data = Page::query()->sole()->content[0]['data'];
+        $this->assertSame([7, '/events'], [(int) $data['seconds'], array_values($data['slides'])[0]['link']]);
     }
 
     public function test_blocks_show_their_type_in_the_picker_and_a_preview_once_added(): void

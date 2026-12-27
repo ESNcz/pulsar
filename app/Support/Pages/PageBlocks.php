@@ -141,7 +141,7 @@ class PageBlocks
         return ['type' => ImageBlock::NAME, 'data' => [
             'image' => $image,
             'caption' => filled($data['caption'] ?? null) ? (string) $data['caption'] : null,
-            'link' => is_string($data['link'] ?? null) && preg_match(ImageBlock::LINK_PATTERN, $data['link']) ? $data['link'] : null,
+            'link' => self::safeLink($data['link'] ?? null),
             'width' => ($data['width'] ?? null) === 'full' ? 'full' : 'content',
         ]];
     }
@@ -169,22 +169,34 @@ class PageBlocks
     }
 
     /**
+     * Slides without a title are left out.
+     *
      * @param  array<string, mixed>  $data
      * @param  Collection<int, Media>  $media
      * @return array{type: string, data: array<string, mixed>}|null
      */
     private function banner(array $data, Collection $media): ?array
     {
-        if (blank($data['title'] ?? null)) {
-            return null;
-        }
+        $slides = collect((array) ($data['slides'] ?? []))
+            ->filter(fn (mixed $slide): bool => is_array($slide) && filled($slide['title'] ?? null))
+            ->map(fn (array $slide): array => [
+                'title' => (string) $slide['title'],
+                'text' => filled($slide['text'] ?? null) ? (string) $slide['text'] : null,
+                'link' => self::safeLink($slide['link'] ?? null),
+                'image' => $this->imageData($slide, $media),
+            ])
+            ->values()
+            ->all();
 
-        return ['type' => BannerBlock::NAME, 'data' => [
-            'title' => (string) $data['title'],
-            'text' => filled($data['text'] ?? null) ? (string) $data['text'] : null,
-            'buttons' => $this->buttonList($data),
-            'image' => $this->imageData($data, $media),
+        return $slides === [] ? null : ['type' => BannerBlock::NAME, 'data' => [
+            'slides' => $slides,
+            'seconds' => max(BannerBlock::MIN_SECONDS, min(BannerBlock::MAX_SECONDS, (int) ($data['seconds'] ?? BannerBlock::DEFAULT_SECONDS))),
         ]];
+    }
+
+    private static function safeLink(mixed $link): ?string
+    {
+        return is_string($link) && preg_match(ImageBlock::LINK_PATTERN, $link) === 1 ? $link : null;
     }
 
     /**
@@ -193,20 +205,7 @@ class PageBlocks
      */
     private function buttons(array $data): ?array
     {
-        $buttons = $this->buttonList($data);
-
-        return $buttons === [] ? null : ['type' => ButtonsBlock::NAME, 'data' => ['buttons' => $buttons]];
-    }
-
-    /**
-     * Without rows that have no label or an unsafe link.
-     *
-     * @param  array<string, mixed>  $data
-     * @return list<array{label: string, url: string, type: string}>
-     */
-    private function buttonList(array $data): array
-    {
-        return collect((array) ($data['buttons'] ?? []))
+        $buttons = collect((array) ($data['buttons'] ?? []))
             ->filter(fn (mixed $button): bool => is_array($button)
                 && filled($button['label'] ?? null)
                 && is_string($button['url'] ?? null)
@@ -218,6 +217,8 @@ class PageBlocks
             ])
             ->values()
             ->all();
+
+        return $buttons === [] ? null : ['type' => ButtonsBlock::NAME, 'data' => ['buttons' => $buttons]];
     }
 
     /**
@@ -303,13 +304,26 @@ class PageBlocks
     private function media(Collection $blocks): Collection
     {
         $ids = $blocks
-            ->whereIn('type', [ImageBlock::NAME, TextImageBlock::NAME, BannerBlock::NAME])
-            ->map(fn (array $block): ?int => self::mediaId($block['data']['image_id'] ?? null))
-            ->filter()
+            ->flatMap(fn (array $block): array => self::mediaIds($block['data']))
             ->unique()
             ->values();
 
         return $ids->isEmpty() ? collect() : Media::query()->whereKey($ids)->get()->keyBy('id');
+    }
+
+    /**
+     * The media library images a block uses, in order: its own and those of its slides.
+     *
+     * @param  array<string, mixed>  $data
+     * @return list<int>
+     */
+    public static function mediaIds(array $data): array
+    {
+        return collect([$data, ...(array) ($data['slides'] ?? [])])
+            ->map(fn (mixed $item): ?int => self::mediaId($item['image_id'] ?? null))
+            ->filter()
+            ->values()
+            ->all();
     }
 
     public static function mediaId(mixed $id): ?int
