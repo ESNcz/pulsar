@@ -203,6 +203,20 @@ class PageFrontendTest extends TestCase
         $this->get('/discounts')->assertSee('Partner 2')->assertDontSee('Partner 1');
     }
 
+    public function test_portraits_are_cut_around_the_focus_point(): void
+    {
+        $photo = $this->media();
+        $photo->update(['focus_point' => '35,20']);
+        $board = ContentCollection::query()->create(['name' => 'Board', 'prefix' => 'board']);
+        $board->entries()->create(['title' => 'Anna', 'summary' => 'President', 'status' => PageStatus::Published, 'image_id' => $photo->id]);
+        $board->entries()->create(['title' => 'Without photo', 'status' => PageStatus::Published]);
+        $this->page('Board', 'team', [['type' => 'collection', 'data' => ['collection' => $board->id, 'template' => 'portraits', 'per_page' => 12, 'paging' => 'none']]]);
+
+        $this->get('/team')
+            ->assertOk()
+            ->assertSee(['media/team.webp', 'object-position: 35% 20%', 'Anna', 'President', 'Without photo'], false);
+    }
+
     public function test_an_entry_has_its_own_page(): void
     {
         $logo = $this->media();

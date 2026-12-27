@@ -34,6 +34,7 @@ class CollectionBlock
         'logos' => 'Logos',
         'cards' => 'Cards',
         'list' => 'List',
+        'portraits' => 'Portraits',
     ];
 
     /** How more items are reached when there are more than per_page. */
@@ -71,11 +72,12 @@ class CollectionBlock
                         'logos' => Heroicon::OutlinedSquares2x2,
                         'cards' => Heroicon::OutlinedRectangleStack,
                         'list' => Heroicon::OutlinedListBullet,
+                        'portraits' => Heroicon::OutlinedUserGroup,
                     ])
                     ->default('cards')
                     ->inline()
                     ->required()
-                    ->helperText('Logos: image and title. Cards: also two lines of text. List: one per row, with tags, date and text. Each entry links to its own page.'),
+                    ->helperText('Logos: image and title. Cards: also two lines of text. List: one per row, with tags, date and text. Portraits: square photos cut around their focus point (set in the media library), with title and text. Each entry links to its own page.'),
                 Text::make(function (Get $get): string {
                     $count = self::find($get('collection'))?->publishedEntries(self::ids($get('tags')))->count();
 
