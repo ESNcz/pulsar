@@ -47,11 +47,12 @@ class MediaUsageTest extends TestCase
         $this->page('C rich text', [['type' => 'rich_text', 'data' => ['body' => '<img src="/storage/media/old%20photo.webp">']]]);
         $this->page('D crop', [['type' => 'rich_text', 'data' => ['body' => '<img src="/storage/media/old%20photo/square.webp">']]]);
         $this->page('E share image', [], ['image_id' => $photo->id]);
-        $this->page('F other', [['type' => 'rich_text', 'data' => ['body' => '<img src="/storage/media/other.webp">']]]);
+        $this->page('F gallery', [['type' => 'gallery', 'data' => ['image_ids' => [$other->id, $photo->id]]]]);
+        $this->page('G other', [['type' => 'rich_text', 'data' => ['body' => '<img src="/storage/media/other.webp">']]]);
         app(SiteSettings::class)->putGroup('seo', ['image_id' => $photo->id]);
 
         $this->assertSame([
-            'A image' => 'Page', 'A slide' => 'Page', 'B beside text' => 'Page', 'C rich text' => 'Page', 'D crop' => 'Page', 'E share image' => 'Page',
+            'A image' => 'Page', 'A slide' => 'Page', 'B beside text' => 'Page', 'C rich text' => 'Page', 'D crop' => 'Page', 'E share image' => 'Page', 'F gallery' => 'Page',
             'Logo' => 'Partners', 'Settings → SEO' => 'Share image',
         ], array_column(app(MediaUsage::class)->places(collect([$photo])), 'type', 'title'));
     }

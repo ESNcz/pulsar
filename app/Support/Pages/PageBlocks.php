@@ -5,6 +5,7 @@ namespace App\Support\Pages;
 use App\Filament\Blocks\BannerBlock;
 use App\Filament\Blocks\ButtonsBlock;
 use App\Filament\Blocks\CollectionBlock;
+use App\Filament\Blocks\GalleryBlock;
 use App\Filament\Blocks\ImageBlock;
 use App\Filament\Blocks\RichTextBlock;
 use App\Filament\Blocks\TextImageBlock;
@@ -43,6 +44,7 @@ class PageBlocks
                     ImageBlock::NAME => $this->image($block['data'], $media),
                     TextImageBlock::NAME => $this->textImage($block['data'], $media),
                     BannerBlock::NAME => $this->banner($block['data'], $media),
+                    GalleryBlock::NAME => $this->gallery($block['data'], $media),
                     ButtonsBlock::NAME => $this->buttons($block['data']),
                     CollectionBlock::NAME => $this->collection($block['data'], ++$collectionNumber, $request),
                     default => null,
@@ -219,6 +221,38 @@ class PageBlocks
         ]];
     }
 
+    /**
+     * Deleted images are left out.
+     *
+     * @param  array<string, mixed>  $data
+     * @param  Collection<int, Media>  $media
+     * @return array{type: string, data: array<string, mixed>}|null
+     */
+    private function gallery(array $data, Collection $media): ?array
+    {
+        $images = collect(self::galleryIds($data))
+            ->map(fn (int $id): ?array => ($image = $this->imageData(['image_id' => $id], $media)) === null
+                ? null
+                : [...$image, 'sizes' => (string) $media->get($id)?->sizesForHeight(320)])
+            ->filter()
+            ->values()
+            ->all();
+
+        return $images === [] ? null : ['type' => GalleryBlock::NAME, 'data' => [
+            'title' => filled($data['title'] ?? null) ? (string) $data['title'] : null,
+            'images' => $images,
+        ]];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return list<int>
+     */
+    private static function galleryIds(array $data): array
+    {
+        return array_values(array_map(intval(...), array_filter((array) ($data['image_ids'] ?? []), is_numeric(...))));
+    }
+
     private static function safeLink(mixed $link): ?string
     {
         return is_string($link) && preg_match(PageLinks::ADDRESS_PATTERN, $link) === 1 ? $link : null;
@@ -338,7 +372,7 @@ class PageBlocks
     }
 
     /**
-     * The media library images a block uses, in order: its own and those of its slides.
+     * The media library images a block uses, in order: its own, those of its slides and of a gallery.
      *
      * @param  array<string, mixed>  $data
      * @return list<int>
@@ -347,6 +381,7 @@ class PageBlocks
     {
         return collect([$data, ...(array) ($data['slides'] ?? [])])
             ->map(fn (mixed $item): ?int => self::mediaId($item['image_id'] ?? null))
+            ->merge(self::galleryIds($data))
             ->filter()
             ->values()
             ->all();

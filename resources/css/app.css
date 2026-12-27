@@ -118,6 +118,11 @@
     cursor: not-allowed;
   }
 
+  /* The page behind an open gallery does not scroll */
+  html:has(dialog[open]) {
+    @apply overflow-hidden;
+  }
+
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-focus;
   }

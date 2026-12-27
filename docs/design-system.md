@@ -91,6 +91,7 @@ either, or people who have it installed would see other headings than visitors.
 | `<x-site.hero>` | Colour panel with title, text, actions; optional photo fading into the panel, cut around `image-position`. `color` picks the panel. `href` makes all of it one link. Used by the Banner block. |
 | `<x-site.section-heading>` | Eyebrow, title and a short colour bar; one ESN colour per section. |
 | `<x-site.button>` | One size: 48px tall, 16px bold. `variant`: `solid` (main action), `outline` (secondary), `text` (e.g. "See all"); `tone`: `default` or `inverse` (on dark blue or dark photos); `arrow`, `disabled`. |
+| `<x-site.icon-button>` | 48px square with only an icon (`left`, `right`, `close`) and a `label` for screen readers: light grey with a dark blue icon, dark blue on hover. Used by the Gallery block. |
 | `<x-site.badge>` | Category / tag label in an ESN colour (text colour follows the contrast rule). |
 | `<x-site.card>` | Image, badge, title, meta, text, "Read more"; the whole card is the link. Used by the styleguide; the Collection block has its own templates (`resources/views/collections`). |
 | `<x-site.img>` | An image with its smaller versions: `srcset` from `Media::srcset()`, `sizes` = how wide it is shown (`Media::sizesForHeight()` for logos in a box of fixed height). Use it for every image from the media library. |

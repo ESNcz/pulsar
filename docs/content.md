@@ -36,6 +36,13 @@ How editors build pages, menus and collections in `/admin` and where each page's
   dots choose a slide, phones swipe. It waits while the mouse or keyboard focus is on it, has a pause button, and starts
   paused for visitors who ask for less motion. Without JavaScript the slides can still be swiped
   (`resources/js/site/slideshow.js`) – `{slides: [{title, text, link, image_id}], seconds}`.
+  **Gallery**: an optional title and up to 50 images from the media library, in the editor's order – `{title, image_ids}`.
+  On the website the title is at the top left and the images are in one row of the same height, very wide ones cut around
+  their focus point. The row moves with the arrows at the top right (hidden when everything fits), by dragging it with the
+  mouse, or by swiping. A click opens the image as large as the screen allows, on white; one bar below it has the title,
+  the count, the alternative text and small photos to jump to (not on phones);
+  there the arrows, the arrow keys or a swipe change the image, and Escape, the cross or a click beside it closes it
+  (`resources/js/site/gallery.js`; without JavaScript the row still scrolls and a click opens the file).
   **Links** in blocks (banner, image, buttons) are picked from a searchable list of pages and collection entries, shown as
   "Title (/address)" with drafts marked; any other address (`https://`, `mailto:`, `tel:`, `/path`) is typed or pasted
   into its search. Pages and entries are stored as `page:7` / `entry:12`, so the link follows a changed address; to a
