@@ -8,7 +8,7 @@
             <article class="group/row relative flex flex-col gap-4 py-6 sm:flex-row sm:gap-6">
                 @if ($entry->image)
                     <div class="flex h-40 shrink-0 items-center justify-center rounded-md border border-line bg-surface p-4 sm:h-32 sm:w-48">
-                        <img src="{{ $entry->image->url }}" alt="" loading="lazy" class="max-h-full w-auto max-w-full object-contain">
+                        <x-site.img :src="$entry->image->url" :srcset="$entry->image->srcset()" :sizes="$entry->image->sizesForHeight(128)" alt="" loading="lazy" class="max-h-full w-auto max-w-full object-contain" />
                     </div>
                 @endif
                 <div class="flex min-w-0 flex-col gap-2">

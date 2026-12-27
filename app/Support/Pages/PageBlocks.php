@@ -115,6 +115,31 @@ class PageBlocks
     }
 
     /**
+     * Adds srcset and sizes to images from the media library, which rich text knows only by their address.
+     */
+    private static function withSmallerVersions(string $html): string
+    {
+        $paths = array_values(array_unique(array_filter(array_map(self::storagePath(...), self::imageSources($html)))));
+
+        if ($paths === []) {
+            return $html;
+        }
+
+        $media = Media::query()->where('disk', 'public')->whereIn('path', $paths)->get()->keyBy('path');
+
+        return (string) preg_replace_callback(
+            '/<img\b(?=[^>]*\bsrc="([^"]*)")/i',
+            function (array $image) use ($media): string {
+                $item = $media->get(self::storagePath(html_entity_decode($image[1])) ?? '');
+                $srcset = $item?->srcset();
+
+                return $srcset === null ? $image[0] : '<img srcset="'.e($srcset).'" sizes="min(100vw, 48rem, '.$item->width.'px)"';
+            },
+            $html,
+        );
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      * @return array{type: string, data: array<string, mixed>}|null
      */
@@ -122,7 +147,7 @@ class PageBlocks
     {
         $body = self::withoutDeletedImages(self::html(is_string($data['body'] ?? null) ? $data['body'] : null));
 
-        return trim(strip_tags($body, '<img><table>')) === '' ? null : ['type' => RichTextBlock::NAME, 'data' => ['body' => $body]];
+        return trim(strip_tags($body, '<img><table>')) === '' ? null : ['type' => RichTextBlock::NAME, 'data' => ['body' => self::withSmallerVersions($body)]];
     }
 
     /**
@@ -155,7 +180,7 @@ class PageBlocks
     {
         $image = $this->imageData($data, $media);
         $body = self::html(is_string($data['body'] ?? null) ? $data['body'] : null);
-        $body = trim(strip_tags($body)) === '' ? null : $body;
+        $body = trim(strip_tags($body)) === '' ? null : self::withSmallerVersions($body);
 
         if ($image === null && $body === null) {
             return null;
@@ -278,7 +303,7 @@ class PageBlocks
     /**
      * @param  array<string, mixed>  $data
      * @param  Collection<int, Media>  $media
-     * @return array{url: string, alt: string, width: ?int, height: ?int, position: string}|null
+     * @return array{url: string, srcset: ?string, alt: string, width: ?int, height: ?int, position: string}|null
      */
     private function imageData(array $data, Collection $media): ?array
     {
@@ -290,6 +315,7 @@ class PageBlocks
 
         return [
             'url' => (string) $item->url,
+            'srcset' => $item->srcset(),
             'alt' => (string) $item->alt,
             'width' => $item->width,
             'height' => $item->height,

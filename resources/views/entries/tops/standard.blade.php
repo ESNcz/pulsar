@@ -7,7 +7,7 @@
     <div class="site-container mt-10 flex flex-col gap-8 md:flex-row md:items-center md:gap-12">
         @if ($entry->image)
             <div class="flex h-64 shrink-0 items-center justify-center rounded-md border border-line bg-surface p-8 md:w-1/2 md:max-w-md">
-                <img src="{{ $entry->image->url }}" alt="{{ $entry->image->alt ?: $entry->title }}" class="max-h-full w-auto max-w-full object-contain">
+                <x-site.img :src="$entry->image->url" :srcset="$entry->image->srcset()" :sizes="$entry->image->sizesForHeight(192)" :alt="$entry->image->alt ?: $entry->title" class="max-h-full w-auto max-w-full object-contain" />
             </div>
         @endif
 
