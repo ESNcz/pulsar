@@ -6,9 +6,10 @@ content differ.
 
 - **Tokens:** `resources/css/app.css` (`@theme`, Tailwind 4) – use the token classes, never raw hex values.
 - **Components:** `resources/views/components/site/*` (anonymous Blade components, `<x-site.…>`).
-- **Preview:** `/styleguide` (locally, or for a logged-in admin – Settings → Styleguide in the admin; a 404 for
-  everyone else, `AdminOrLocal`) shows every token and component with
-  sample data, including the header (with dropdown and mobile menu) and the footer.
+- **Preview:** `/styleguide` (Settings → Styleguide in the admin) shows every token and component with sample data, including the header (with dropdown and mobile menu) and the footer. `/styleguide/custom-html` has examples
+  for the Custom HTML block; editors use the `@theme` variables there, so renaming one breaks their CSS.
+  Anyone can open both on every site, but search engines are told not to list them (`HideFromSearchEngines` sends
+  `X-Robots-Tag: noindex, nofollow`) and they are not in the sitemap.
 
 ## Brand rules we follow
 
@@ -144,7 +145,7 @@ One page per class; `App\Exceptions\Handler` sends every status there (Laravel w
   if the database answers (else `APP_NAME`). Buttons "Try again" and "Go to the homepage". 503 ("Back in a moment")
   is also what visitors see while an update runs (`php artisan down`).
 - With `APP_DEBUG=true` Laravel shows the stack trace instead of the 5xx page; preview both pages at
-  `/styleguide/errors/{code}` (same access as the styleguide).
+  `/styleguide/errors/{code}` (part of the styleguide).
 
 ## Accessibility checklist
 

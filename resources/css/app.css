@@ -4,11 +4,12 @@
 @source '../../storage/framework/views/*.php';
 
 /*
- * Pulsar design system – visitor site. Documented in docs/design-system.md; preview at /styleguide (local only).
- * ESN colours come from the ESN Visual Identity Manual (2023) and must not be altered. Text on white uses the
- * darker "-text" shades: the brand cyan, green and orange are below WCAG AA contrast as text or behind white text.
+ * Pulsar design system – visitor site. Documented in docs/design-system.md; preview at /styleguide.
+ * ESN colours come from the ESN Visual Identity Manual (2023) and must not be altered. Text is only
+ * black, white or dark blue: the other brand colours are below WCAG AA contrast as text on white.
  */
-@theme {
+/* static: all variables are in the CSS, also those only Custom HTML blocks use (/styleguide/custom-html) */
+@theme static {
   /* Fonts (vite.config.js self-hosts them) */
   --font-sans: 'Lato', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
   --font-display: 'Oswald', 'Arial Narrow', ui-sans-serif, sans-serif;

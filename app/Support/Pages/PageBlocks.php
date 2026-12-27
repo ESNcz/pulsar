@@ -6,6 +6,7 @@ use App\Filament\Blocks\BannerBlock;
 use App\Filament\Blocks\ButtonsBlock;
 use App\Filament\Blocks\CollectionBlock;
 use App\Filament\Blocks\GalleryBlock;
+use App\Filament\Blocks\HtmlBlock;
 use App\Filament\Blocks\ImageBlock;
 use App\Filament\Blocks\RichTextBlock;
 use App\Filament\Blocks\TextImageBlock;
@@ -45,6 +46,7 @@ class PageBlocks
                     TextImageBlock::NAME => $this->textImage($block['data'], $media),
                     BannerBlock::NAME => $this->banner($block['data'], $media),
                     GalleryBlock::NAME => $this->gallery($block['data'], $media),
+                    HtmlBlock::NAME => $this->customHtml($block['data']),
                     ButtonsBlock::NAME => $this->buttons($block['data']),
                     CollectionBlock::NAME => $this->collection($block['data'], ++$collectionNumber, $request),
                     default => null,
@@ -88,6 +90,32 @@ class PageBlocks
         $path = rawurldecode($url['path'] ?? '');
 
         return str_starts_with($path, '/storage/') ? Str::after($path, '/storage/') : null;
+    }
+
+    /**
+     * Addresses of files on the public disk anywhere in a text (HTML attributes, url() in CSS).
+     */
+    public const string STORAGE_ADDRESS = '~(?:https?://[^/\s"\'()<>]+)?/storage/[^\s"\'()<>]+~i';
+
+    /**
+     * The paths of the files a Custom HTML block uses, as in storagePath().
+     *
+     * @param  array<string, mixed>  $data
+     * @return list<string>
+     */
+    public static function customHtmlPaths(array $data): array
+    {
+        preg_match_all(self::STORAGE_ADDRESS, self::text($data, 'html').' '.self::text($data, 'css'), $matches);
+
+        return array_values(array_filter(array_map(fn (string $url): ?string => self::storagePath(html_entity_decode($url)), $matches[0])));
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private static function text(array $data, string $key): string
+    {
+        return is_string($data[$key] ?? null) ? $data[$key] : '';
     }
 
     /**
@@ -251,6 +279,17 @@ class PageBlocks
     private static function galleryIds(array $data): array
     {
         return array_values(array_map(intval(...), array_filter((array) ($data['image_ids'] ?? []), is_numeric(...))));
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array{type: string, data: array<string, mixed>}|null
+     */
+    private function customHtml(array $data): ?array
+    {
+        $html = trim(self::withoutDeletedImages(self::html(self::text($data, 'html'))));
+
+        return $html === '' ? null : ['type' => HtmlBlock::NAME, 'data' => ['html' => $html, 'css' => CustomCss::scoped($data['css'] ?? null)]];
     }
 
     private static function safeLink(mixed $link): ?string

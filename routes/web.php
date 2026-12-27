@@ -4,14 +4,15 @@ use App\Http\Controllers\CollectionEntryController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StyleguideController;
-use App\Http\Middleware\AdminOrLocal;
+use App\Http\Middleware\HideFromSearchEngines;
 use App\Http\Middleware\RedirectIfNotInstalled;
 use App\Models\Page;
 use Illuminate\Support\Facades\Route;
 
-// UI kit of the visitor site with sample data (docs/design-system.md): locally, or for a logged-in admin.
-Route::middleware(AdminOrLocal::class)->group(function (): void {
+// UI kit of the visitor site with sample data (docs/design-system.md): open to anyone, but not for search engines.
+Route::middleware([RedirectIfNotInstalled::class, HideFromSearchEngines::class])->group(function (): void {
     Route::get('/styleguide', StyleguideController::class)->name('styleguide');
+    Route::get('/styleguide/custom-html', [StyleguideController::class, 'customHtml'])->name('styleguide.html');
     Route::get('/styleguide/errors/{code}', [StyleguideController::class, 'error'])->whereNumber('code')->name('styleguide.error');
 });
 

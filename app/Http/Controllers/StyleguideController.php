@@ -2,15 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Filament\Blocks\HtmlBlock;
 use App\Models\MenuLink;
+use App\Models\Page;
 use App\Support\Navigation\MenuItem;
+use App\Support\Pages\HtmlExamples;
+use App\Support\Pages\PageBlocks;
 use App\View\Composers\SiteComposer;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
- * UI kit of the visitor site (/styleguide, local environment only): tokens and components with sample data, so the
+ * UI kit of the visitor site (/styleguide, public but hidden from search engines): tokens and components with sample data, so the
  * design can be checked without content. See docs/design-system.md.
  */
 class StyleguideController extends Controller
@@ -35,6 +40,21 @@ class StyleguideController extends Controller
                     ['label' => 'Instagram', 'url' => 'https://instagram.com/'],
                 ],
             ],
+        ]);
+    }
+
+    /**
+     * Help for editors: examples for the Custom HTML block, rendered like on a page, with their code.
+     */
+    public function customHtml(Request $request, PageBlocks $blocks): View
+    {
+        return view('styleguide-html', [
+            'examples' => array_map(fn (array $example): array => [
+                ...$example,
+                'blocks' => $blocks->for(new Page(['content' => [
+                    ['type' => HtmlBlock::NAME, 'data' => ['html' => $example['html'], 'css' => $example['css']]],
+                ]]), $request),
+            ], HtmlExamples::all(withPhoto: auth('pulsar')->check())),
         ]);
     }
 

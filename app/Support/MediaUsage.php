@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Filament\Blocks\HtmlBlock;
 use App\Filament\Blocks\RichTextBlock;
 use App\Filament\Pages\SeoSettings;
 use App\Filament\Resources\CollectionEntries\CollectionEntryResource;
@@ -91,6 +92,10 @@ class MediaUsage
 
         foreach ($page->content ?? [] as $block) {
             if (array_intersect(PageBlocks::mediaIds($block['data']), $ids) !== []) {
+                return true;
+            }
+
+            if ($block['type'] === HtmlBlock::NAME && array_intersect(PageBlocks::customHtmlPaths($block['data']), $paths) !== []) {
                 return true;
             }
 

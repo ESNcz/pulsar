@@ -7,20 +7,18 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Tools for the people running the site (the styleguide): open locally, otherwise only to a logged-in admin. Everyone
- * else gets a 404, so the address is not even revealed.
+ * Pages anyone may open but no search engine should list (the styleguide), nor follow their sample links. Do not block
+ * them in robots.txt as well: a search engine that may not open the page never sees this header.
  */
-class AdminOrLocal
+class HideFromSearchEngines
 {
     /**
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless(app()->isLocal() || auth('pulsar')->check(), 404);
-
         $response = $next($request);
-        $response->headers->set('X-Robots-Tag', 'noindex');
+        $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 
         return $response;
     }

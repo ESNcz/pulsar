@@ -8,6 +8,9 @@ use App\Models\ContentCollection;
 use App\Models\Media;
 use App\Models\Page;
 use App\Support\Navigation\Homepage;
+use App\Support\Pages\CustomCss;
+use App\Support\Pages\HtmlExamples;
+use App\Support\Pages\PageBlocks;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -241,6 +244,26 @@ class PageFrontendTest extends TestCase
             ->assertDontSee(['Gone', 'Only deleted ones']);
     }
 
+    public function test_custom_html_is_cleaned_and_its_css_stays_in_the_block(): void
+    {
+        $html = '<div class="box" style="color: #2e3192" onclick="alert(1)">Buddy <b>system</b></div>'
+            .'<script>alert(2)</script><iframe src="https://example.org"></iframe><a href="javascript:alert(3)">Bad link</a>';
+        $this->page('Boxes', 'boxes', [
+            ['type' => 'html', 'data' => ['html' => $html, 'css' => '.box { content: "}"; padding: 1rem }']],
+            ['type' => 'html', 'data' => ['html' => '<p>Broken CSS</p>', 'css' => '} body { display: none } {']],
+            ['type' => 'html', 'data' => ['html' => '<p>Closing tag</p>', 'css' => 'p { color: red } </style><script>alert(4)</script>']],
+            ['type' => 'html', 'data' => ['html' => '<script>alert(5)</script>', 'css' => '.gone { color: red }']],
+        ]);
+
+        $this->get('/boxes')
+            ->assertOk()
+            ->assertSee('<div class="box" style="color: #2e3192">Buddy <b>system</b></div>', false)
+            ->assertSee("<style>@scope {\n.box { content: \"}\"; padding: 1rem }\n}</style>", false)
+            ->assertSee(['Broken CSS', 'Closing tag', 'Bad link'])
+            ->assertDontSee(['alert(', '<iframe', 'body { display: none }', 'color: red'], false)
+            ->assertSee('<meta name="description" content="Buddy system Bad link', false);
+    }
+
     public function test_logos_ask_for_the_width_they_are_shown_at(): void
     {
         $this->partnersCollection()->entries()->create(['title' => 'Vodafone', 'slug' => 'vodafone', 'status' => PageStatus::Published, 'image_id' => $this->media()->id]);
@@ -397,14 +420,64 @@ class PageFrontendTest extends TestCase
             ->assertHeader('X-Robots-Tag', 'noindex');
     }
 
-    public function test_the_styleguide_is_only_for_admins_outside_local(): void
+    public function test_the_styleguide_is_public_but_hidden_from_search_engines(): void
     {
-        $this->get('/styleguide')->assertNotFound();
+        foreach (['/styleguide' => 200, '/styleguide/custom-html' => 200, '/styleguide/errors/404' => 404] as $path => $status) {
+            $this->get($path)->assertStatus($status)->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        }
+
+        $this->get('/sitemap.xml')->assertDontSee('styleguide');
+    }
+
+    public function test_the_colours_named_for_custom_html_are_those_of_the_site(): void
+    {
+        $css = (string) file_get_contents(resource_path('css/app.css'));
+        $page = (string) $this->get('/styleguide/custom-html')->assertOk()->getContent();
+        preg_match_all('/(--color-[a-z-]+)<br><span[^>]*>(#[0-9a-f]{6})/', $page, $colours, PREG_SET_ORDER);
+
+        $this->assertCount(14, $colours);
+        // The primary colour is the ESN dark blue.
+        $this->assertStringContainsString('--color-primary: var(--color-esn-dark-blue);', $css);
+
+        foreach ($colours as [, $name, $hex]) {
+            $name = $name === '--color-primary' ? '--color-esn-dark-blue' : $name;
+            $this->assertStringContainsString("{$name}: {$hex};", $css);
+        }
+    }
+
+    public function test_the_styleguide_waits_for_the_setup(): void
+    {
+        config(['pulsar.installed' => false]);
+
+        $this->get('/styleguide')->assertRedirect('/setup');
+    }
+
+    public function test_the_custom_html_examples_work_as_shown(): void
+    {
+        $this->media();
+        $examples = HtmlExamples::all(withPhoto: true);
+        $this->assertContains('Text on a photo', array_column($examples, 'title'));
+
+        foreach ($examples as $example) {
+            preg_match_all('/<[a-z][^>]*>/', $example['html'], $tags);
+            $clean = PageBlocks::html($example['html']);
+
+            foreach ($tags[0] as $tag) {
+                $this->assertStringContainsString($tag, $clean, $example['title']);
+            }
+
+            $this->assertNull(CustomCss::problem((string) $example['css']), $example['title']);
+        }
+
+        // The photo may not be on any public page, so visitors do not see it.
+        $this->get('/styleguide/custom-html')->assertOk()->assertSee('Info box')->assertDontSee('/storage/media/team.webp');
 
         $this->actingAs(new EnvAdmin('admin', Hash::make('secret')), 'pulsar')
-            ->get('/styleguide')
+            ->get('/styleguide/custom-html')
             ->assertOk()
-            ->assertHeader('X-Robots-Tag', 'noindex');
+            ->assertSee('<div class="notice">', false)
+            ->assertSee('<div class="notice">')
+            ->assertSee('/storage/media/team.webp');
     }
 
     /**

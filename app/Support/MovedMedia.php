@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Filament\Blocks\HtmlBlock;
 use App\Models\CollectionEntry;
 use App\Models\Media;
 use App\Models\Page;
@@ -48,6 +49,14 @@ class MovedMedia
                         $block['data']['body'] = $this->replace($block['data']['body'], $moved);
                     }
 
+                    if ($block['type'] === HtmlBlock::NAME) {
+                        foreach (['html', 'css'] as $key) {
+                            if (is_string($block['data'][$key] ?? null)) {
+                                $block['data'][$key] = $this->replaceAddresses($block['data'][$key], $moved);
+                            }
+                        }
+                    }
+
                     return $block;
                 }, $content);
 
@@ -89,6 +98,21 @@ class MovedMedia
 
             return $new === null ? $image[0] : $image[1].e(Storage::disk('public')->url($new)).'"';
         }, $html);
+    }
+
+    /**
+     * In a Custom HTML block an address can be anywhere, e.g. in url() of its CSS.
+     *
+     * @param  array<string, string>  $moved
+     */
+    private function replaceAddresses(string $code, array $moved): string
+    {
+        return (string) preg_replace_callback(PageBlocks::STORAGE_ADDRESS, function (array $address) use ($moved): string {
+            $new = $moved[PageBlocks::storagePath(html_entity_decode($address[0])) ?? ''] ?? null;
+
+            // Brackets and spaces would end url() in CSS.
+            return $new === null ? $address[0] : str_replace([' ', '(', ')', "'"], ['%20', '%28', '%29', '%27'], Storage::disk('public')->url($new));
+        }, $code);
     }
 
     /**

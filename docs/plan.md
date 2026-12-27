@@ -116,7 +116,7 @@ Content types defined in the admin and the Buttons and Gallery blocks were left 
 
 ## Phase 3 – Frontend (done)
 - Tailwind 4 with Blade components; small plain JavaScript where needed (Livewire + Alpine only if a part needs it)
-- [x] Design system and UI kit (`docs/design-system.md`, preview at `/styleguide` for admins): ESN colours (text
+- [x] Design system and UI kit (`docs/design-system.md`, preview at `/styleguide`): ESN colours (text
   only in black, white and dark blue), Oswald / Lato (self-hosted), header with dropdowns and mobile menu, footer from the
   organisation data
 - [x] Error pages: 4xx inside the site frame, 5xx standalone (work without database or built assets, also shown during updates)
@@ -130,6 +130,7 @@ Content types defined in the admin and the Buttons and Gallery blocks were left 
   (e.g. ESN Czech Republic) and ESNcard.org, social links (Facebook, Instagram, …)
 - [x] Blocks: rich text, image, text and image, collection (Partners as logos or cards; page numbers or "Load more" that
   also updates `?page=` – no infinite scroll, so the footer stays reachable)
+- [x] "Custom HTML" block: an editor's own HTML and CSS, without JavaScript, embeds and forms
 - [x] Collections made in the admin (spec below)
 - [x] Sitemap (`/sitemap.xml`, named in `/robots.txt`)
 

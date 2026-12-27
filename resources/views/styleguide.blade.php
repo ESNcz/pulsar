@@ -1,4 +1,4 @@
-{{-- UI kit of the visitor site (StyleguideController, local only). Sample content; see docs/design-system.md. --}}
+{{-- UI kit of the visitor site (StyleguideController). Sample content; see docs/design-system.md. --}}
 @php
     $placeholder = fn (string $from, string $to): string => 'data:image/svg+xml,'.rawurlencode(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'

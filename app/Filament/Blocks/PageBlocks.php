@@ -38,6 +38,7 @@ class PageBlocks
                 TextImageBlock::class,
                 BannerBlock::class,
                 GalleryBlock::class,
+                HtmlBlock::class,
             ],
             'Collections' => [
                 CollectionBlock::class,
