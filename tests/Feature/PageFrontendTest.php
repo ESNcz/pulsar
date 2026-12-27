@@ -217,6 +217,32 @@ class PageFrontendTest extends TestCase
             ->assertSee(['media/team.webp', 'object-position: 35% 20%', 'Anna', 'President', 'Without photo'], false);
     }
 
+    public function test_a_banner_starts_the_homepage_and_is_its_heading(): void
+    {
+        $photo = $this->media();
+        $photo->update(['focus_point' => '35,20']);
+        $banner = ['type' => 'banner', 'data' => ['title' => 'ESN Czech Republic', 'text' => 'Your Erasmus starts <here>.', 'image_id' => $photo->id, 'buttons' => [
+            ['label' => 'Events', 'url' => '/events', 'type' => 'solid'],
+            ['label' => 'Bad', 'url' => 'javascript:alert(1)', 'type' => 'text'],
+        ]]];
+        $page = $this->page('Home', 'home', [$banner, $banner, ['type' => 'banner', 'data' => ['title' => null]]]);
+
+        // A page with a visible title keeps it as the heading.
+        $html = (string) $this->get('/home')->assertOk()->getContent();
+        $this->assertSame([1, 2], [substr_count($html, '<h1'), substr_count($html, '<h2 class="font-display text-display')]);
+
+        Homepage::current()->set($page);
+        $html = (string) $this->get('/')
+            ->assertOk()
+            ->assertSee(['object-position: 35% 20%', 'alt="Team photo"', 'href="/events"', 'Your Erasmus starts &lt;here&gt;.'], false)
+            ->assertSee('<meta name="description" content="Your Erasmus starts', false)
+            ->assertDontSee('javascript:alert', false)
+            ->getContent();
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertMatchesRegularExpression('~<h1[^>]*>ESN Czech Republic</h1>~', $html);
+        $this->assertMatchesRegularExpression('~property="og:image" content="[^"]*media/team\.webp~', $html);
+    }
+
     public function test_an_entry_has_its_own_page(): void
     {
         $logo = $this->media();

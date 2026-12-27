@@ -7,6 +7,12 @@
     @var bool $isPreview   a draft, shown to a logged-in admin
     @var string|null $editUrl
 --}}
-<x-site.page :seo="$seo" :title="$page->title" :preview="$isPreview" :edit-url="$editUrl" :hide-title="$isHomepage || ! $page->show_title">
-    <x-site.blocks :blocks="$blocks" />
+@php
+    $hideTitle = $isHomepage || ! $page->show_title;
+    // A banner that starts a page without a visible title brings the <h1> itself.
+    $bannerOnTop = $hideTitle && ($blocks[0]['type'] ?? null) === \App\Filament\Blocks\BannerBlock::NAME;
+@endphp
+
+<x-site.page :seo="$seo" :title="$bannerOnTop ? null : $page->title" :preview="$isPreview" :edit-url="$editUrl" :hide-title="$hideTitle">
+    <x-site.blocks :blocks="$blocks" :banner-on-top="$bannerOnTop" />
 </x-site.page>

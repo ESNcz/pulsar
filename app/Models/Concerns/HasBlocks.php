@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Filament\Blocks\BannerBlock;
 use App\Filament\Blocks\RichTextBlock;
 use App\Filament\Blocks\TextImageBlock;
 
@@ -21,13 +22,17 @@ trait HasBlocks
     }
 
     /**
-     * HTML of all text in the blocks (rich text, text and image), in order.
+     * HTML of all text in the blocks (rich text, text and image, the text of banners), in order.
      */
     public function contentHtml(): string
     {
         return collect($this->content ?? [])
-            ->whereIn('type', [RichTextBlock::NAME, TextImageBlock::NAME])
-            ->map(fn (array $block): string => (string) ($block['data']['body'] ?? ''))
+            ->map(fn (array $block): string => match ($block['type']) {
+                RichTextBlock::NAME, TextImageBlock::NAME => (string) ($block['data']['body'] ?? ''),
+                BannerBlock::NAME => '<p>'.e((string) ($block['data']['text'] ?? '')).'</p>',
+                default => '',
+            })
+            ->filter()
             ->implode("\n");
     }
 

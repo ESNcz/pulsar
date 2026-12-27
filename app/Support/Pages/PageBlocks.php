@@ -2,6 +2,7 @@
 
 namespace App\Support\Pages;
 
+use App\Filament\Blocks\BannerBlock;
 use App\Filament\Blocks\ButtonsBlock;
 use App\Filament\Blocks\CollectionBlock;
 use App\Filament\Blocks\ImageBlock;
@@ -41,6 +42,7 @@ class PageBlocks
                     RichTextBlock::NAME => $this->richText($block['data']),
                     ImageBlock::NAME => $this->image($block['data'], $media),
                     TextImageBlock::NAME => $this->textImage($block['data'], $media),
+                    BannerBlock::NAME => $this->banner($block['data'], $media),
                     ButtonsBlock::NAME => $this->buttons($block['data']),
                     CollectionBlock::NAME => $this->collection($block['data'], ++$collectionNumber, $request),
                     default => null,
@@ -168,11 +170,43 @@ class PageBlocks
 
     /**
      * @param  array<string, mixed>  $data
+     * @param  Collection<int, Media>  $media
+     * @return array{type: string, data: array<string, mixed>}|null
+     */
+    private function banner(array $data, Collection $media): ?array
+    {
+        if (blank($data['title'] ?? null)) {
+            return null;
+        }
+
+        return ['type' => BannerBlock::NAME, 'data' => [
+            'title' => (string) $data['title'],
+            'text' => filled($data['text'] ?? null) ? (string) $data['text'] : null,
+            'buttons' => $this->buttonList($data),
+            'image' => $this->imageData($data, $media),
+        ]];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
      * @return array{type: string, data: array<string, mixed>}|null
      */
     private function buttons(array $data): ?array
     {
-        $buttons = collect((array) ($data['buttons'] ?? []))
+        $buttons = $this->buttonList($data);
+
+        return $buttons === [] ? null : ['type' => ButtonsBlock::NAME, 'data' => ['buttons' => $buttons]];
+    }
+
+    /**
+     * Without rows that have no label or an unsafe link.
+     *
+     * @param  array<string, mixed>  $data
+     * @return list<array{label: string, url: string, type: string}>
+     */
+    private function buttonList(array $data): array
+    {
+        return collect((array) ($data['buttons'] ?? []))
             ->filter(fn (mixed $button): bool => is_array($button)
                 && filled($button['label'] ?? null)
                 && is_string($button['url'] ?? null)
@@ -184,8 +218,6 @@ class PageBlocks
             ])
             ->values()
             ->all();
-
-        return $buttons === [] ? null : ['type' => ButtonsBlock::NAME, 'data' => ['buttons' => $buttons]];
     }
 
     /**
@@ -245,7 +277,7 @@ class PageBlocks
     /**
      * @param  array<string, mixed>  $data
      * @param  Collection<int, Media>  $media
-     * @return array{url: string, alt: string, width: ?int, height: ?int}|null
+     * @return array{url: string, alt: string, width: ?int, height: ?int, position: string}|null
      */
     private function imageData(array $data, Collection $media): ?array
     {
@@ -260,6 +292,7 @@ class PageBlocks
             'alt' => (string) (filled($data['alt'] ?? null) ? $data['alt'] : $item->alt),
             'width' => $item->width,
             'height' => $item->height,
+            'position' => $item->objectPosition(),
         ];
     }
 
@@ -270,7 +303,7 @@ class PageBlocks
     private function media(Collection $blocks): Collection
     {
         $ids = $blocks
-            ->whereIn('type', [ImageBlock::NAME, TextImageBlock::NAME])
+            ->whereIn('type', [ImageBlock::NAME, TextImageBlock::NAME, BannerBlock::NAME])
             ->map(fn (array $block): ?int => self::mediaId($block['data']['image_id'] ?? null))
             ->filter()
             ->unique()

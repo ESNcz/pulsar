@@ -34,6 +34,7 @@ class PageBlocks
             ],
             'Media' => [
                 ImageBlock::class,
+                BannerBlock::class,
             ],
             'Links' => [
                 ButtonsBlock::class,
