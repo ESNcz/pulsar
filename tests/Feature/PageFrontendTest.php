@@ -221,6 +221,26 @@ class PageFrontendTest extends TestCase
         $this->assertStringContainsString('<img src="https://elsewhere.example/photo.webp"', $html);
     }
 
+    public function test_a_gallery_shows_its_images_in_order_without_deleted_ones(): void
+    {
+        [$first, $deleted, $last] = array_map(function (string $alt): Media {
+            $media = $this->media();
+            Media::withoutEvents(fn (): bool => $media->update(['alt' => $alt]));
+
+            return $media;
+        }, ['Trip to Prague', 'Gone', 'Board 2026']);
+        $this->page('Photos', 'photos', [
+            ['type' => 'gallery', 'data' => ['title' => 'Our trips', 'image_ids' => [$last->id, $deleted->id, $first->id]]],
+            ['type' => 'gallery', 'data' => ['title' => 'Only deleted ones', 'image_ids' => [$deleted->id]]],
+        ]);
+        Media::withoutEvents(fn (): ?bool => $deleted->delete());
+
+        $this->get('/photos')
+            ->assertOk()
+            ->assertSeeInOrder(['Our trips', 'Open image 1 of 2: Board 2026', 'Open image 2 of 2: Trip to Prague'])
+            ->assertDontSee(['Gone', 'Only deleted ones']);
+    }
+
     public function test_logos_ask_for_the_width_they_are_shown_at(): void
     {
         $this->partnersCollection()->entries()->create(['title' => 'Vodafone', 'slug' => 'vodafone', 'status' => PageStatus::Published, 'image_id' => $this->media()->id]);

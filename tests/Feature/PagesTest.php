@@ -190,6 +190,24 @@ class PagesTest extends TestCase
         $this->assertSame([RichTextBlock::class, ImageBlock::class, ButtonsBlock::class], PageBlocks::blocks()['Basics']);
     }
 
+    public function test_a_gallery_keeps_the_order_of_its_images_and_reminds_of_missing_texts(): void
+    {
+        [$first, $second] = array_map(fn (string $name): Media => Media::withoutEvents(fn (): Media => Media::query()->create([
+            'disk' => 'public', 'directory' => 'media', 'visibility' => 'public', 'name' => $name, 'path' => "media/{$name}.webp",
+            'width' => 1200, 'height' => 630, 'size' => 1000, 'type' => 'image/webp', 'ext' => 'webp', 'alt' => $name === 'first' ? 'Team' : null,
+        ])), ['first', 'second']);
+        $page = Page::query()->create(['title' => 'Photos', 'slug' => 'photos', 'content' => [
+            ['type' => 'gallery', 'data' => ['title' => null, 'image_ids' => [$second->id, $first->id]]],
+        ]]);
+
+        Livewire::test(EditPage::class, ['record' => $page->getKey()])
+            ->assertSee('1 image without alternative text')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame([$second->id, $first->id], $page->refresh()->content[0]['data']['image_ids']);
+    }
+
     public function test_a_block_is_added_from_the_picker_modal(): void
     {
         $addBlock = fn (string $type): TestAction => TestAction::make('addBlock')->schemaComponent('content')->arguments(['block' => $type]);

@@ -37,6 +37,7 @@ class PageBlocks
             'Advanced' => [
                 TextImageBlock::class,
                 BannerBlock::class,
+                GalleryBlock::class,
             ],
             'Collections' => [
                 CollectionBlock::class,
