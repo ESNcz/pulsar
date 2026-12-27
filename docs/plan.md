@@ -14,11 +14,11 @@ One Laravel + Filament app per section, shared code in a Composer package.
 
 ## Order of work
 1. **Phase 1 – Admin basics** (done): setup, pages, partners, SEO, media, activity log, updates
-2. **Phase 2 – More admin features** (now): see below
-3. **Phase 3 – Frontend**: the visitor website with the ESN look
-4. **Phase 4 – Release v1.0.0**: licence, `SECURITY.md`, README for visitors, docs review
+2. **Phase 2 – More admin features** (done)
+3. **Phase 3 – Frontend** (done): the visitor website with the ESN look
+4. **Phase 4 – Release v1.0.0** (now): README for visitors, docs review
 
-Work on one phase at a time; Keycloak login stays "later" (after v1.0.0).
+Work on one phase at a time. Everything else that is not done is under "Optional" at the end; nothing there blocks v1.0.0.
 
 ## Repo
 - One repo `esn-cz/pulsar`: a single Laravel app with the Filament admin (`/admin`) and, later, the Blade/Livewire frontend
@@ -103,8 +103,7 @@ Phase 1 is done when: fresh deploy → setup wizard → admin logs in → create
 SEO tags render → an update installs from a GitHub release. ✅ Reached Dec 2026 on a real server (0.2.1 → 0.2.3 by
 hand, 0.2.3 → 0.3.0 approved in the admin and run by the scheduler).
 
-## Phase 2 – More admin features (now)
-In this order:
+## Phase 2 – More admin features (done)
 - [x] Navigation: one menu of links (internal page or external URL, parent link, order), managed in Settings → Navigation or from a page's own form (like Drupal) (`docs/content.md`)
 - [x] Homepage choice: Settings → Navigation, or "Set as homepage" in the pages list
 - [x] Rich text: text alignment (left, center, right), indent / outdent of list items (nested lists), headings 4 and 5
@@ -113,10 +112,9 @@ In this order:
   categories, logos or cards layout) with items per page and page numbers / "Load more" / first page only. Sources
   are classes in code (`App\Support\Collections`), so News etc. can follow; rendering is Phase 3
 
-Not planned for now: gallery and embed blocks. (Content types defined in the admin and a Buttons block were also left
-out here; both came in Phase 3, "Collections made in the admin".)
+Content types defined in the admin and the Buttons and Gallery blocks were left out here; they came in Phase 3.
 
-## Phase 3 – Frontend
+## Phase 3 – Frontend (done)
 - Tailwind 4 with Blade components; small plain JavaScript where needed (Livewire + Alpine only if a part needs it)
 - [x] Design system and UI kit (`docs/design-system.md`, preview at `/styleguide` for admins): ESN colours (text
   only in black, white and dark blue), Oswald / Lato (self-hosted), header with dropdowns and mobile menu, footer from the
@@ -134,8 +132,6 @@ out here; both came in Phase 3, "Collections made in the admin".)
   also updates `?page=` – no infinite scroll, so the footer stays reachable)
 - [x] Collections made in the admin (spec below)
 - [x] Sitemap (`/sitemap.xml`, named in `/robots.txt`)
-- Optional, not planned now: redirects from old Satellite URLs. Pulsar fully replaces Satellite, so old addresses may
-  show "page not found"
 
 ### Collections made in the admin (done)
 Editors create their own collections (Partners, Board, Projects, News, …) instead of each type being written in code.
@@ -197,8 +193,7 @@ Every entry is built from the same blocks as a page. This replaces the Partner m
 
 - [x] Page layout per collection (added after the first release)
 
-**Not included:** events (start and end time, upcoming / past), custom fields per collection, scheduled publishing,
-templates made in the admin, redirects when an address changes.
+**Not included:** events, custom fields, scheduled publishing, templates made in the admin and redirects (see "Optional").
 
 ### Photos in fixed shapes
 Photos are cut to the shape of the place they are shown in. The media library's own crops (its "Curation" tab) are
@@ -208,19 +203,35 @@ switched off: they need one crop per shape and photo, and the website never used
 - [x] Board portraits: template "Portraits" of the Collection block, square photos cut around the focus point
 - [x] Homepage banner: "Banner", a block with a wide photo cut around the focus point, title, text and link; several slides change every few seconds
 - [x] "Gallery": a block with a row of photos to slide through; a click shows one large with its alternative text
-- [ ] Later with the same focus point: photos on event and news cards, and the share image (1200×630, a file made by the app)
 - [x] Smaller versions of images (320–1440 px wide), made by the app when first needed; browsers load the size that fits
 - Partner logos and images inside page text are never cut
 
-## Phase 4 – Release v1.0.0
-- [ ] Licence (`composer.json` still says `proprietary` while the repo is public)
-- [ ] `SECURITY.md` (how to report a vulnerability privately)
+## Phase 4 – Release v1.0.0 (now)
 - [ ] README for visitors (what it is, screenshot, requirements, one-command install)
 - [ ] Docs review against the code
 
-## Later (after v1.0.0) – Keycloak login
+## Optional
+Not done and not needed for v1.0.0. Nothing here is started without a decision to do it.
+
+### Repo
+- [ ] Licence (`composer.json` still says `proprietary` while the repo is public)
+- [ ] `SECURITY.md` (how to report a vulnerability privately)
+
+### Content
+- [ ] Events: start and end time, upcoming / past
+- [ ] Photos on event and news cards, cut around the focus point
+- [ ] Share image cut around the focus point (1200×630, a file made by the app)
+- [ ] Embed block
+- [ ] Custom fields per collection
+- [ ] Scheduled publishing
+- [ ] Collection templates made in the admin
+
+### Addresses
+- [ ] Redirects when the address of a page or entry changes
+- [ ] Redirects from old Satellite URLs. Pulsar fully replaces Satellite, so old addresses may show "page not found"
+
+### Keycloak login (after v1.0.0)
 - [ ] Keycloak realm brokering ESN International OAuth
 - [ ] OIDC login (Socialite Keycloak provider), map Keycloak roles/groups → CMS roles
   - section board → editor, CZ national → admin
 - [ ] Keep `.env` admin as break-glass account only
-
