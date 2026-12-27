@@ -125,6 +125,26 @@ class MediaLibraryTest extends TestCase
         $this->get('/admin/media/create')->assertOk()->assertSee('form="form"', escape: false);
     }
 
+    public function test_a_photo_has_a_focus_point_until_its_picture_is_replaced(): void
+    {
+        $photo = $this->storeImage();
+        $this->assertSame('50% 50%', $photo->objectPosition());
+
+        $edit = Livewire::test(EditMedia::class, ['record' => $photo->getKey()])->assertSee('Focus point');
+        $edit->fillForm(['focus_point' => '50,20;color:red'])->call('save')->assertHasFormErrors(['focus_point' => 'regex']);
+        $edit->fillForm(['focus_point' => '35,20'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame('35% 20%', $photo->refresh()->objectPosition());
+
+        $edit->assertSeeInOrder(['Location', 'Meta'])->fillForm(['folder' => null, 'alt' => 'Team'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame('Team', $photo->refresh()->alt);
+
+        $photo->update(['alt' => 'Board']);
+        $this->assertSame('35,20', $photo->refresh()->focus_point);
+
+        $photo->update(['size' => 12345, 'width' => 300]);
+        $this->assertNull($photo->refresh()->focus_point);
+    }
+
     private function storeImage(int $width = 640, int $height = 480): Media
     {
         $path = UploadedFile::fake()->image('team.jpg', $width, $height)->store('media', 'public');

@@ -1,9 +1,9 @@
 {{--
     A list of the entries of a collection. They come from App\Support\Pages\PageBlocks; each template (logos, cards,
-    list) has its own view in resources/views/collections. "Load more" is a plain link to the next page that
+    list, portraits) has its own view in resources/views/collections. "Load more" is a plain link to the next page that
     resources/js/site/collections.js turns into an in-place load.
     @var string $id
-    @var string $template logos | cards | list
+    @var string $template logos | cards | list | portraits
     @var \Illuminate\Support\Collection<int, \App\Models\CollectionEntry> $items
     @var \Illuminate\Pagination\LengthAwarePaginator|null $paginator
     @var string|null $next_url "Load more"

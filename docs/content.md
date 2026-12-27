@@ -37,6 +37,9 @@ How editors build pages, menus and collections in `/admin` and where each page's
   inside rich text is left out (`PageBlocks::isDeletedImage()`; the text only stores the file's address).
 - **Renamed or replaced images**: changing a file's name in the media library changes its address; the addresses in rich
   text are updated with it (`App\Support\MovedMedia`). Links to the old address from other websites stop working.
+- **Focus point** (Media → a photo → Edit → tab "Focus point"): click the most important spot, e.g. a face. Wherever the website cuts photos
+  to a shape, that spot stays visible; without one, the middle does. Stored as `focus_point` ("x,y" in percent), used
+  through `Media::objectPosition()`; replacing the file by another picture clears it. Not for SVG and GIF.
 - **Navigation** (collapsed unless the page is in a menu) – see below.
 - **SEO** (collapsed, optional) – see below.
 - **On the website** (`PageController`): published pages at `/{slug}`, the homepage at `/` (its own `/{slug}`
@@ -133,9 +136,11 @@ first page only. Stored as `{collection, tags, template, per_page, paging}`. The
 | Logos | image and title, up to 6 in a row |
 | Cards | image, title, two lines of text, "More" (after the event cards of the design, style 3), up to 4 in a row |
 | List | one entry per row: image, date, title, tags, text |
+| Portraits | square photo cut around its focus point, title, two lines of text (e.g. a board member's role), up to 4 in a row |
 
-Every item links to the entry's page. Images sit on white, in boxes of the same height, as many are logos. To add a
-template: a view in `resources/views/collections/` and its name in `CollectionBlock::TEMPLATES`.
+Every item links to the entry's page. Except in Portraits, images are shown whole on white, in boxes of the same height,
+as many are logos. To add a template: a view in `resources/views/collections/` and its name in
+`CollectionBlock::TEMPLATES`.
 
 On the website the first collection of a page reads `?page=`, the next `?page2=`, … Page numbers link to each page;
 "Load more" is a link to `?page=N+1` that JavaScript (`resources/js/site/collections.js`) loads in place – the address

@@ -8,7 +8,9 @@ use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * Curator media with a logical folder (sorting only – files stay where they are,
- * so moving an item never changes its URL).
+ * so moving an item never changes its URL) and a focus point.
+ *
+ * @property string|null $focus_point "x,y" in percent from the top left; null = the middle
  */
 class Media extends CuratorMedia
 {
@@ -17,12 +19,34 @@ class Media extends CuratorMedia
     public const int FOLDER_MAX_LENGTH = 100;
 
     /**
+     * Another picture has its important spot elsewhere.
+     */
+    protected static function booted(): void
+    {
+        static::updating(function (self $media): void {
+            if ($media->isDirty(['size', 'width', 'height']) && ! $media->isDirty('focus_point')) {
+                $media->focus_point = null;
+            }
+        });
+    }
+
+    /**
+     * The spot that stays visible where a page cuts the photo to a shape, as CSS object-position, e.g. "50% 20%".
+     */
+    public function objectPosition(): string
+    {
+        return preg_match('/^(\d{1,3}),(\d{1,3})$/', (string) $this->focus_point, $point) === 1
+            ? min(100, (int) $point[1]).'% '.min(100, (int) $point[2]).'%'
+            : '50% 50%';
+    }
+
+    /**
      * Only what an editor changes – not file details Curator and the optimizer fill in.
      */
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'title', 'alt', 'description', 'caption', 'folder'])
+            ->logOnly(['name', 'title', 'alt', 'description', 'caption', 'folder', 'focus_point'])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }
@@ -32,7 +56,7 @@ class Media extends CuratorMedia
      */
     public function __construct(array $attributes = [])
     {
-        $this->mergeFillable(['folder']);
+        $this->mergeFillable(['folder', 'focus_point']);
 
         parent::__construct($attributes);
     }
