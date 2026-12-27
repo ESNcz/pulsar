@@ -7,12 +7,12 @@
 ## Project
 - ESN CZ CMS replacing Satellite 5 (Drupal). One Laravel app; every ESN section runs the same code.
 - Stack: PHP 8.5, Laravel 13, Filament 5 (Livewire 4), Curator 5.x for media, MariaDB and PostgreSQL (both supported).
-- Admin lives at `/admin`. Order of work (`docs/plan.md`): Phase 2 more admin features (now) → Phase 3 visitor frontend → Phase 4 release v1.0.0. Do not build the frontend before Phase 3.
+- Admin lives at `/admin`. Order of work (`docs/plan.md`): Phases 1–3 (admin, visitor frontend) are done → Phase 4 release v1.0.0 (now).
 
 ## Hard rules
 - **No per-site code.** Section differences live only in `.env`, the database and `storage/`.
 - **English only.** Single locale, no translation layer.
-- **Stay in scope.** Build only the current phase of `docs/plan.md`; Keycloak login comes after v1.0.0.
+- **Stay in scope.** Build only the current phase of `docs/plan.md`; start nothing from its "Optional" list unless asked. Keycloak login comes after v1.0.0.
 - Auth uses its own guard (`.env` admin now, Keycloak later) – keep it swappable.
 - ESN Accounts (accounts.esn.org) is called only by the setup and by "Fetch from ESN Accounts" in Settings → Organisation (`App\Support\Esn\EsnData`), never by visitors' pages or on a schedule. The organisation's data lives in the settings (`organisation.*`, `App\Support\Organisation`), editable by hand, so nothing depends on ESN Accounts being reachable (Cloudflare blocks it at times); the logo is stored on the public disk, never hotlinked; the bundled `resources/data/*.json` are the fallback for the setup's list. Tests fake it (`Http::preventStrayRequests()` in `TestCase`); agents never call it.
 - No mail, Redis, Memcached or AWS. Queue runs `sync` (no queue worker needed).
