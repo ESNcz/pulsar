@@ -24,15 +24,16 @@ How editors build pages, menus and collections in `/admin` and where each page's
   items.
   **Text → Text and image**: an image from the media library and text (the same editor without tables and inline
   images) – in the admin the image first, then the text at full width; on the website the image on the left or the
-  right of the text (on phones above it); both are optional (with only one, it is shown alone) – `{body, image_id, alt, image_position: left|right}`.
+  right of the text (on phones above it); both are optional (with only one, it is shown alone) – `{body, image_id, image_position: left|right}`.
   **Media → Image**: one image from the media library with optional caption and link (`https://`, `mailto:`, `tel:`
-  or a path of this site such as `/events`), at text width or full width – `{image_id, alt, caption, link,
+  or a path of this site such as `/events`), at text width or full width – `{image_id, caption, link,
   width: content|full}`.
   **Media → Banner**: a dark blue band over the whole width with title, text, up to three buttons and a photo on the
   right, cut around its focus point; its left edge fades into the blue. Below 1024px the photo is under the text. As the
   first block of the homepage (or of a page that hides its title) it touches the site header and its title is the
-  page's `<h1>` – `{title, text, buttons, image_id}`; the photo's
-  alternative text is the media library's. Images are stored by media id; an empty alternative text means the media library's one.
+  page's `<h1>` – `{title, text, buttons, image_id}`.
+  Images are stored by media id. Their alternative text (for people who cannot see them) is set once, in the media
+  library; blocks have no field for it, but remind the editor when the chosen image has none.
   The page's description (SEO) uses the text of all text blocks; its share image is the first image in block order.
   New block types: a class with `make(): Block` and `NAME`, `LABEL`, `DESCRIPTION`, `ICON` constants in `app/Filament/Blocks/`, listed under its
   category in `PageBlocks::blocks()`; its name is stored as the block `type` in `pages.content`.

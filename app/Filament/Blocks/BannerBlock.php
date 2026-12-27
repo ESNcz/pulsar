@@ -44,8 +44,7 @@ class BannerBlock
                     ->minItems(0)
                     ->maxItems(3)
                     ->defaultItems(0),
-                ImageBlock::imagePicker(required: false)
-                    ->helperText('Optional. The banner shows only a part of the photo; set what stays visible with its "Focus point" in the media library, where its alternative text is too. The left edge fades into the blue.'),
+                ImageBlock::imagePicker(required: false, help: 'Optional. The banner shows only a part of the photo; set what stays visible with its "Focus point" in the media library. The left edge fades into the blue.'),
             ]);
     }
 }

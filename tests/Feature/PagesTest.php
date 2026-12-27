@@ -72,12 +72,15 @@ class PagesTest extends TestCase
             'width' => 1200, 'height' => 630, 'size' => 1000, 'type' => 'image/webp', 'ext' => 'webp',
         ]));
         $page = Page::query()->create(['title' => 'Team', 'slug' => 'team', 'content' => [
-            ['type' => 'image', 'data' => ['image_id' => $team->id, 'alt' => 'Welcome week', 'caption' => 'Our team', 'link' => '/events', 'width' => 'full']],
-            ['type' => 'text_image', 'data' => ['body' => '<p>Who we are</p>', 'image_id' => $team->id, 'alt' => null, 'image_position' => 'left']],
+            ['type' => 'image', 'data' => ['image_id' => $team->id, 'caption' => 'Our team', 'link' => '/events', 'width' => 'full']],
+            ['type' => 'text_image', 'data' => ['body' => '<p>Who we are</p>', 'image_id' => $team->id, 'image_position' => 'left']],
         ]]);
 
         $edit = Livewire::test(EditPage::class, ['record' => $page->getRouteKey()]);
         $blocks = array_keys($edit->get('data.content'));
+        $edit->assertSee('This image has no alternative text');
+        $team->update(['alt' => 'Our team']);
+        Livewire::test(EditPage::class, ['record' => $page->getRouteKey()])->assertDontSee('This image has no alternative text');
 
         $edit->call('save')->assertHasNoFormErrors();
 
