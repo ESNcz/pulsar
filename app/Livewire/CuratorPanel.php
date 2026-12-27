@@ -10,5 +10,5 @@ use Awcodes\Curator\Components\Modals\CuratorPanel as BaseCuratorPanel;
  */
 class CuratorPanel extends BaseCuratorPanel
 {
-    protected const SEARCH_COLUMNS = ['name', 'title', 'alt', 'caption', 'description', 'folder'];
+    protected const SEARCH_COLUMNS = ['name', 'title', 'alt', 'folder'];
 }

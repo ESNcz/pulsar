@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Media\Schemas;
 
 use App\Models\Media;
 use Awcodes\Curator\Resources\Media\Schemas\MediaForm as CuratorMediaForm;
+use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\ViewField;
 use Filament\Schemas\Components\Group;
@@ -35,7 +36,7 @@ class MediaForm extends CuratorMediaForm
                 if ($component instanceof Section && $component->getHeading() === trans('curator::forms.sections.meta')) {
                     $group->schema([
                         static::getFolderSection(),
-                        $component->schema(parent::getAdditionalInformationFormSchema()),
+                        $component->schema(static::getTextFields()),
                     ]);
                 }
             }
@@ -51,8 +52,35 @@ class MediaForm extends CuratorMediaForm
     {
         return [
             static::getFolderField(),
-            ...parent::getAdditionalInformationFormSchema(),
+            ...static::getTextFields(),
         ];
+    }
+
+    /**
+     * Curator's name, alternative text and title. Its caption and description are left out, as the website never shows
+     * them (the Image block has its own caption); the columns and what was typed there before stay.
+     *
+     * @return list<Field>
+     */
+    public static function getTextFields(): array
+    {
+        $fields = [];
+
+        foreach (parent::getAdditionalInformationFormSchema() as $field) {
+            if (! $field instanceof Field || in_array($field->getName(), ['caption', 'description'], true)) {
+                continue;
+            }
+
+            $fields[] = match ($field->getName()) {
+                'alt' => $field->label('Alternative text')->hint(null)
+                    ->helperText('Describe what is in the photo, for people who cannot see it. Leave empty if it is only decoration.'),
+                'title' => $field->label('Internal title')
+                    ->helperText('Only for finding the file in the library; visitors never see it.'),
+                default => $field,
+            };
+        }
+
+        return $fields;
     }
 
     public static function getFocusPointTab(): Tab

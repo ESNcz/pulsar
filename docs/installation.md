@@ -27,6 +27,10 @@ at most **1920 px on the long edge**, metadata (incl. GPS) stripped, at the high
 Files keep a slug of their original name (`Team Photo.jpg` → `team-photo.webp`), which is also the default
 title. The upload field explains the conversion to editors.
 
+**Texts:** a file has a name (part of its address), an **alternative text** (read by screen readers; empty for pure
+decoration) and an **internal title** (only for finding it in the library). Curator's caption and description are
+hidden, as the website never shows them; texts typed there before stay in the database.
+
 **Folders** (laid out like Strapi 5's media library): `/admin/media` shows folder cards (name, file count) above the
 files that have no folder. Click a card to open the folder (breadcrumb back to Media Library). "New" → "New folder" or
 "File upload" – uploads go into the open folder. Drag a file onto a folder card to move it (selected files move

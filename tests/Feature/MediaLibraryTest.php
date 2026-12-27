@@ -49,6 +49,23 @@ class MediaLibraryTest extends TestCase
         $this->get('/curator/'.$media->path.'?w=200')->assertForbidden();
     }
 
+    public function test_the_form_has_only_the_texts_that_are_used_and_keeps_the_others(): void
+    {
+        $media = $this->storeImage();
+        $media->update(['caption' => 'Typed before']);
+
+        Livewire::test(EditMedia::class, ['record' => $media->getKey()])
+            ->assertFormFieldExists('alt')
+            ->assertFormFieldDoesNotExist('caption')
+            ->assertFormFieldDoesNotExist('description')
+            ->assertSee('Internal title')
+            ->fillForm(['title' => 'Board 2026'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(['Board 2026', 'Typed before'], [$media->refresh()->title, $media->caption]);
+    }
+
     public function test_the_website_offers_smaller_versions_of_images(): void
     {
         $media = $this->storeImage(1200, 900);
