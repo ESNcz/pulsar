@@ -2,6 +2,7 @@
 
 namespace App\Filament\Blocks;
 
+use App\Filament\Forms\LinkSelect;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Repeater\TableColumn;
@@ -48,13 +49,8 @@ class ButtonsBlock
                             ->required()
                             ->maxLength(100)
                             ->placeholder('Website'),
-                        TextInput::make('url')
-                            ->label('Link')
-                            ->required()
-                            ->maxLength(2048)
-                            ->regex(ImageBlock::LINK_PATTERN)
-                            ->validationMessages(['regex' => 'Start with https://, mailto:, tel: or / (a page of this site).'])
-                            ->placeholder('https://… or /page'),
+                        LinkSelect::make('url')
+                            ->required(),
                         Select::make('type')
                             ->options(self::TYPES)
                             ->default('solid')

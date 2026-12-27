@@ -99,7 +99,7 @@ class PagesTest extends TestCase
 
         $edit->set("data.content.{$blocks[0]}.data.link", 'javascript:alert(1)')
             ->call('save')
-            ->assertHasFormErrors(["content.{$blocks[0]}.data.link" => 'regex']);
+            ->assertHasFormErrors(["content.{$blocks[0]}.data.link" => 'in']);
     }
 
     public function test_the_slug_must_be_valid_unique_and_not_reserved(): void
