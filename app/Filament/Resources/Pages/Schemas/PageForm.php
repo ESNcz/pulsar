@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Pages\Schemas;
 
 use App\Filament\Blocks\PageBlocks;
+use App\Filament\Forms\Info;
 use App\Filament\Forms\PublishedToggle;
 use App\Models\Page;
 use App\Support\Navigation\Homepage;
@@ -19,7 +20,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
 
 class PageForm
@@ -32,7 +32,7 @@ class PageForm
                     ->schema([
                         self::titleField(),
                         self::showTitleToggle()
-                            ->helperText('Off: the page starts with its first block; the title stays for search results, the browser tab and screen readers. The homepage never shows it.'),
+                            ->afterLabel(Info::make('Off: the page starts with its first block; the title stays for search results, the browser tab and screen readers. The homepage never shows it.')),
                         PageBlocks::field(),
                     ])
                     ->columnSpan(['lg' => 2]),
@@ -68,7 +68,7 @@ class PageForm
         return Toggle::make('show_title')
             ->label('Show the title on the page')
             ->default(true)
-            ->helperText('Off: the title stays for lists, search results, the browser tab and screen readers.');
+            ->afterLabel(Info::make('Off: the title stays for lists, search results, the browser tab and screen readers.'));
     }
 
     /**
@@ -107,12 +107,12 @@ class PageForm
                     ->options(fn (?Page $record): array => MenuTree::parentOptions(without: $record?->menuLink?->id))
                     ->visible($shown)
                     ->dehydrated(false)
-                    ->helperText('Links under this one move up a level if the page leaves the navigation. Draft pages are hidden from visitors; the links under them take their place.'),
+                    ->afterLabel(Info::make('Links under this one move up a level if the page leaves the navigation. Draft pages are hidden from visitors; the links under them take their place.')),
                 TextInput::make('navigation.label')
                     ->label('Label')
                     ->maxLength(255)
                     ->placeholder(fn (Get $get): ?string => $get('title'))
-                    ->helperText('Empty = the page title.')
+                    ->afterLabel(Info::make('Empty = the page title.'))
                     ->visible($shown)
                     ->dehydrated(false),
                 TextInput::make('navigation.sort_order')
@@ -122,7 +122,7 @@ class PageForm
                     ->minValue(-999)
                     ->maxValue(999)
                     ->required($shown)
-                    ->helperText('Among links with the same parent: lower first, equal numbers alphabetically.')
+                    ->afterLabel(Info::make('Among links with the same parent: lower first, equal numbers alphabetically.'))
                     ->visible($shown)
                     ->dehydrated(false),
             ]);
@@ -144,7 +144,7 @@ class PageForm
                 'not_in' => 'This address is used by the system. Pick another one.',
                 'unique' => 'Another page already uses this address.',
             ])
-            ->hintIcon(Heroicon::InformationCircle, tooltip: 'The page address. Filled from the title; changing it later breaks links shared before.');
+            ->afterLabel(Info::make('The page address. Filled from the title; changing it later breaks links shared before.'));
     }
 
     public static function seoSection(): Section
@@ -157,19 +157,19 @@ class PageForm
                 TextInput::make('seo.title')
                     ->label('Meta title')
                     ->maxLength(255)
-                    ->helperText('Shown in search results and browser tabs. Default: "Page title | organisation name", e.g. "About | ESN Czech Republic".'),
+                    ->afterLabel(Info::make('Shown in search results and browser tabs. Default: "Page title | organisation name", e.g. "About | ESN Czech Republic".')),
                 Textarea::make('seo.description')
                     ->label('Meta description')
                     ->rows(3)
                     ->maxLength(320)
-                    ->helperText('Default: the first '.PageSeo::DESCRIPTION_LENGTH.' characters of the page text.'),
+                    ->afterLabel(Info::make('Default: the first '.PageSeo::DESCRIPTION_LENGTH.' characters of the page text.')),
                 TextInput::make('seo.keywords')
                     ->label('Keywords')
                     ->maxLength(255)
-                    ->helperText('Comma separated. Default: the site keywords.'),
+                    ->afterLabel(Info::make('Comma separated. Default: the site keywords.')),
                 CuratorPicker::make('seo.image_id')
                     ->label('Share image')
-                    ->helperText('Shown when the page is shared (Facebook, WhatsApp…). Default: the first image in the content, else the site share image, else the ESN logo.'),
+                    ->afterLabel(Info::make('Shown when the page is shared (Facebook, WhatsApp…). Default: the first image in the content, else the site share image, else the ESN logo.')),
                 Toggle::make('seo.noindex')
                     ->label('Hide from search engines (noindex)'),
                 Toggle::make('seo.nofollow')

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Blocks;
 
+use App\Filament\Forms\Info;
 use App\Models\CollectionTag;
 use App\Models\ContentCollection;
 use Filament\Forms\Components\Builder\Block;
@@ -58,14 +59,14 @@ class CollectionBlock
                     ->live()
                     // Tags belong to one collection.
                     ->afterStateUpdated(fn (Set $set): mixed => $set('tags', []))
-                    ->helperText('Collections are made under Collections → Manage collections.'),
+                    ->afterLabel(Info::make('Collections are made under Collections → Manage collections.')),
                 Select::make('tags')
                     ->multiple()
                     ->options(fn (Get $get): array => CollectionTag::query()->where('collection_id', $get('collection'))->orderBy('sort')->pluck('name', 'id')->all())
                     ->visible(fn (Get $get): bool => CollectionTag::query()->where('collection_id', $get('collection'))->exists())
                     ->placeholder('All')
                     ->live()
-                    ->helperText('Only entries with one of these tags; empty = all.'),
+                    ->afterLabel(Info::make('Only entries with one of these tags; empty = all.')),
                 ToggleButtons::make('template')
                     ->options(self::TEMPLATES)
                     ->icons([
@@ -77,7 +78,7 @@ class CollectionBlock
                     ->default('cards')
                     ->inline()
                     ->required()
-                    ->helperText('Logos: image and title. Cards: also two lines of text. List: one per row, with tags, date and text. Portraits: square photos cut around their focus point (set in the media library), with title and text. Each entry links to its own page.'),
+                    ->afterLabel(Info::make('Logos: image and title. Cards: also two lines of text. List: one per row, with tags, date and text. Portraits: square photos cut around their focus point (set in the media library), with title and text. Each entry links to its own page.')),
                 Text::make(function (Get $get): string {
                     $count = self::find($get('collection'))?->publishedEntries(self::ids($get('tags')))->count();
 
@@ -93,14 +94,14 @@ class CollectionBlock
                             ->default(12)
                             ->required()
                             // 1, 2, 3, 4 or 6 in a row, by template and screen size.
-                            ->helperText('12, 24, 36 … fill whole rows on every screen size.'),
+                            ->afterLabel(Info::make('12, 24, 36 … fill whole rows on every screen size.')),
                         ToggleButtons::make('paging')
                             ->label('More items')
                             ->options(self::PAGING)
                             ->default('pages')
                             ->inline()
                             ->required()
-                            ->helperText('When there are more items than fit on one page.'),
+                            ->afterLabel(Info::make('When there are more items than fit on one page.')),
                     ]),
             ]);
     }

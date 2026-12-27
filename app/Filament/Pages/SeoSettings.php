@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Forms\Info;
 use App\Support\SiteSettings;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use BackedEnum;
@@ -65,16 +66,16 @@ class SeoSettings extends Page
                             ->maxLength(320),
                         TextInput::make('keywords')
                             ->maxLength(255)
-                            ->helperText('Comma separated.'),
+                            ->afterLabel(Info::make('Comma separated.')),
                         CuratorPicker::make('image_id')
                             ->label('Share image')
-                            ->helperText('Shown when a page without images is shared. 1200 × 630 px works best. Default: the organisation\'s logo (Settings → Organisation).'),
+                            ->afterLabel(Info::make('Shown when a page without images is shared. 1200 × 630 px works best. Default: the organisation\'s logo (Settings → Organisation).')),
                     ]),
                 Section::make('Search engines')
                     ->schema([
                         Toggle::make('noindex')
                             ->label('Hide the whole site from search engines (noindex)')
-                            ->helperText('For a site that is not ready yet.'),
+                            ->afterLabel(Info::make('For a site that is not ready yet.')),
                         Toggle::make('nofollow')
                             ->label('Tell search engines not to follow links (nofollow)'),
                     ]),

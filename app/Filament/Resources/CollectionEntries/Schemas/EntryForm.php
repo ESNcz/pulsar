@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\CollectionEntries\Schemas;
 
 use App\Filament\Blocks\PageBlocks;
+use App\Filament\Forms\Info;
 use App\Filament\Forms\PublishedToggle;
 use App\Filament\Resources\CollectionEntries\Pages\CreateEntry;
 use App\Filament\Resources\CollectionEntries\Pages\EditEntry;
@@ -22,6 +23,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Js;
 use Illuminate\Validation\Rules\Unique;
 
@@ -41,10 +43,10 @@ class EntryForm
                         Textarea::make('summary')
                             ->rows(2)
                             ->autosize()
-                            ->helperText(fn (CreateEntry|EditEntry $livewire): string => ($livewire->getCollection()->layout->showsSummary()
+                            ->afterLabel(Info::make(fn (CreateEntry|EditEntry $livewire): string => ($livewire->getCollection()->layout->showsSummary()
                                 ? 'Optional: shown in full at the top of the page; lists and search results show its start.'
                                 : 'Optional: for lists and search results, which show its start; not on the entry\'s page.')
-                                .' Empty: they show the start of the text.'),
+                                .' Empty: they show the start of the text.')),
                         PageBlocks::field(),
                     ])
                     ->columnSpan(['lg' => 2]),
@@ -57,21 +59,20 @@ class EntryForm
                                 ->default(fn (): string => today()->toDateString())
                                 ->required()
                                 ->visible(fn (CreateEntry|EditEntry $livewire): bool => $livewire->getCollection()->isByDate())
-                                ->helperText('Shown on the website; the newest entry comes first. It does not schedule publishing.'),
+                                ->afterLabel(Info::make('Shown on the website; the newest entry comes first. It does not schedule publishing.')),
                         ]),
-                    Section::make('Image')
+                    Section::make(fn (CreateEntry|EditEntry $livewire): HtmlString => Info::heading('Image', $livewire->getCollection()->layout->showsImage()
+                        ? 'A logo, portrait or photo from the media library, for lists and the top of the page.'
+                        : 'A photo from the media library, for lists and sharing. To show it on the page too, add an Image block.'))
                         ->key('image')
                         ->afterHeader([self::imageMenu()])
                         ->schema([
                             CuratorPicker::make('image_id')
                                 ->relationship('image', 'id')
                                 ->hiddenLabel()
-                                ->acceptedFileTypes(['image/*'])
-                                ->helperText(fn (CreateEntry|EditEntry $livewire): string => $livewire->getCollection()->layout->showsImage()
-                                    ? 'A logo, portrait or photo from the media library, for lists and the top of the page.'
-                                    : 'A photo from the media library, for lists and sharing. To show it on the page too, add an Image block.'),
+                                ->acceptedFileTypes(['image/*']),
                         ]),
-                    Section::make('Tags')
+                    Section::make(Info::heading('Tags', 'Optional. Add one with "+"; rename and order them in the collection\'s "Tags and settings".'))
                         ->schema([self::tagsField()]),
                     PageForm::seoSection(),
                 ])->columnSpan(['lg' => 1]),
@@ -92,7 +93,7 @@ class EntryForm
                 'regex' => 'Use lowercase letters, numbers and dashes only (e.g. "time-travels").',
                 'unique' => 'Another entry of this collection already uses this address.',
             ])
-            ->hintIcon(Heroicon::InformationCircle, tooltip: 'The address of the entry\'s page. Filled from the title; changing it later breaks links shared before.');
+            ->afterLabel(Info::make('The address of the entry\'s page. Filled from the title; changing it later breaks links shared before.'));
     }
 
     private static function tagsField(): Select
@@ -109,8 +110,7 @@ class EntryForm
                     ->unique(CollectionTag::class, 'name', modifyRuleUsing: fn (Unique $rule, CreateEntry|EditEntry $livewire): Unique => $rule->where('collection_id', $livewire->getCollection()->id)),
             ])
             ->createOptionUsing(fn (array $data, CreateEntry|EditEntry $livewire): int => $livewire->getCollection()->tags()->create($data)->id)
-            ->placeholder('Pick one or more')
-            ->helperText('Optional. Add one with "+"; rename and order them in the collection\'s "Tags and settings".');
+            ->placeholder('Pick one or more');
     }
 
     /**

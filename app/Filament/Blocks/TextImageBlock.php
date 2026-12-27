@@ -2,6 +2,7 @@
 
 namespace App\Filament\Blocks;
 
+use App\Filament\Forms\Info;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Support\Icons\Heroicon;
@@ -41,7 +42,7 @@ class TextImageBlock
                     ->default('right')
                     ->inline()
                     ->required()
-                    ->helperText('Next to the text on the website; on phones above it.'),
+                    ->afterLabel(Info::make('Next to the text on the website; on phones above it.')),
                 RichTextBlock::editor('body', withTablesAndImages: false)
                     ->label('Text'),
             ]);

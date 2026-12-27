@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Media\Schemas;
 
+use App\Filament\Forms\Info;
 use App\Models\Media;
 use Awcodes\Curator\Resources\Media\Schemas\MediaForm as CuratorMediaForm;
 use Filament\Forms\Components\Field;
@@ -12,9 +13,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Text;
-use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
-use Illuminate\Support\HtmlString;
 
 /**
  * Curator's media form plus the item's folder ("Location", as in Strapi) in its own section and a tab for the focus point of photos.
@@ -76,9 +75,9 @@ class MediaForm extends CuratorMediaForm
 
             $fields[] = match ($field->getName()) {
                 'alt' => $field->label('Alternative text')->hint(null)
-                    ->afterLabel(self::info('Describe what is in the photo, for people who cannot see it. Leave empty if it is only decoration.')),
+                    ->afterLabel(Info::make('Describe what is in the photo, for people who cannot see it. Leave empty if it is only decoration.')),
                 'title' => $field->label('Internal title')
-                    ->afterLabel(self::info('Only for finding the file in the library; visitors never see it.')),
+                    ->afterLabel(Info::make('Only for finding the file in the library; visitors never see it.')),
                 default => $field,
             };
         }
@@ -101,24 +100,15 @@ class MediaForm extends CuratorMediaForm
 
     public static function getFolderSection(): Section
     {
-        // Sections have no place right after their heading, so the "i" is part of it.
-        return Section::make(new HtmlString('Location &nbsp;'.view('filament.info', ['text' => self::FOLDER_HELP])->render()))
+        return Section::make(Info::heading('Location', self::FOLDER_HELP))
             ->schema([static::getFolderField()->hiddenLabel()->afterLabel(null)]);
-    }
-
-    /**
-     * An "i" right after a label that explains the field on hover, click or keyboard focus.
-     */
-    private static function info(string $text): Schema
-    {
-        return Schema::start([View::make('filament.info')->viewData(['text' => $text])]);
     }
 
     public static function getFolderField(): Select
     {
         return Select::make('folder')
             ->label('Location')
-            ->afterLabel(self::info(self::FOLDER_HELP))
+            ->afterLabel(Info::make(self::FOLDER_HELP))
             ->placeholder('Media Library (no folder)')
             ->options(fn (): array => array_combine(Media::folders(), Media::folders()))
             ->searchable();

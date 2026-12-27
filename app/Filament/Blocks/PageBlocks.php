@@ -2,12 +2,12 @@
 
 namespace App\Filament\Blocks;
 
+use App\Filament\Forms\Info;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
 
 /**
@@ -67,7 +67,7 @@ class PageBlocks
             ->collapsed()
             ->cloneable()
             ->truncateBlockLabel()
-            ->hintIcon(Heroicon::InformationCircle, tooltip: 'The page is built from blocks, shown top to bottom. Add one with "Add a block"; drag a block by its handle to reorder it, or use its menu to duplicate or delete it.');
+            ->afterLabel(Info::make('The page is built from blocks, shown top to bottom. Add one with "Add a block"; drag a block by its handle to reorder it, or use its menu to duplicate or delete it.'));
     }
 
     /**

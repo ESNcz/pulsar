@@ -2,6 +2,7 @@
 
 namespace App\Filament\Blocks;
 
+use App\Filament\Forms\Info;
 use App\Filament\Forms\LinkSelect;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\Repeater;
@@ -47,9 +48,9 @@ class BannerBlock
                             ->rows(2)
                             ->autosize()
                             ->maxLength(300)
-                            ->helperText('Optional: one or two short sentences.'),
+                            ->afterLabel(Info::make('Optional: one or two short sentences.')),
                         LinkSelect::make()
-                            ->helperText('Optional: opens when the banner is clicked. Pick a page or entry, or paste a web address.'),
+                            ->afterLabel(Info::make('Optional: opens when the banner is clicked. Pick a page or entry, or paste a web address.')),
                         ImageBlock::imagePicker(required: false, help: 'Optional. The banner shows only a part of the photo; set what stays visible with its "Focus point" in the media library. The left edge fades into the blue.'),
                     ])
                     ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
@@ -60,7 +61,7 @@ class BannerBlock
                     ->addActionLabel('Add a slide')
                     // "Seconds per slide" appears with the second slide.
                     ->partiallyRenderAfterActionsCalled(false)
-                    ->helperText('One slide is a still banner; two or more change by themselves (up to five work best). As the first block of the homepage, or of a page that hides its title, the first title is the page\'s main heading.'),
+                    ->afterLabel(Info::make('One slide is a still banner; two or more change by themselves (up to five work best). As the first block of the homepage, or of a page that hides its title, the first title is the page\'s main heading.')),
                 TextInput::make('seconds')
                     ->label('Seconds per slide')
                     ->integer()
@@ -70,7 +71,7 @@ class BannerBlock
                     ->required()
                     ->visible(fn (Get $get): bool => count((array) $get('slides')) > 1)
                     ->dehydratedWhenHidden()
-                    ->helperText('Visitors can pause it. It also waits while the mouse is over it.'),
+                    ->afterLabel(Info::make('Visitors can pause it. It also waits while the mouse is over it.')),
             ]);
     }
 

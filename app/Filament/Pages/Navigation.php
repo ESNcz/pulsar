@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\PageStatus;
+use App\Filament\Forms\Info;
 use App\Models\MenuLink;
 use App\Models\Page as ContentPage;
 use App\Support\Navigation\Homepage;
@@ -70,7 +71,7 @@ class Navigation extends Page implements HasTable
                     ->live()
                     // Saved as soon as it is chosen – no save button.
                     ->afterStateUpdated(fn (?string $state) => $this->saveHomepage($state))
-                    ->helperText('The published page visitors see at the start page of the site (/). It cannot be unpublished or deleted while it is the homepage.'),
+                    ->afterLabel(Info::make('The published page visitors see at the start page of the site (/). It cannot be unpublished or deleted while it is the homepage.')),
             ]);
     }
 
@@ -167,7 +168,7 @@ class Navigation extends Page implements HasTable
                 ->searchable()
                 ->required($isPage)
                 ->visible($isPage)
-                ->helperText('Pages already in the navigation are not listed.'),
+                ->afterLabel(Info::make('Pages already in the navigation are not listed.')),
             TextInput::make('url')
                 ->label('URL')
                 ->required(fn (Get $get): bool => ! $isPage($get))
@@ -193,7 +194,7 @@ class Navigation extends Page implements HasTable
                 ->minValue(-999)
                 ->maxValue(999)
                 ->required()
-                ->helperText('Among links with the same parent: lower first, equal numbers alphabetically.'),
+                ->afterLabel(Info::make('Among links with the same parent: lower first, equal numbers alphabetically.')),
         ];
     }
 
