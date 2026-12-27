@@ -25,7 +25,9 @@ class ImageBlock
 
     public const string LABEL = 'Image';
 
-    public const string DESCRIPTION = 'One image from the media library, with an optional caption and link.';
+    public const string DESCRIPTION = 'One image with a caption';
+
+    public const string DETAILS = 'One image from the media library, with an optional caption and link.';
 
     public const Heroicon ICON = Heroicon::Photo;
 

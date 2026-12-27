@@ -21,7 +21,9 @@ class ButtonsBlock
 
     public const string LABEL = 'Buttons';
 
-    public const string DESCRIPTION = 'Links as buttons, e.g. a website or a sign-up form.';
+    public const string DESCRIPTION = 'Links as buttons';
+
+    public const string DETAILS = 'Links as buttons, e.g. a website or a sign-up form.';
 
     public const Heroicon ICON = Heroicon::CursorArrowRays;
 

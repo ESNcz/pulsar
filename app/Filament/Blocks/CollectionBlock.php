@@ -26,7 +26,9 @@ class CollectionBlock
 
     public const string LABEL = 'Collection';
 
-    public const string DESCRIPTION = 'A list of partners, news or another collection, with page numbers or a "Load more" button.';
+    public const string DESCRIPTION = 'List of partners, news or other entries';
+
+    public const string DETAILS = 'A list of partners, news or another collection, with page numbers or a "Load more" button.';
 
     public const Heroicon ICON = Heroicon::Squares2x2;
 

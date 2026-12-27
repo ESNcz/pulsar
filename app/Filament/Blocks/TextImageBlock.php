@@ -18,7 +18,9 @@ class TextImageBlock
 
     public const string LABEL = 'Text and image';
 
-    public const string DESCRIPTION = 'Text next to an image, the image on the left or the right.';
+    public const string DESCRIPTION = 'Text next to an image';
+
+    public const string DETAILS = 'Text next to an image, the image on the left or the right.';
 
     public const Heroicon ICON = Heroicon::ViewColumns;
 

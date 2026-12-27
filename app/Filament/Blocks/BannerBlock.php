@@ -22,7 +22,9 @@ class BannerBlock
 
     public const string LABEL = 'Banner';
 
-    public const string DESCRIPTION = 'A wide banner with a photo, title, text and link, e.g. at the top of the homepage. Several slides change every few seconds.';
+    public const string DESCRIPTION = 'Wide photo with a title, or a slideshow';
+
+    public const string DETAILS = 'A wide banner with a photo, title, text and link, e.g. at the top of the homepage. Several slides change every few seconds.';
 
     public const Heroicon ICON = Heroicon::Megaphone;
 

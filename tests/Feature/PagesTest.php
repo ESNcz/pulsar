@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Auth\EnvAdmin;
 use App\Enums\PageStatus;
+use App\Filament\Blocks\ButtonsBlock;
+use App\Filament\Blocks\ImageBlock;
 use App\Filament\Blocks\PageBlocks;
 use App\Filament\Blocks\RichTextBlock;
 use App\Filament\Blocks\TextImageBlock;
@@ -184,8 +186,8 @@ class PagesTest extends TestCase
         $this->assertSame('Text and image · Who we are', TextImageBlock::make()->getLabel(['body' => [
             'type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Who we are']]]],
         ]]));
-        $this->assertSame(['Text', 'Media', 'Links', 'Collections'], array_keys(PageBlocks::blocks()));
-        $this->assertSame([RichTextBlock::class, TextImageBlock::class], PageBlocks::blocks()['Text']);
+        $this->assertSame(['Basics', 'Advanced', 'Collections'], array_keys(PageBlocks::blocks()));
+        $this->assertSame([RichTextBlock::class, ImageBlock::class, ButtonsBlock::class], PageBlocks::blocks()['Basics']);
     }
 
     public function test_a_block_is_added_from_the_picker_modal(): void
@@ -193,7 +195,7 @@ class PagesTest extends TestCase
         $addBlock = fn (string $type): TestAction => TestAction::make('addBlock')->schemaComponent('content')->arguments(['block' => $type]);
 
         Livewire::test(CreatePage::class)
-            ->assertSee(['Add a block', 'Text', '(2)', RichTextBlock::LABEL, RichTextBlock::DESCRIPTION])
+            ->assertSee(['Add a block', 'Basics', '(3)', RichTextBlock::LABEL, RichTextBlock::DESCRIPTION, RichTextBlock::DETAILS])
             ->callAction($addBlock(RichTextBlock::NAME))
             ->assertCount('data.content', 1)
             ->callAction($addBlock('unknown'))

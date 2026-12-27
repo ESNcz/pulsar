@@ -16,8 +16,9 @@ use Illuminate\Support\Str;
  * description); blocks are arranged top to bottom.
  *
  * To add a block type: create a class with a static make(): Block and the
- * NAME, LABEL, DESCRIPTION and ICON constants (the picker reads only those, so
- * it stays fast) next to RichTextBlock and list it under its category in
+ * NAME, LABEL, ICON, DESCRIPTION (a few words, on the picker's card) and DETAILS
+ * (a sentence or two, when the card is hovered) constants – the picker reads only
+ * those, so it stays fast – next to RichTextBlock and list it under its category in
  * blocks(). Its name is stored as the block "type" in the content column (pages, collection entries).
  */
 class PageBlocks
@@ -28,16 +29,14 @@ class PageBlocks
     public static function blocks(): array
     {
         return [
-            'Text' => [
+            'Basics' => [
                 RichTextBlock::class,
-                TextImageBlock::class,
-            ],
-            'Media' => [
                 ImageBlock::class,
-                BannerBlock::class,
-            ],
-            'Links' => [
                 ButtonsBlock::class,
+            ],
+            'Advanced' => [
+                TextImageBlock::class,
+                BannerBlock::class,
             ],
             'Collections' => [
                 CollectionBlock::class,

@@ -14,20 +14,21 @@ How editors build pages, menus and collections in `/admin` and where each page's
   published) shows it with a "Draft preview" bar and an "Edit" link, never indexed (`noindex`) or cached. Pages and
   collection entries share this (`HasPublishStatus`, `ShowsDrafts`, the `<x-site.page>` frame).
 - **Blocks** (like a Strapi 5 dynamic zone): a new page starts empty. "Add a block" opens a modal with the block
-  types in collapsible categories, as cards (icon, name, description); picking one adds it at the end.
+  types in three collapsible categories (Basics, Advanced, Collections), as cards (icon, name, a few words; the full
+  description on hover); picking one adds it at the end.
   Each block is a collapsible card labelled with its type and the start of its text ("Rich text · Welcome to …"),
   collapsed when a page is opened (a newly added block opens);
-  drag to reorder, duplicate or delete it from the card. Block types today: **Text → Rich text** (headings H2–H5,
+  drag to reorder, duplicate or delete it from the card. Block types today: **Rich text** (headings H2–H5,
   alignment left / center / right, bullet and numbered lists that can be nested with the indent / outdent buttons or
   Tab / Shift+Tab, links, tables, quotes; its image button opens the media library, so images are always the converted
   WebP files, stored by URL). Stored as HTML: alignment is a `text-align` style, nested lists are lists inside list
   items.
-  **Text → Text and image**: an image from the media library and text (the same editor without tables and inline
+  **Text and image**: an image from the media library and text (the same editor without tables and inline
   images) – in the admin the image first, then the text at full width; on the website the image on the left or the
   right of the text (on phones above it); both are optional (with only one, it is shown alone) – `{body, image_id, image_position: left|right}`.
-  **Media → Image**: one image from the media library with optional caption and link, at text width or full width – `{image_id, caption, link,
+  **Image**: one image from the media library with optional caption and link, at text width or full width – `{image_id, caption, link,
   width: content|full}`.
-  **Media → Banner**: one to eight slides, each a dark blue band over the whole width with title, text and a photo on the
+  **Banner**: one to eight slides, each a dark blue band over the whole width with title, text and a photo on the
   right, cut around its focus point; its left edge fades into the blue. Below 1024px the photo is under the text. The
   slide as a whole links to a page or website. As the first block of the homepage (or of a page that hides its title) the
   banner touches the site header and the first title is the page's `<h1>`.
@@ -43,7 +44,7 @@ How editors build pages, menus and collections in `/admin` and where each page's
   Images are stored by media id. Their alternative text (for people who cannot see them) is set once, in the media
   library; blocks have no field for it, but remind the editor when the chosen image has none.
   The page's description (SEO) uses the text of all text blocks; its share image is the first image in block order.
-  New block types: a class with `make(): Block` and `NAME`, `LABEL`, `DESCRIPTION`, `ICON` constants in `app/Filament/Blocks/`, listed under its
+  New block types: a class with `make(): Block` and `NAME`, `LABEL`, `ICON`, `DESCRIPTION` (a few words), `DETAILS` (on hover) constants in `app/Filament/Blocks/`, listed under its
   category in `PageBlocks::blocks()`; its name is stored as the block `type` in `pages.content`.
 - **Deleted images**: deleting a file in the media library removes it from the server for good. The delete window lists
   the pages, entries and settings that use it, drafts included, with links to edit them (`App\Support\MediaUsage`). Pages keep working: an
@@ -135,7 +136,7 @@ The entry's page (`CollectionEntryController`, view `entries/show`) has the coll
 
 ### Buttons block
 
-**Links → Buttons**: rows of label and link (see Links above) and **type** – Solid (the
+**Buttons**: rows of label and link (see Links above) and **type** – Solid (the
 main action, with an arrow), Outline or Text link. Other sites open in a new tab. For pages and entries.
 
 ### Collection block

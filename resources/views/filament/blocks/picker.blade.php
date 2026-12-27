@@ -1,6 +1,6 @@
 {{--
     "Add a block" button and modal (like Strapi's component picker): block types in
-    collapsible categories, as cards (icon, name, description). The modal opens in
+    collapsible categories, as cards (icon, name, a few words; more on hover and keyboard focus). The modal opens in
     the browser; picking a card calls the Builder's addBlock action and closes it.
 
     @var array<string, list<class-string>> $categories
@@ -42,6 +42,8 @@
                         <button
                             type="button"
                             x-on:click="$dispatch('close-modal', { id: @js($modalId) }); $wire.mountAction('addBlock', @js(['block' => $class::NAME]), @js(['schemaComponent' => $builderKey]))"
+                            x-tooltip="{ content: @js($class::DETAILS), theme: $store.theme, delay: [300, 0], touch: false }"
+                            aria-description="{{ $class::DETAILS }}"
                             class="group flex items-start gap-3 rounded-xl bg-white p-4 text-start ring-1 ring-gray-950/10 hover:ring-2 hover:ring-primary-500 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:bg-gray-900 dark:ring-white/10"
                         >
                             <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600 group-hover:bg-primary-100 dark:bg-primary-500/10 dark:text-primary-400">

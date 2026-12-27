@@ -20,7 +20,9 @@ class RichTextBlock
 
     public const string LABEL = 'Rich text';
 
-    public const string DESCRIPTION = 'Text with headings, lists, links, tables, quotes and images.';
+    public const string DESCRIPTION = 'Headings, lists, tables and images';
+
+    public const string DETAILS = 'Text with headings, lists, links, tables, quotes and images.';
 
     public const Heroicon ICON = Heroicon::Bars3BottomLeft;
 
