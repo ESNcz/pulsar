@@ -2,6 +2,7 @@
 
 namespace App\Support\Seo;
 
+use App\Filament\Blocks\BannerBlock;
 use App\Filament\Blocks\ImageBlock;
 use App\Filament\Blocks\RichTextBlock;
 use App\Filament\Blocks\TextImageBlock;
@@ -106,7 +107,7 @@ class PageSeo
     }
 
     /**
-     * The first image of the page, in block order: an image block, the image of a text and image block, or an image
+     * The first image of the page, in block order: an image block, the image of a text and image block or a banner, or an image
      * inside rich text (library images keep their URL there). Deleted images are skipped.
      */
     public function firstImageSrc(Page|CollectionEntry $page): ?string
@@ -115,7 +116,7 @@ class PageSeo
             $data = $block['data'];
 
             $src = match ($block['type']) {
-                ImageBlock::NAME, TextImageBlock::NAME => ImageBlock::media($data['image_id'] ?? null)?->url,
+                ImageBlock::NAME, TextImageBlock::NAME, BannerBlock::NAME => ImageBlock::media($data['image_id'] ?? null)?->url,
                 RichTextBlock::NAME => $this->firstImageIn((string) ($data['body'] ?? '')),
                 default => null,
             };

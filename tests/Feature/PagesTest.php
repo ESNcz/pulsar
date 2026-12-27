@@ -18,6 +18,7 @@ use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -151,6 +152,20 @@ class PagesTest extends TestCase
 
         Livewire::test(SeoSettings::class)
             ->assertSchemaStateSet(['keywords' => 'erasmus, czech', 'noindex' => true]);
+    }
+
+    public function test_a_banner_is_saved_with_only_a_title_and_checks_its_links(): void
+    {
+        $save = fn (array $buttons): Testable => Livewire::test(CreatePage::class)
+            ->fillForm(['title' => 'Home', 'slug' => 'home', 'content' => [
+                ['type' => 'banner', 'data' => ['title' => 'ESN Czech Republic', 'text' => null, 'image_id' => [], 'buttons' => $buttons]],
+            ]])
+            ->call('create');
+
+        $save([['label' => 'Bad', 'url' => 'javascript:alert(1)', 'type' => 'solid']])->assertHasFormErrors();
+        $save([])->assertHasNoFormErrors();
+
+        $this->assertSame('ESN Czech Republic', Page::query()->sole()->content[0]['data']['title']);
     }
 
     public function test_blocks_show_their_type_in_the_picker_and_a_preview_once_added(): void

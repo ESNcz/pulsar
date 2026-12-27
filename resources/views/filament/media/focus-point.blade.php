@@ -54,9 +54,9 @@
             ></button>
         </div>
 
-        {{-- Portraits are always square; banner shapes are examples, as they follow the visitor's screen. --}}
+        {{-- Portraits are always square; the banner's (x-site.hero) follow the visitor's screen. --}}
         <div class="flex flex-wrap items-end gap-3 text-xs text-gray-500 dark:text-gray-400" aria-hidden="true">
-            @foreach (['Portrait (square)' => 'aspect-square', 'Banner on a computer' => 'aspect-[3/1]', 'Banner on a phone' => 'aspect-[4/5]'] as $label => $shape)
+            @foreach (['Portrait (square)' => 'aspect-square', 'Banner on a computer' => 'aspect-[2/1]', 'Banner on a phone' => 'aspect-[16/9]'] as $label => $shape)
                 <div class="space-y-1">
                     <img src="{{ $url }}" alt="" class="{{ $shape }} h-28 rounded-md object-cover" x-bind:style="{ objectPosition: x + '% ' + y + '%' }">
                     <span class="block">{{ $label }}</span>

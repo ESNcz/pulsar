@@ -2,7 +2,7 @@
     Frame of a content page for visitors (pages, collection entries): SEO tags, the "Draft preview" bar for a logged-in admin,
     the title as <h1> with the dark-blue bar, then the content (slot).
     Props: seo (App\Support\Seo\PageSeo), title, preview (a draft), editUrl (admin only), hideTitle (homepage: the
-    title only for screen readers). Without a title the slot brings its own <h1> (collection entries).
+    title only for screen readers). Without a title the slot brings its own <h1> (collection entries, a banner on top).
 --}}
 @props(['seo', 'title' => null, 'preview' => false, 'editUrl' => null, 'hideTitle' => false])
 
