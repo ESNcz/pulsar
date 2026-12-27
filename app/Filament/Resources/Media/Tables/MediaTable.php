@@ -24,7 +24,7 @@ class MediaTable extends CuratorMediaTable
     public static function configure(Table $table): Table
     {
         return parent::configure($table)
-            ->searchable(['name', 'title', 'caption', 'description', 'folder'])
+            ->searchable(['name', 'title', 'alt', 'folder'])
             ->toolbarActions([
                 BulkAction::make('moveToFolder')
                     ->label('Move to folder')
