@@ -58,7 +58,7 @@ class MediaLibraryTest extends TestCase
             ->assertFormFieldExists('alt')
             ->assertFormFieldDoesNotExist('caption')
             ->assertFormFieldDoesNotExist('description')
-            ->assertSee('Internal title')
+            ->assertSeeInOrder(['Location &nbsp;', 'aria-label="The folder this file', 'Alternative text', 'aria-label="Describe what is in the photo', 'Internal title', 'aria-label="Only for finding the file'], false)
             ->fillForm(['title' => 'Board 2026'])
             ->call('save')
             ->assertHasNoFormErrors();

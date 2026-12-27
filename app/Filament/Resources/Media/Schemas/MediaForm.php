@@ -12,14 +12,17 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Text;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\HtmlString;
 
 /**
  * Curator's media form plus the item's folder ("Location", as in Strapi) in its own section and a tab for the focus point of photos.
  */
 class MediaForm extends CuratorMediaForm
 {
+    private const string FOLDER_HELP = 'The folder this file is sorted into. Only for finding it in the library; its URL never changes.';
+
     public static function configure(Schema $schema): Schema
     {
         parent::configure($schema);
@@ -73,9 +76,9 @@ class MediaForm extends CuratorMediaForm
 
             $fields[] = match ($field->getName()) {
                 'alt' => $field->label('Alternative text')->hint(null)
-                    ->helperText('Describe what is in the photo, for people who cannot see it. Leave empty if it is only decoration.'),
+                    ->afterLabel(self::info('Describe what is in the photo, for people who cannot see it. Leave empty if it is only decoration.')),
                 'title' => $field->label('Internal title')
-                    ->helperText('Only for finding the file in the library; visitors never see it.'),
+                    ->afterLabel(self::info('Only for finding the file in the library; visitors never see it.')),
                 default => $field,
             };
         }
@@ -98,16 +101,24 @@ class MediaForm extends CuratorMediaForm
 
     public static function getFolderSection(): Section
     {
-        return Section::make('Location')
-            ->description('The folder this file is sorted into. Only for finding it in the library; its URL never changes.')
-            ->schema([static::getFolderField()->hiddenLabel()->hintIcon(null)]);
+        // Sections have no place right after their heading, so the "i" is part of it.
+        return Section::make(new HtmlString('Location &nbsp;'.view('filament.info', ['text' => self::FOLDER_HELP])->render()))
+            ->schema([static::getFolderField()->hiddenLabel()->afterLabel(null)]);
+    }
+
+    /**
+     * An "i" right after a label that explains the field on hover, click or keyboard focus.
+     */
+    private static function info(string $text): Schema
+    {
+        return Schema::start([View::make('filament.info')->viewData(['text' => $text])]);
     }
 
     public static function getFolderField(): Select
     {
         return Select::make('folder')
             ->label('Location')
-            ->hintIcon(Heroicon::InformationCircle, tooltip: 'The folder this file is sorted into. Only for finding it in the library – its URL never changes.')
+            ->afterLabel(self::info(self::FOLDER_HELP))
             ->placeholder('Media Library (no folder)')
             ->options(fn (): array => array_combine(Media::folders(), Media::folders()))
             ->searchable();
