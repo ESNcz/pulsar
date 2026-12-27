@@ -1,7 +1,7 @@
-{{-- Small "i" icon with a hover/focus tooltip. --}}
+{{-- Small "i" icon with a tooltip on hover, click and keyboard focus. --}}
 <button
     type="button"
-    x-tooltip="{ content: @js($text), theme: $store.theme }"
+    x-tooltip="{ content: @js($text), theme: $store.theme, hideOnClick: false }"
     aria-label="{{ $text }}"
     class="align-middle text-gray-400 hover:text-gray-500 focus:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400"
 >
