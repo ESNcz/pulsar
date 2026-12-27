@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -46,6 +47,30 @@ class MediaLibraryTest extends TestCase
             ->assertHeader('Content-Type', 'image/webp');
 
         $this->get('/curator/'.$media->path.'?w=200')->assertForbidden();
+    }
+
+    public function test_the_website_offers_smaller_versions_of_images(): void
+    {
+        $media = $this->storeImage(1200, 900);
+        $versions = collect(explode(', ', (string) $media->srcset()))->mapWithKeys(fn (string $version): array => [Str::after($version, ' ') => Str::before($version, ' ')]);
+
+        $this->assertSame(['320w', '640w', '960w', '1200w'], $versions->keys()->all());
+        $this->assertSame($media->url, $versions['1200w']);
+
+        $response = $this->get($versions['320w'])->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->assertSame([320, 240], array_slice((array) getimagesizefromstring($response->streamedContent()), 0, 2));
+
+        $media->size++;
+        $this->assertStringNotContainsString($versions['320w'], (string) $media->srcset(), 'A replaced file needs new addresses.');
+    }
+
+    public function test_small_images_svg_and_gif_have_no_smaller_versions(): void
+    {
+        $this->assertNull($this->storeImage(300, 200)->srcset());
+
+        foreach (['svg', 'gif'] as $ext) {
+            $this->assertNull((new Media)->forceFill(['ext' => $ext, 'width' => 1200, 'height' => 900, 'path' => "logo.{$ext}"])->srcset(), $ext);
+        }
     }
 
     public function test_uploaded_images_become_webp_within_1920px_and_1mb(): void

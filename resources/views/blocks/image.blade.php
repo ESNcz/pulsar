@@ -1,5 +1,5 @@
 {{--
-    @var array{url: string, alt: string, width: ?int, height: ?int} $image
+    @var array{url: string, srcset: ?string, alt: string, width: ?int, height: ?int} $image
     @var string|null $caption
     @var string|null $link
     @var string $width content | full
@@ -11,14 +11,16 @@
         @if ($link)
             <a href="{{ $link }}" @if ($external) target="_blank" rel="noopener" @endif class="block">
         @endif
-        <img
-            src="{{ $image['url'] }}"
-            alt="{{ $image['alt'] }}"
-            @if ($image['width']) width="{{ $image['width'] }}" @endif
-            @if ($image['height']) height="{{ $image['height'] }}" @endif
+        <x-site.img
+            :src="$image['url']"
+            :srcset="$image['srcset']"
+            :sizes="$width === 'content' ? '(min-width: 52rem) 48rem, 100vw' : '(min-width: 76rem) 72rem, 100vw'"
+            :alt="$image['alt']"
+            :width="$image['width']"
+            :height="$image['height']"
             loading="lazy"
             class="h-auto w-full rounded-md bg-surface-muted"
-        >
+        />
         @if ($link)
             </a>
         @endif

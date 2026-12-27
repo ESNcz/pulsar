@@ -1,7 +1,7 @@
 {{--
     One slide: a still banner. Several: side by side in a track that snaps to one slide, so swiping works
     without JavaScript; resources/js/site/slideshow.js moves it on by itself and shows the dots and the pause button.
-    @var list<array{title: string, text: ?string, link: ?string, image: ?array{url: string, alt: string, position: string}}> $slides
+    @var list<array{title: string, text: ?string, link: ?string, image: ?array{url: string, srcset: ?string, alt: string, position: string}}> $slides
     @var int $seconds
     @var bool $isHeading the first title is the page's <h1> (x-site.blocks)
 --}}
@@ -20,6 +20,7 @@
                     :heading="$isHeading && $loop->first ? 'h1' : 'h2'"
                     :href="$slide['link']"
                     :image="$slide['image']['url'] ?? null"
+                    :image-srcset="$slide['image']['srcset'] ?? null"
                     :image-alt="$slide['image']['alt'] ?? ''"
                     :image-position="$slide['image']['position'] ?? '50% 50%'"
                     :lazy="! $loop->first"

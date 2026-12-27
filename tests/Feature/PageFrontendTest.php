@@ -203,6 +203,33 @@ class PageFrontendTest extends TestCase
         $this->get('/discounts')->assertSee('Partner 2')->assertDontSee('Partner 1');
     }
 
+    public function test_images_in_blocks_and_rich_text_come_in_smaller_versions(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('media/team.webp', 'image');
+        $media = $this->media();
+
+        $this->page('Trips', 'trips', [
+            ['type' => 'rich_text', 'data' => ['body' => '<p><img src="/storage/media/team.webp"><img src="https://elsewhere.example/photo.webp"></p>']],
+            ['type' => 'image', 'data' => ['image_id' => $media->id]],
+            ['type' => 'text_image', 'data' => ['body' => '<p>Trips <img src="/storage/media/team.webp"></p>', 'image_id' => $media->id]],
+        ]);
+
+        $html = (string) $this->get('/trips')->assertOk()->getContent();
+
+        $this->assertSame(4, substr_count($html, ' srcset="'.e((string) $media->srcset()).'" sizes="'));
+        $this->assertStringContainsString('<img src="https://elsewhere.example/photo.webp"', $html);
+    }
+
+    public function test_logos_ask_for_the_width_they_are_shown_at(): void
+    {
+        $this->partnersCollection()->entries()->create(['title' => 'Vodafone', 'slug' => 'vodafone', 'status' => PageStatus::Published, 'image_id' => $this->media()->id]);
+        $this->page('Partners', 'our-partners', [$this->collection('none', perPage: 12)]);
+
+        // 1200×630 in a box 112 px high (Cards)
+        $this->get('/our-partners')->assertOk()->assertSee('sizes="min(100vw, 214px)"', false);
+    }
+
     public function test_portraits_are_cut_around_the_focus_point(): void
     {
         $photo = $this->media();

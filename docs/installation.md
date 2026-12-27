@@ -41,7 +41,10 @@ Without it, HEIC uploads are refused (GD cannot read HEIC).
 Uploads may be up to **10 MB** (typical phone photos), so PHP needs `upload_max_filesize = 12M` and
 `post_max_size = 16M`. Conversion raises `memory_limit` to 512 MB for that request; Imagick is used when
 installed (less memory than GD).
-Images are resized on the fly through signed `/curator/…` URLs (WebP thumbnails). The signing
+**Smaller versions:** the website offers browsers each image also 320, 640, 960 and 1440 px wide (`srcset`, only sizes
+below the image's own; not SVG or GIF), so a phone or a card does not load the full photo. `Media::srcset()` lists
+them, `<x-site.img>` shows them. They come from signed `/curator/…` URLs, like the admin's thumbnails: made when first
+asked for, then kept in `storage/app/.cache` (safe to delete; they are made again) and removed with their image. The signing
 secret is derived from `APP_KEY`; URLs are signed on each render, so changing `APP_KEY` only breaks image links copied elsewhere.
 
 ## Requirements

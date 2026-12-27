@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\RecordsActivity;
+use Awcodes\Curator\Facades\Curator;
+use Awcodes\Curator\Facades\Glide;
 use Awcodes\Curator\Models\Media as CuratorMedia;
 use Spatie\Activitylog\Support\LogOptions;
 
@@ -17,6 +19,13 @@ class Media extends CuratorMedia
     use RecordsActivity;
 
     public const int FOLDER_MAX_LENGTH = 100;
+
+    /**
+     * Widths (px) of the smaller versions the website offers to browsers, next to the image itself.
+     *
+     * @var list<int>
+     */
+    public const array VERSION_WIDTHS = [320, 640, 960, 1440];
 
     /**
      * Another picture has its important spot elsewhere.
@@ -38,6 +47,37 @@ class Media extends CuratorMedia
         return preg_match('/^(\d{1,3}),(\d{1,3})$/', (string) $this->focus_point, $point) === 1
             ? min(100, (int) $point[1]).'% '.min(100, (int) $point[2]).'%'
             : '50% 50%';
+    }
+
+    /**
+     * The image and its smaller WebP versions for <img srcset>, null when there are none (SVG, GIF, small images).
+     * Curator makes a version when a browser first asks for it, keeps it in storage/app/.cache and deletes it with the
+     * file. "v" gives a replaced file new addresses, as browsers keep versions for a year.
+     */
+    public function srcset(): ?string
+    {
+        $width = (int) $this->width;
+        $versions = array_filter(self::VERSION_WIDTHS, fn (int $version): bool => $version < $width);
+
+        if ($versions === [] || strtolower((string) $this->ext) === 'gif' || ! Curator::isResizable((string) $this->ext)) {
+            return null;
+        }
+
+        return collect($versions)
+            ->map(fn (int $version): string => str_replace(' ', '%20', Glide::getMediaUrl($this, ['w' => $version, 'fm' => 'webp', 'v' => $this->size]))." {$version}w")
+            ->push(str_replace(' ', '%20', $this->url)." {$width}w")
+            ->implode(', ');
+    }
+
+    /**
+     * <img sizes> for an image shown whole in a box of this height (px), e.g. a logo: never wider than the image itself.
+     */
+    public function sizesForHeight(int $height): string
+    {
+        $width = (int) $this->width;
+        $shown = $this->height > 0 ? min($width, (int) ceil($height * $width / $this->height)) : $width;
+
+        return "min(100vw, {$shown}px)";
     }
 
     /**

@@ -9,7 +9,7 @@
                 {{-- A fixed height (not a ratio): every image box is equally tall. White, as logos are made for white. --}}
                 <div class="flex h-40 items-center justify-center border-b border-line bg-surface p-6">
                     @if ($entry->image)
-                        <img src="{{ $entry->image->url }}" alt="" loading="lazy" class="max-h-full w-auto max-w-full object-contain">
+                        <x-site.img :src="$entry->image->url" :srcset="$entry->image->srcset()" :sizes="$entry->image->sizesForHeight(112)" alt="" loading="lazy" class="max-h-full w-auto max-w-full object-contain" />
                     @else
                         <span class="text-center font-display text-h4 font-semibold text-muted" aria-hidden="true">{{ $entry->title }}</span>
                     @endif

@@ -93,6 +93,7 @@ either, or people who have it installed would see other headings than visitors.
 | `<x-site.button>` | One size: 48px tall, 16px bold. `variant`: `solid` (main action), `outline` (secondary), `text` (e.g. "See all"); `tone`: `default` or `inverse` (on dark blue or dark photos); `arrow`, `disabled`. |
 | `<x-site.badge>` | Category / tag label in an ESN colour (text colour follows the contrast rule). |
 | `<x-site.card>` | Image, badge, title, meta, text, "Read more"; the whole card is the link. Used by the styleguide; the Collection block has its own templates (`resources/views/collections`). |
+| `<x-site.img>` | An image with its smaller versions: `srcset` from `Media::srcset()`, `sizes` = how wide it is shown (`Media::sizesForHeight()` for logos in a box of fixed height). Use it for every image from the media library. |
 | `<x-site.blocks>` | The blocks of a page or a collection entry, top to bottom. |
 | `<x-site.page-title>` | The page title as `<h1>` with the dark blue bar. |
 | `<x-site.tags>` | An entry's tags as badges; `on-dark`: white outlines on dark blue. |

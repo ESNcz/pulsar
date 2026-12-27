@@ -208,7 +208,7 @@ switched off: they need one crop per shape and photo, and the website never used
 - [x] Board portraits: template "Portraits" of the Collection block, square photos cut around the focus point
 - [x] Homepage banner: "Banner", a block with a wide photo cut around the focus point, title, text and link; several slides change every few seconds
 - [ ] Later with the same focus point: photos on event and news cards, and the share image (1200×630, a file made by the app)
-- [ ] Smaller versions of images for cards and lists, made by the app (now they load the full image, up to 1 MB each)
+- [x] Smaller versions of images (320–1440 px wide), made by the app when first needed; browsers load the size that fits
 - Partner logos and images inside page text are never cut
 
 ## Phase 4 – Release v1.0.0
