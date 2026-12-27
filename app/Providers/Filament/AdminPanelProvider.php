@@ -57,7 +57,7 @@ class AdminPanelProvider extends PanelProvider
             // Collections: one item per collection made in the admin (CollectionResource::getNavigationItems()).
             ->navigationGroups(['Collections', 'Settings'])
             ->navigationItems([
-                // The visitor site's UI kit (docs/design-system.md), open to logged-in admins.
+                // The visitor site's UI kit (docs/design-system.md).
                 NavigationItem::make('Styleguide')
                     ->url(fn (): string => route('styleguide'), shouldOpenInNewTab: true)
                     ->icon(Heroicon::OutlinedSwatch)

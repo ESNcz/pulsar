@@ -48,11 +48,13 @@ class MediaUsageTest extends TestCase
         $this->page('D crop', [['type' => 'rich_text', 'data' => ['body' => '<img src="/storage/media/old%20photo/square.webp">']]]);
         $this->page('E share image', [], ['image_id' => $photo->id]);
         $this->page('F gallery', [['type' => 'gallery', 'data' => ['image_ids' => [$other->id, $photo->id]]]]);
-        $this->page('G other', [['type' => 'rich_text', 'data' => ['body' => '<img src="/storage/media/other.webp">']]]);
+        $this->page('G html', [['type' => 'html', 'data' => ['html' => "<img src='/storage/media/old%20photo.webp'>", 'css' => null]]]);
+        $this->page('H css', [['type' => 'html', 'data' => ['html' => '<p>Trip</p>', 'css' => 'p { background: url(http://localhost/storage/media/old%20photo.webp) }']]]);
+        $this->page('I other', [['type' => 'rich_text', 'data' => ['body' => '<img src="/storage/media/other.webp">']]]);
         app(SiteSettings::class)->putGroup('seo', ['image_id' => $photo->id]);
 
         $this->assertSame([
-            'A image' => 'Page', 'A slide' => 'Page', 'B beside text' => 'Page', 'C rich text' => 'Page', 'D crop' => 'Page', 'E share image' => 'Page', 'F gallery' => 'Page',
+            'A image' => 'Page', 'A slide' => 'Page', 'B beside text' => 'Page', 'C rich text' => 'Page', 'D crop' => 'Page', 'E share image' => 'Page', 'F gallery' => 'Page', 'G html' => 'Page', 'H css' => 'Page',
             'Logo' => 'Partners', 'Settings → SEO' => 'Share image',
         ], array_column(app(MediaUsage::class)->places(collect([$photo])), 'type', 'title'));
     }
@@ -69,6 +71,7 @@ class MediaUsageTest extends TestCase
         $this->page('Trips', [['type' => 'rich_text', 'data' => ['body' => $body]]]);
         $news = ContentCollection::query()->create(['name' => 'News', 'prefix' => 'news']);
         $entry = $news->entries()->create(['title' => 'Trip', 'content' => [['type' => 'rich_text', 'data' => ['body' => $body]]]]);
+        $custom = $news->entries()->create(['title' => 'Custom', 'content' => [['type' => 'html', 'data' => ['html' => "<img src='/storage/media/photo.webp'>", 'css' => 'p { background: url(/storage/media/photo.webp) }']]]]);
         $this->travel(1)->hours();
 
         Livewire::test(EditMedia::class, ['record' => $photo->id])
@@ -81,6 +84,7 @@ class MediaUsageTest extends TestCase
         $page = Page::query()->sole();
         $this->assertSame($renamed, $page->content[0]['data']['body']);
         $this->assertSame($renamed, $entry->refresh()->content[0]['data']['body']);
+        $this->assertSame(['html' => "<img src='/storage/media/welcome-week.webp'>", 'css' => 'p { background: url(/storage/media/welcome-week.webp) }'], $custom->refresh()->content[0]['data']);
         $this->assertTrue($page->updated_at->lt(now()->subMinutes(30)));
 
         // Replaced by a file of another type: same name, new extension.

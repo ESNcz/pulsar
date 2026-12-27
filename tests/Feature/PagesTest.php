@@ -208,6 +208,31 @@ class PagesTest extends TestCase
         $this->assertSame([$second->id, $first->id], $page->refresh()->content[0]['data']['image_ids']);
     }
 
+    public function test_custom_html_names_what_is_left_out_and_refuses_css_that_would_leave_the_block(): void
+    {
+        $page = Page::query()->create(['title' => 'Boxes', 'slug' => 'boxes', 'content' => [
+            ['type' => 'html', 'data' => ['html' => '<div class="box">Buddy</div><style>p {}</style><script></script>', 'css' => 'h2 { color: red } }']],
+        ]]);
+        $form = Livewire::test(EditPage::class, ['record' => $page->getKey()])
+            ->assertSee('Not shown on the website: <style> and <script>. CSS belongs in the field below.');
+        $css = 'data.content.'.array_key_first($form->get('data.content')).'.data.css';
+
+        $form->call('save')->assertHasErrors($css);
+
+        foreach (['h2 { color: red', '</style>', 'a { background: url(/*) } } b { color: red } /*) }'] as $broken) {
+            $form->set($css, $broken)->call('save')->assertHasErrors($css);
+        }
+
+        $valid = '@media (width < 48rem) { h2::after { content: "}\\"" } } /* } */';
+        $form->set($css, $valid)->call('save')->assertHasNoErrors();
+
+        $this->assertSame($valid, $page->refresh()->content[0]['data']['css']);
+
+        // Both fields are optional; without HTML the website skips the block.
+        $form->set(str_replace('.css', '.html', $css), null)->call('save')->assertHasNoErrors();
+        $this->assertSame([], app(\App\Support\Pages\PageBlocks::class)->for($page->refresh(), request()));
+    }
+
     public function test_a_block_is_added_from_the_picker_modal(): void
     {
         $addBlock = fn (string $type): TestAction => TestAction::make('addBlock')->schemaComponent('content')->arguments(['block' => $type]);

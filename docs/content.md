@@ -43,6 +43,14 @@ How editors build pages, menus and collections in `/admin` and where each page's
   the count, the alternative text and small photos to jump to (not on phones);
   there the arrows, the arrow keys or a swipe change the image, and Escape, the cross or a click beside it closes it
   (`resources/js/site/gallery.js`; without JavaScript the row still scrolls and a click opens the file).
+  **Custom HTML**: an editor's own HTML and CSS, for people who know them – `{html, css}`, both optional, stored as typed; without HTML nothing is shown. It starts with
+  the look of rich text. The website cleans the HTML like rich text (no scripts, embeds, forms, inline SVG or `id`); the
+  admin names elements that will be left out. The CSS is put in `@scope` (`App\Support\Pages\CustomCss`), so it applies
+  only inside the block (`:scope` is the block itself); CSS with unmatched braces or a `</style>` is refused. Browsers from
+  before `@scope` (Chrome 118, Safari 17.4, Firefox 146) show the block without its CSS. Tailwind classes are not
+  reliable here: only those Pulsar uses exist. "Examples" next to the HTML field opens `/styleguide/custom-html`:
+  live examples with code to copy (`App\Support\Pages\HtmlExamples`), the rules and the site's CSS variables. The page is
+  public but hidden from search engines; only logged-in admins see the example with a photo from the media library.
   **Links** in blocks (banner, image, buttons) are picked from a searchable list of pages and collection entries, shown as
   "Title (/address)" with drafts marked; any other address (`https://`, `mailto:`, `tel:`, `/path`) is typed or pasted
   into its search. Pages and entries are stored as `page:7` / `entry:12`, so the link follows a changed address; to a
