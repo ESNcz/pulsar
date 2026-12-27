@@ -2,6 +2,7 @@
 
 namespace App\Filament\Blocks;
 
+use App\Filament\Forms\LinkSelect;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
@@ -47,12 +48,8 @@ class BannerBlock
                             ->autosize()
                             ->maxLength(300)
                             ->helperText('Optional: one or two short sentences.'),
-                        TextInput::make('link')
-                            ->maxLength(2048)
-                            ->regex(ImageBlock::LINK_PATTERN)
-                            ->validationMessages(['regex' => 'Start with https://, mailto:, tel: or / (a page of this site).'])
-                            ->placeholder('https://… or /page')
-                            ->helperText('Optional: opens when the banner is clicked: a web address or a page of this site.'),
+                        LinkSelect::make()
+                            ->helperText('Optional: opens when the banner is clicked. Pick a page or entry, or paste a web address.'),
                         ImageBlock::imagePicker(required: false, help: 'Optional. The banner shows only a part of the photo; set what stays visible with its "Focus point" in the media library. The left edge fades into the blue.'),
                     ])
                     ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Blocks;
 
+use App\Filament\Forms\LinkSelect;
 use App\Models\Media;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Awcodes\Curator\Resources\Media\MediaResource;
@@ -27,9 +28,6 @@ class ImageBlock
 
     public const Heroicon ICON = Heroicon::Photo;
 
-    /** Links: a web address, an email or phone link, or a path on this site. */
-    public const string LINK_PATTERN = '#^(https?://|mailto:|tel:|/)#i';
-
     public static function make(): Block
     {
         return Block::make(self::NAME)
@@ -42,13 +40,8 @@ class ImageBlock
                         TextInput::make('caption')
                             ->maxLength(255)
                             ->helperText('Shown under the image.'),
-                        TextInput::make('link')
-                            ->label('Link')
-                            ->placeholder('https://… or /page')
-                            ->maxLength(2048)
-                            ->regex(self::LINK_PATTERN)
-                            ->validationMessages(['regex' => 'Start with https://, mailto:, tel: or / (a page of this site).'])
-                            ->helperText('Optional: opens when the image is clicked.'),
+                        LinkSelect::make()
+                            ->helperText('Optional: opens when the image is clicked. Pick a page or entry, or paste a web address.'),
                     ]),
                 ToggleButtons::make('width')
                     ->options([

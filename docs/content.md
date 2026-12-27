@@ -25,8 +25,7 @@ How editors build pages, menus and collections in `/admin` and where each page's
   **Text → Text and image**: an image from the media library and text (the same editor without tables and inline
   images) – in the admin the image first, then the text at full width; on the website the image on the left or the
   right of the text (on phones above it); both are optional (with only one, it is shown alone) – `{body, image_id, image_position: left|right}`.
-  **Media → Image**: one image from the media library with optional caption and link (`https://`, `mailto:`, `tel:`
-  or a path of this site such as `/events`), at text width or full width – `{image_id, caption, link,
+  **Media → Image**: one image from the media library with optional caption and link, at text width or full width – `{image_id, caption, link,
   width: content|full}`.
   **Media → Banner**: one to eight slides, each a dark blue band over the whole width with title, text and a photo on the
   right, cut around its focus point; its left edge fades into the blue. Below 1024px the photo is under the text. The
@@ -36,6 +35,11 @@ How editors build pages, menus and collections in `/admin` and where each page's
   dots choose a slide, phones swipe. It waits while the mouse or keyboard focus is on it, has a pause button, and starts
   paused for visitors who ask for less motion. Without JavaScript the slides can still be swiped
   (`resources/js/site/slideshow.js`) – `{slides: [{title, text, link, image_id}], seconds}`.
+  **Links** in blocks (banner, image, buttons) are picked from a searchable list of pages and collection entries, shown as
+  "Title (/address)" with drafts marked; any other address (`https://`, `mailto:`, `tel:`, `/path`) is typed or pasted
+  into its search. Pages and entries are stored as `page:7` / `entry:12`, so the link follows a changed address; to a
+  deleted page or a draft there is no link for visitors. The field is `App\Filament\Forms\LinkSelect` (name it `link` or
+  `url`), its logic `App\Support\Pages\PageLinks`. A collection has no address of its own: link to the page that lists it.
   Images are stored by media id. Their alternative text (for people who cannot see them) is set once, in the media
   library; blocks have no field for it, but remind the editor when the chosen image has none.
   The page's description (SEO) uses the text of all text blocks; its share image is the first image in block order.
@@ -131,7 +135,7 @@ The entry's page (`CollectionEntryController`, view `entries/show`) has the coll
 
 ### Buttons block
 
-**Links → Buttons**: rows of label and link (a web address, `mailto:`, `tel:` or `/page`) and **type** – Solid (the
+**Links → Buttons**: rows of label and link (see Links above) and **type** – Solid (the
 main action, with an arrow), Outline or Text link. Other sites open in a new tab. For pages and entries.
 
 ### Collection block

@@ -30,7 +30,7 @@ class PageBlocks
      */
     public function for(Page|CollectionEntry $page, Request $request): array
     {
-        $blocks = collect($page->content ?? []);
+        $blocks = collect(array_values(PageLinks::resolve($page->content ?? [])));
         $media = $this->media($blocks);
         $collectionNumber = 0;
 
@@ -196,7 +196,7 @@ class PageBlocks
 
     private static function safeLink(mixed $link): ?string
     {
-        return is_string($link) && preg_match(ImageBlock::LINK_PATTERN, $link) === 1 ? $link : null;
+        return is_string($link) && preg_match(PageLinks::ADDRESS_PATTERN, $link) === 1 ? $link : null;
     }
 
     /**
@@ -209,7 +209,7 @@ class PageBlocks
             ->filter(fn (mixed $button): bool => is_array($button)
                 && filled($button['label'] ?? null)
                 && is_string($button['url'] ?? null)
-                && preg_match(ImageBlock::LINK_PATTERN, $button['url']) === 1)
+                && preg_match(PageLinks::ADDRESS_PATTERN, $button['url']) === 1)
             ->map(fn (array $button): array => [
                 'label' => (string) $button['label'],
                 'url' => $button['url'],
