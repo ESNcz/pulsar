@@ -2,6 +2,7 @@
 
 namespace App\Filament\Blocks;
 
+use App\Filament\Forms\Info;
 use App\Filament\Forms\LinkSelect;
 use App\Models\Media;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
@@ -39,9 +40,9 @@ class ImageBlock
                     ->schema([
                         TextInput::make('caption')
                             ->maxLength(255)
-                            ->helperText('Shown under the image.'),
+                            ->afterLabel(Info::make('Shown under the image.')),
                         LinkSelect::make()
-                            ->helperText('Optional: opens when the image is clicked. Pick a page or entry, or paste a web address.'),
+                            ->afterLabel(Info::make('Optional: opens when the image is clicked. Pick a page or entry, or paste a web address.')),
                     ]),
                 ToggleButtons::make('width')
                     ->options([
@@ -64,14 +65,15 @@ class ImageBlock
             ->acceptedFileTypes(['image/*'])
             ->required($required)
             ->live()
-            ->helperText(function (mixed $state) use ($help): string|HtmlString {
+            ->afterLabel(Info::make($help))
+            ->helperText(function (mixed $state): ?HtmlString {
                 $media = self::media($state);
 
                 if ($media === null || filled($media->alt)) {
-                    return $help;
+                    return null;
                 }
 
-                return new HtmlString(e($help).' <strong>This image has no alternative text for people who cannot see it.</strong> '
+                return new HtmlString('<strong>This image has no alternative text for people who cannot see it.</strong> '
                     .'<a href="'.e(MediaResource::getUrl('edit', ['record' => $media])).'" target="_blank" class="font-medium underline">Add it in the media library</a>');
             });
     }

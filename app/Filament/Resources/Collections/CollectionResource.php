@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Collections;
 
 use App\Enums\CollectionOrder;
 use App\Enums\EntryLayout;
+use App\Filament\Forms\Info;
 use App\Filament\Resources\CollectionEntries\CollectionEntryResource;
 use App\Filament\Resources\Collections\Pages\CreateCollection;
 use App\Filament\Resources\Collections\Pages\EditCollection;
@@ -113,22 +114,22 @@ class CollectionResource extends Resource
                                 'unique' => 'Another collection already uses this prefix.',
                             ])
                             ->disabled(fn (?ContentCollection $record): bool => $record?->entries()->exists() ?? false)
-                            ->helperText(fn (?ContentCollection $record): string => $record?->entries()->exists()
+                            ->afterLabel(Info::make(fn (?ContentCollection $record): string => $record?->entries()->exists()
                                 ? 'Cannot be changed while the collection has entries, so links to them keep working.'
-                                : 'Entries are at /prefix/entry. A page at the same address (/prefix) can be their overview.'),
+                                : 'Entries are at /prefix/entry. A page at the same address (/prefix) can be their overview.')),
                         ToggleButtons::make('order_by')
                             ->label('Order of entries')
                             ->options(CollectionOrder::class)
                             ->default(CollectionOrder::Manual)
                             ->inline()
                             ->required()
-                            ->helperText('By date (e.g. News): every entry has a date, shown on the website.'),
+                            ->afterLabel(Info::make('By date (e.g. News): every entry has a date, shown on the website.')),
                         Radio::make('layout')
                             ->label('Page layout')
                             ->options(EntryLayout::class)
                             ->default(EntryLayout::Standard)
                             ->required()
-                            ->helperText('How the top of every entry\'s page looks. The blocks of the entry follow below it.'),
+                            ->afterLabel(Info::make('How the top of every entry\'s page looks. The blocks of the entry follow below it.')),
                     ])
                     ->columnSpan(['lg' => 2]),
                 Section::make('Tags')

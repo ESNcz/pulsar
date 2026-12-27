@@ -2,6 +2,7 @@
 
 namespace App\Filament\Blocks;
 
+use App\Filament\Forms\Info;
 use App\Filament\Forms\LinkSelect;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\Repeater;
@@ -42,7 +43,7 @@ class ButtonsBlock
                     ->table([
                         TableColumn::make('Label')->markAsRequired(),
                         TableColumn::make('Link')->markAsRequired(),
-                        TableColumn::make('Type')->markAsRequired()->width('10rem'),
+                        TableColumn::make(Info::heading('Type', 'Solid stands out the most: use it for the main action, Outline or Text link for the others.'))->markAsRequired()->width('10rem'),
                     ])
                     ->schema([
                         TextInput::make('label')
@@ -59,8 +60,7 @@ class ButtonsBlock
                     ])
                     ->minItems(1)
                     ->defaultItems(1)
-                    ->addActionLabel('Add a button')
-                    ->helperText('Solid stands out the most: use it for the main action, Outline or Text link for the others.'),
+                    ->addActionLabel('Add a button'),
             ]);
     }
 

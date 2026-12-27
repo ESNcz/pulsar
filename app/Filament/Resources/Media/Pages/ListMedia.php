@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Media\Pages;
 
+use App\Filament\Forms\Info;
 use App\Models\Media;
 use App\Models\MediaFolder;
 use App\Support\MediaUsage;
@@ -203,7 +204,7 @@ class ListMedia extends CuratorListMedia
     {
         return TextInput::make('name')
             ->label('Folder name')
-            ->hintIcon(Heroicon::InformationCircle, tooltip: 'Folders only sort the library. Renaming or moving never changes an image\'s URL.')
+            ->afterLabel(Info::make('Folders only sort the library. Renaming or moving never changes an image\'s URL.'))
             ->required()
             ->maxLength(Media::FOLDER_MAX_LENGTH)
             ->dehydrateStateUsing(fn (?string $state): ?string => Media::normalizeFolder($state))

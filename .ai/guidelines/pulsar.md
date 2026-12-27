@@ -32,6 +32,8 @@
 
 - Filament create/edit pages use `App\Filament\Concerns\HasStickyActionBar`: Save (or Create), Cancel and a
   "More" menu (view, delete, …) in the page header, which stays visible while scrolling; no buttons under the form.
+- Admin fields are explained behind an "i" right after the label: `->afterLabel(Info::make('…'))` (`App\Filament\Forms\Info`),
+  not `helperText()` or `hintIcon()`. Only what editors must see without asking (upload limits, warnings, the address) stays as `helperText()`.
 - Follow Laravel and Filament conventions; prefer framework features over custom code.
 - Keep migrations reversible.
 - Minimal tests: migrations and the update path (see plan). No broad test suite for now.

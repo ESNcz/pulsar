@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Forms\Info;
 use App\Support\Esn\EsnAccounts;
 use App\Support\Esn\EsnAccountsUnavailable;
 use App\Support\Esn\EsnData;
@@ -69,15 +70,16 @@ class OrganisationDetails extends Page
                             ->image()
                             ->acceptedFileTypes(array_keys(EsnAccounts::LOGO_TYPES))
                             ->maxSize(EsnAccounts::MAX_LOGO_BYTES / 1024)
-                            ->helperText('PNG, JPEG, WebP or GIF, up to 5 MB. Also the default share image.')
+                            ->helperText('PNG, JPEG, WebP or GIF, up to 5 MB.')
+                            ->afterLabel(Info::make('Also the default share image.'))
                             ->columnSpanFull(),
                         TextInput::make('name')
                             ->required()
                             ->maxLength(255)
-                            ->helperText('Used in page titles.'),
+                            ->afterLabel(Info::make('Used in page titles.')),
                         TextEntry::make('code')
                             ->state(fn (): string => app(Organisation::class)->code() ?? '—')
-                            ->helperText('ESN_ORGANISATION_CODE in .env; used to fetch from ESN Accounts.'),
+                            ->afterLabel(Info::make('ESN_ORGANISATION_CODE in .env; used to fetch from ESN Accounts.')),
                         ToggleButtons::make('type')
                             ->options([
                                 Organisation::TYPE_SECTION => 'Local section',
@@ -110,7 +112,7 @@ class OrganisationDetails extends Page
                             ->maxLength(255),
                         TextInput::make('cities')
                             ->label('Cities')
-                            ->helperText('Where the section works, comma separated.')
+                            ->afterLabel(Info::make('Where the section works, comma separated.'))
                             ->maxLength(255)
                             ->visible($isSection),
                         TextInput::make('latitude')
