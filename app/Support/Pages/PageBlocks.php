@@ -289,7 +289,7 @@ class PageBlocks
 
         return [
             'url' => (string) $item->url,
-            'alt' => (string) (filled($data['alt'] ?? null) ? $data['alt'] : $item->alt),
+            'alt' => (string) $item->alt,
             'width' => $item->width,
             'height' => $item->height,
             'position' => $item->objectPosition(),

@@ -4,16 +4,18 @@ namespace App\Filament\Blocks;
 
 use App\Models\Media;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
+use Awcodes\Curator\Resources\Media\MediaResource;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Grid;
-use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\HtmlString;
 
 /**
  * One image from the media library, optionally with a caption and a link.
- * Stored as {type: "image", data: {image_id, alt, caption, link, width: "content"|"full"}}.
+ * Stored as {type: "image", data: {image_id, caption, link, width: "content"|"full"}}. The alternative text is the
+ * image's own, from the media library.
  */
 class ImageBlock
 {
@@ -35,7 +37,6 @@ class ImageBlock
             ->icon(self::ICON)
             ->schema([
                 self::imagePicker(),
-                self::altInput(),
                 Grid::make(['md' => 2])
                     ->schema([
                         TextInput::make('caption')
@@ -60,28 +61,35 @@ class ImageBlock
             ]);
     }
 
-    public static function imagePicker(bool $required = true): CuratorPicker
+    /**
+     * With a reminder when the chosen image has no alternative text: blocks have no field for it, it belongs to the image.
+     */
+    public static function imagePicker(bool $required = true, string $help = 'Picked from or uploaded to the media library.'): CuratorPicker
     {
         return CuratorPicker::make('image_id')
             ->label('Image')
             ->acceptedFileTypes(['image/*'])
             ->required($required)
             ->live()
-            ->helperText('Picked from or uploaded to the media library.');
+            ->helperText(function (mixed $state) use ($help): string|HtmlString {
+                $media = self::media($state);
+
+                if ($media === null || filled($media->alt)) {
+                    return $help;
+                }
+
+                return new HtmlString(e($help).' <strong>This image has no alternative text for people who cannot see it.</strong> '
+                    .'<a href="'.e(MediaResource::getUrl('edit', ['record' => $media])).'" target="_blank" class="font-medium underline">Add it in the media library</a>');
+            });
     }
 
-    public static function altInput(): TextInput
-    {
-        return TextInput::make('alt')
-            ->label('Alternative text')
-            ->maxLength(255)
-            ->placeholder(fn (Get $get): string => self::media($get('image_id'))->alt ?? 'Describe the image')
-            ->helperText('For people who cannot see the image. Empty: the alternative text from the media library.');
-    }
-
+    /**
+     * @param  mixed  $id  as stored (an id), or the picker's state in an open form (a list with the image's attributes)
+     */
     public static function media(mixed $id): ?Media
     {
         $id = is_array($id) ? array_values($id)[0] ?? null : $id;
+        $id = is_array($id) ? $id['id'] ?? null : $id;
 
         return is_numeric($id) ? Media::query()->find($id) : null;
     }

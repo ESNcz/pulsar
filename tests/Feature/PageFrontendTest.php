@@ -30,7 +30,7 @@ class PageFrontendTest extends TestCase
         $team = $this->media();
         $this->page('About us', 'about-us', [
             ['type' => 'rich_text', 'data' => ['body' => '<h2>Who we are</h2><p style="text-align: center">Students helping students.</p><script>alert(1)</script>']],
-            ['type' => 'image', 'data' => ['image_id' => $team->id, 'alt' => null, 'caption' => 'Welcome week', 'link' => 'https://esncard.org', 'width' => 'full']],
+            ['type' => 'image', 'data' => ['image_id' => $team->id, 'alt' => 'From before blocks lost this field', 'caption' => 'Welcome week', 'link' => 'https://esncard.org', 'width' => 'full']],
             ['type' => 'text_image', 'data' => ['body' => '<p>Join the team</p>', 'image_id' => null, 'image_position' => 'left']],
             ['type' => 'rich_text', 'data' => ['body' => '<p></p>']],
         ]);
